@@ -179,7 +179,7 @@
                             @endforeach
                         </select>
                     </div>
-                    <a href="{{ route('crm.customer_sales.index') }}" target="_blank" rel="noopener" class="od-btn"><i class="fas fa-user-plus"></i> New customer</a>
+                    <button type="button" class="od-btn" onclick="openNewCustomerModal()"><i class="fas fa-user-plus"></i> New customer</button>
                 </div>
 
                 <div class="od-split">
@@ -281,6 +281,31 @@
     </form>
 </div>
 
+{{-- Inline New Customer modal: creates the customer, selects it, and auto-fills billing/shipping --}}
+<div id="ncModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.45);align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto">
+    <div style="background:#fff;border-radius:14px;max-width:640px;width:100%;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.25)">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <h3 style="margin:0;font-size:1.1rem;font-weight:800;color:#0f172a"><i class="fas fa-user-plus" style="color:var(--primary-purple,#6d28d9);margin-right:.4rem"></i>New Customer</h3>
+            <button type="button" onclick="closeNewCustomerModal()" style="border:0;background:none;font-size:1.4rem;line-height:1;cursor:pointer;color:#64748b">&times;</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div><label class="od-l">Name *</label><input id="ncName" class="od-i" type="text"></div>
+            <div><label class="od-l">Company</label><input id="ncCompany" class="od-i" type="text"></div>
+            <div><label class="od-l">Email</label><input id="ncEmail" class="od-i" type="email"></div>
+            <div><label class="od-l">Phone</label><input id="ncPhone" class="od-i" type="text"></div>
+            <div><label class="od-l">Country *</label><input id="ncCountry" class="od-i" type="text"></div>
+            <div><label class="od-l">Currency *</label><input id="ncCurrency" class="od-i" type="text" value="USD"></div>
+            <div style="grid-column:1/3"><label class="od-l">Billing Address</label><textarea id="ncBilling" class="od-i" rows="2"></textarea></div>
+            <div style="grid-column:1/3"><label class="od-l">Shipping Address</label><textarea id="ncShipping" class="od-i" rows="2"></textarea></div>
+        </div>
+        <div id="ncError" style="color:#dc2626;font-size:.82rem;margin-top:8px;display:none"></div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+            <button type="button" class="od-btn" onclick="closeNewCustomerModal()">Cancel</button>
+            <button type="button" id="ncSaveBtn" class="od-btn primary" onclick="saveNewCustomer()"><i class="fas fa-save"></i> Save Customer</button>
+        </div>
+    </div>
+</div>
+
 <script>
     function odMoney(n){ return (isFinite(n)?n:0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
     function odCalc(){
@@ -346,5 +371,29 @@
     }
     document.querySelector('select[name=currency]').addEventListener('change', odCalc);
     odCalc();
+
+    function openNewCustomerModal(){ var e=document.getElementById('ncError'); if(e){e.style.display='none';} document.getElementById('ncModal').style.display='flex'; }
+    function closeNewCustomerModal(){ document.getElementById('ncModal').style.display='none'; }
+    async function saveNewCustomer(){
+        var g = function(id){ var el=document.getElementById(id); return el ? (el.value||'').trim() : ''; };
+        var err = document.getElementById('ncError');
+        var payload = { customer_type:'sales', name:g('ncName'), company_name:g('ncCompany'), email:g('ncEmail'), phone:g('ncPhone'), country:g('ncCountry'), currency:g('ncCurrency')||'USD', billing_address:g('ncBilling'), shipping_address:g('ncShipping') };
+        if(!payload.name || !payload.country){ err.textContent='Name and Country are required.'; err.style.display='block'; return; }
+        var btn = document.getElementById('ncSaveBtn'); btn.disabled=true;
+        try {
+            var res = await fetch('{{ route('crm.customers.store') }}', { method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}','X-Requested-With':'XMLHttpRequest'}, body: JSON.stringify(payload) });
+            if(!res.ok){ var e2 = await res.json().catch(function(){return {};}); err.textContent = (e2 && e2.message) ? e2.message : 'Could not save customer.'; err.style.display='block'; btn.disabled=false; return; }
+            var data = await res.json(); var c = data.customer;
+            var sel = document.getElementById('crmCustomerSelect');
+            var opt = document.createElement('option');
+            opt.value = c.id; opt.textContent = c.name + (c.company_name ? ' — '+c.company_name : '');
+            opt.dataset.id=c.id; opt.dataset.name=c.name||''; opt.dataset.company=c.company_name||''; opt.dataset.phone=c.phone||''; opt.dataset.email=c.email||''; opt.dataset.country=c.country||''; opt.dataset.currency=c.currency||''; opt.dataset.billing=c.billing_address||''; opt.dataset.shipping=c.shipping_address||'';
+            sel.appendChild(opt); sel.value = String(c.id);
+            odApplyCustomer(sel);
+            ['ncName','ncCompany','ncEmail','ncPhone','ncCountry','ncBilling','ncShipping'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
+            document.getElementById('ncCurrency').value='USD';
+            closeNewCustomerModal(); btn.disabled=false;
+        } catch(ex){ err.textContent='Network error, please try again.'; err.style.display='block'; btn.disabled=false; }
+    }
 </script>
 @endsection

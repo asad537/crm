@@ -129,6 +129,20 @@ class CustomerSaleController extends Controller
                 ->with('success', 'Income customer added. Monthly dues are listed below.');
         }
 
+        if ($request->expectsJson()) {
+            return response()->json(['customer' => [
+                'id' => $customer->id,
+                'name' => $customer->name,
+                'company_name' => $customer->company_name,
+                'phone' => $customer->phone,
+                'email' => $customer->email,
+                'country' => $customer->country,
+                'currency' => $customer->currency,
+                'billing_address' => $customer->billing_address,
+                'shipping_address' => $customer->shipping_address,
+            ]]);
+        }
+
         return redirect()->route('crm.customer_sales.index', ['customer_id' => $customer->id])
             ->with('success', 'Customer added successfully. You can now add a sale.');
     }
