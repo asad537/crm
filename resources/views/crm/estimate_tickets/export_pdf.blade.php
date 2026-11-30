@@ -177,7 +177,7 @@
             <div class="notes"><strong>Estimator Notes</strong><br>{{ $ticket->estimator_notes }}</div>
         @endif
         @if($ticket->team_lead_notes)
-            <div class="notes" style="{{ trim((string)$ticket->estimator_notes) !== '' ? 'margin-top:7px' : '' }}"><strong>Team Lead Notes</strong><br>{{ $ticket->team_lead_notes }}</div>
+            <div class="notes" style="{{ trim((string)$ticket->estimator_notes) !== '' ? 'margin-top:7px' : '' }}"><strong>Supervisor Lead Notes</strong><br>{{ $ticket->team_lead_notes }}</div>
         @endif
     </div>
     @endif

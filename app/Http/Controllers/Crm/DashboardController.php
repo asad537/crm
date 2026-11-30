@@ -90,7 +90,7 @@ class DashboardController extends Controller
                 $q = CrmEmail::where('is_spam', $isSpam)->whereBetween('created_at', [$statsStartDate, $currentEndDate]);
                 if ($status) $q->where('status', $status);
                 if ($isRestricted) {
-                    $q->where('assigned_to', $currentUser->id);
+                    $q->whereIn('assigned_to', $currentUser->visibleSalesAgentIds());
                 }
                 return $q->count();
             });
@@ -101,7 +101,7 @@ class DashboardController extends Controller
                 $q = CrmEmail::where('is_spam', $isSpam)->whereBetween('created_at', [$prevStartDate, $prevEndDate]);
                 if ($status) $q->where('status', $status);
                 if ($isRestricted) {
-                    $q->where('assigned_to', $currentUser->id);
+                    $q->whereIn('assigned_to', $currentUser->visibleSalesAgentIds());
                 }
                 return $q->count();
             });
@@ -112,7 +112,7 @@ class DashboardController extends Controller
         
         $spamEmailsQuery = CrmEmail::where('is_spam', true)->whereBetween('created_at', [$statsStartDate, $currentEndDate]);
         if ($isRestricted) {
-            $spamEmailsQuery->where('assigned_to', $currentUser->id);
+            $spamEmailsQuery->whereIn('assigned_to', $currentUser->visibleSalesAgentIds());
         }
         $spamEmails = $spamEmailsQuery->count();
         
@@ -124,7 +124,7 @@ class DashboardController extends Controller
         
         $prevSpamQuery = CrmEmail::where('is_spam', true)->whereBetween('created_at', [$prevStartDate, $prevEndDate]);
         if ($isRestricted) {
-            $prevSpamQuery->where('assigned_to', $currentUser->id);
+            $prevSpamQuery->whereIn('assigned_to', $currentUser->visibleSalesAgentIds());
         }
         $prevSpam = $prevSpamQuery->count();
         
@@ -373,7 +373,7 @@ class DashboardController extends Controller
         } else {
             $chartQuery = CrmEmail::where('created_at', '>=', $chartStartDate);
             if ($isRestricted) {
-                $chartQuery->where('assigned_to', $currentUser->id);
+                $chartQuery->whereIn('assigned_to', $currentUser->visibleSalesAgentIds());
             }
             $rawChartData = $chartQuery->get(['created_at', 'status', 'is_spam']);
             
@@ -604,7 +604,7 @@ class DashboardController extends Controller
         
         $recentQuery = CrmEmail::where('is_spam', false);
         if ($isRestricted) {
-            $recentQuery->where('assigned_to', $currentUser->id);
+            $recentQuery->whereIn('assigned_to', $currentUser->visibleSalesAgentIds());
         }
         $recentEmails = $recentQuery->orderBy('created_at', 'desc')->take(8)->get();
         
@@ -612,14 +612,14 @@ class DashboardController extends Controller
             ->where('status', 'Viewed')
             ->where('created_at', '<', Carbon::now()->subHours(24));
         if ($isRestricted) {
-            $followQuery->where('assigned_to', $currentUser->id);
+            $followQuery->whereIn('assigned_to', $currentUser->visibleSalesAgentIds());
         }
         $followUps = $followQuery->orderBy('created_at', 'asc')->take(5)->get();
 
         // Source Chart (All Time for better distribution data)
         $sourcesQuery = CrmEmail::where('is_spam', false);
         if ($isRestricted) {
-            $sourcesQuery->where('assigned_to', $currentUser->id);
+            $sourcesQuery->whereIn('assigned_to', $currentUser->visibleSalesAgentIds());
         }
         $sourcesRaw = $sourcesQuery->take(100)->get(); // Limit for perf
         
@@ -635,7 +635,7 @@ class DashboardController extends Controller
         // Location Data (Simplified for brevity, keeps existing logic mostly)
         $locQuery = CrmEmail::where('is_spam', false);
         if ($isRestricted) {
-            $locQuery->where('assigned_to', $currentUser->id);
+            $locQuery->whereIn('assigned_to', $currentUser->visibleSalesAgentIds());
         }
         $emailsForLoc = $locQuery->get();
         

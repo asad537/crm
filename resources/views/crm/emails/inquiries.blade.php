@@ -114,8 +114,8 @@
                 $workflowClass='done'; $workflowLabel='Estimate Ready'; $department='Sales';
                 $nextUrl=route('crm.emails.show',$inquiry->id); $nextLabel='Create Sales Order';
             } elseif ($estimateTicket && in_array($estimateTicket->status,['team_lead_review','team_lead_open'])) {
-                $workflowClass='estimate'; $workflowLabel='Team Lead Review'; $department='Team Lead';
-                $nextUrl=route('crm.estimate_tickets.show',$estimateTicket->id); $nextLabel='View Team Lead Review';
+                $workflowClass='estimate'; $workflowLabel='Supervisor Lead Review'; $department='Supervisor Lead';
+                $nextUrl=route('crm.estimate_tickets.show',$estimateTicket->id); $nextLabel='View Supervisor Lead Review';
             } elseif ($estimateTicket) {
                 $workflowClass='estimate'; $workflowLabel='Estimation Pending'; $department='Estimator';
                 $nextUrl=route('crm.estimate_tickets.show',$estimateTicket->id); $nextLabel='View Estimate';
@@ -255,8 +255,8 @@
                 $workflowClass='done'; $workflowLabel='Estimate Ready'; $department='Sales';
                 $nextUrl=route('crm.emails.show',$inquiry->id); $nextLabel='Create Sales Order';
             } elseif ($estimateTicket && in_array($estimateTicket->status,['team_lead_review','team_lead_open'])) {
-                $workflowClass='estimate'; $workflowLabel='Team Lead Review'; $department='Team Lead';
-                $nextUrl=route('crm.estimate_tickets.show',$estimateTicket->id); $nextLabel='View Team Lead Review';
+                $workflowClass='estimate'; $workflowLabel='Supervisor Lead Review'; $department='Supervisor Lead';
+                $nextUrl=route('crm.estimate_tickets.show',$estimateTicket->id); $nextLabel='View Supervisor Lead Review';
             } elseif ($estimateTicket) {
                 $workflowClass='estimate'; $workflowLabel='Estimation Pending'; $department='Estimator';
                 $nextUrl=route('crm.estimate_tickets.show',$estimateTicket->id); $nextLabel='View Estimate';
@@ -279,7 +279,7 @@
                     <div class="iq-detail-grid">
                         <div class="iq-detail span2"><label>Client</label><strong>{{ $inquiry->client_name }}</strong><div class="iq-muted">{{ $inquiry->client_email }} · {{ $inquiry->client_phone ?: 'No phone' }}</div></div>
                         <div class="iq-detail"><label>Inquiry Source</label><strong>{{ ['website'=>'Website','call'=>'Call','walk_in'=>'Walk-in','social_media'=>'Social Media','whatsapp'=>'WhatsApp','live_chat'=>'Live Chat','email'=>'Email'][$inquiry->source] ?? ucwords(str_replace('_',' ',(string)$inquiry->source)) }}</strong></div>
-                        <div class="iq-detail"><label>Current Department</label><strong>{{ $department }}</strong><div class="iq-muted">{{ $department === 'Team Lead' && $estimateTicket && $estimateTicket->teamLead ? $estimateTicket->teamLead->name : ($designTicket && $designTicket->designer ? $designTicket->designer->name : ($estimateTicket && $estimateTicket->estimator ? $estimateTicket->estimator->name : 'Not assigned')) }}</div><div style="margin-top:.35rem"><span class="iq-status {{ $workflowClass }}">{{ $workflowLabel }}</span></div></div>
+                        <div class="iq-detail"><label>Current Department</label><strong>{{ $department }}</strong><div class="iq-muted">{{ $department === 'Supervisor Lead' && $estimateTicket && $estimateTicket->teamLead ? $estimateTicket->teamLead->name : ($designTicket && $designTicket->designer ? $designTicket->designer->name : ($estimateTicket && $estimateTicket->estimator ? $estimateTicket->estimator->name : 'Not assigned')) }}</div><div style="margin-top:.35rem"><span class="iq-status {{ $workflowClass }}">{{ $workflowLabel }}</span></div></div>
                         <div class="iq-detail"><label>Product</label><strong>{{ $inquiry->product_name }}</strong></div>
                         <div class="iq-detail"><label>Stock / Printing</label><strong>{{ $inquiry->stock ?: '-' }}</strong><div class="iq-muted">{{ $inquiry->printing ?: '-' }}</div></div>
                         <div class="iq-detail"><label>Paper Size</label><strong>{{ $inquiry->finish_size ?: '-' }} {{ $inquiry->unit }}</strong></div>
@@ -325,7 +325,7 @@
 <div class="iq-modal" id="offerPriceModal" onclick="if(event.target===this)closeOfferPriceModal()">
     <div class="iq-dialog" style="width:min(620px,96vw)">
         <div class="iq-modal-head">
-            <div><h3>Add Customer Offer Price</h3><div class="iq-muted">Team Lead approved prices are locked minimums. You may only keep or increase them.</div></div>
+            <div><h3>Add Customer Offer Price</h3><div class="iq-muted">Supervisor Lead approved prices are locked minimums. You may only keep or increase them.</div></div>
             <button class="iq-close" type="button" onclick="closeOfferPriceModal()"><i class="fas fa-times"></i></button>
         </div>
         <form id="offerPriceForm" method="POST">

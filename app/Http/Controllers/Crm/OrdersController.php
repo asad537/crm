@@ -211,8 +211,10 @@ class OrdersController extends Controller
 
         // Sales Agents can ONLY see orders assigned to them or marked by them
         if ($isRestricted) {
-            $query->where(function($q) use ($currentUser) {
-                $q->where('assigned_to', $currentUser->id)
+            // A team lead sees their whole team's orders; a sales agent only their own.
+            $__visibleIds = $currentUser->isTeamLead() ? $currentUser->visibleSalesAgentIds() : [$currentUser->id];
+            $query->where(function($q) use ($currentUser, $__visibleIds) {
+                $q->whereIn('assigned_to', $__visibleIds)
                   ->orWhere('order_marked_by', $currentUser->name);
             });
         }
@@ -348,8 +350,9 @@ class OrdersController extends Controller
             ->orderBy('id', 'desc');
 
         if ($isRestricted) {
-            $query->where(function ($q) use ($currentUser) {
-                $q->where('assigned_to', $currentUser->id)->orWhere('order_marked_by', $currentUser->name);
+            $__visibleIds = $currentUser->isTeamLead() ? $currentUser->visibleSalesAgentIds() : [$currentUser->id];
+            $query->where(function ($q) use ($currentUser, $__visibleIds) {
+                $q->whereIn('assigned_to', $__visibleIds)->orWhere('order_marked_by', $currentUser->name);
             });
         }
         if ($request->filled('start_date') && $request->filled('end_date')) {
@@ -464,7 +467,8 @@ class OrdersController extends Controller
         // Sales agents and other restricted roles can only see invoices assigned to them or marked by them.
         // Accounts (accountant) may view every invoice read-only.
         $isRestricted = !$currentUser->isAdmin() && !$currentUser->isSalesManager() && !$currentUser->isAccounts();
-        if ($isRestricted && $order->assigned_to != $currentUser->id && $order->order_marked_by !== $currentUser->name) {
+        if ($isRestricted && $order->assigned_to != $currentUser->id && $order->order_marked_by !== $currentUser->name
+            && !($currentUser->isTeamLead() && in_array((int) $order->assigned_to, $currentUser->visibleSalesAgentIds(), true))) {
             return redirect()->back()->with('error', 'Unauthorized to view this invoice.');
         }
 
@@ -491,7 +495,7 @@ class OrdersController extends Controller
 
         // Only Admin, Sales Manager, and Sales Agent (who owns/marked the order) can edit the invoice
         if (!$currentUser->isAdmin() && !$currentUser->isSalesManager() && !$currentUser->isAccounts()) {
-            if (!$currentUser->isSales() || ($order->assigned_to != $currentUser->id && $order->order_marked_by !== $currentUser->name)) {
+            if ((!$currentUser->isSales() || ($order->assigned_to != $currentUser->id && $order->order_marked_by !== $currentUser->name)) && !($currentUser->isTeamLead() && in_array((int) $order->assigned_to, $currentUser->visibleSalesAgentIds(), true))) {
                 return redirect()->back()->with('error', 'Unauthorized to edit this invoice.');
             }
         }
@@ -518,7 +522,7 @@ class OrdersController extends Controller
 
         // Admin, Sales Manager, Accounts, and the owning Sales Agent can update the invoice
         if (!$currentUser->isAdmin() && !$currentUser->isSalesManager() && !$currentUser->isAccounts()) {
-            if (!$currentUser->isSales() || ($order->assigned_to != $currentUser->id && $order->order_marked_by !== $currentUser->name)) {
+            if ((!$currentUser->isSales() || ($order->assigned_to != $currentUser->id && $order->order_marked_by !== $currentUser->name)) && !($currentUser->isTeamLead() && in_array((int) $order->assigned_to, $currentUser->visibleSalesAgentIds(), true))) {
                 return redirect()->back()->with('error', 'Unauthorized to update this invoice.');
             }
         }
@@ -700,7 +704,7 @@ class OrdersController extends Controller
 
         // Admin, Sales Manager, Accounts, and the owning Sales Agent can send the invoice
         if (!$currentUser->isAdmin() && !$currentUser->isSalesManager() && !$currentUser->isAccounts()) {
-            if (!$currentUser->isSales() || ($order->assigned_to != $currentUser->id && $order->order_marked_by !== $currentUser->name)) {
+            if ((!$currentUser->isSales() || ($order->assigned_to != $currentUser->id && $order->order_marked_by !== $currentUser->name)) && !($currentUser->isTeamLead() && in_array((int) $order->assigned_to, $currentUser->visibleSalesAgentIds(), true))) {
                 return redirect()->back()->with('error', 'Unauthorized to send this invoice.');
             }
         }

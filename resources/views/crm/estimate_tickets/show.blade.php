@@ -468,11 +468,11 @@
 </div>
 @endunless
 
-{{-- Estimator Cost Breakdown hidden from Team Lead: they should not see the estimator's internal costing. --}}
+{{-- Estimator Cost Breakdown hidden from Supervisor Lead: they should not see the estimator's internal costing. --}}
 @if(false)
 <div class="es-card">
     <h3><i class="fas fa-file-invoice-dollar"></i> Estimator Cost Breakdown</h3>
-    <div class="es-sub" style="margin:-.7rem 0 1rem">Read-only costing submitted by the estimator for Team Lead review.</div>
+    <div class="es-sub" style="margin:-.7rem 0 1rem">Read-only costing submitted by the estimator for Supervisor Lead review.</div>
     <div class="es-table-wrap">
         <table class="es-table">
             <thead>
@@ -559,7 +559,7 @@
         <div class="es-quantity-tools"><button class="es-btn" type="button" id="addQuantityOption"><i class="fas fa-plus"></i> Add Extra</button><span class="es-quantity-help"><i class="fas fa-magic"></i> New quantities use the first available per-unit rate automatically.</span></div>
     @endif
     <div style="margin-top:1rem"><span class="es-label">Estimator Internal Notes</span>@if($canEditEstimate)<textarea class="es-input es-note" name="estimator_notes" placeholder="Notes for the sales team...">{{ old('estimator_notes',$ticket->estimator_notes) }}</textarea>@else<div class="es-info">{{ $ticket->estimator_notes ?: 'No notes.' }}</div>@endif</div>
-    @if($canEditEstimate)<div class="es-actions"><button class="es-btn" type="submit" formaction="{{ route('crm.estimate_tickets.export',$ticket->id) }}" formmethod="POST" formtarget="_blank"><i class="fas fa-file-export"></i> Export Estimate</button><button class="es-btn" type="submit" name="save_mode" value="draft" formnovalidate><i class="fas fa-save"></i> Save &amp; Exit</button><button class="es-btn es-primary" type="submit"><i class="fas fa-paper-plane"></i> Submit Costing to Team Lead</button></div>@endif
+    @if($canEditEstimate)<div class="es-actions"><button class="es-btn" type="submit" formaction="{{ route('crm.estimate_tickets.export',$ticket->id) }}" formmethod="POST" formtarget="_blank"><i class="fas fa-file-export"></i> Export Estimate</button><button class="es-btn" type="submit" name="save_mode" value="draft" formnovalidate><i class="fas fa-save"></i> Save &amp; Exit</button><button class="es-btn es-primary" type="submit"><i class="fas fa-paper-plane"></i> Submit Costing to Supervisor Lead</button></div>@endif
 </div>
 @endunless
 </form>
@@ -605,8 +605,8 @@
 
 @if($ticket->status === 'team_lead_open' || $ticket->options->filter(function ($option) { return $option->offer_price !== null; })->count())
 <div class="es-card">
-    <h3><i class="fas fa-user-check" style="color:var(--primary-purple);margin-right:.4rem"></i> Team Lead Final Offer</h3>
-    <div class="es-info" style="margin-bottom:1rem"><span class="es-label">Estimator Costing Currency</span><strong>{{ $ticket->currency ?: 'USD' }}</strong><div class="es-sub">Team Lead offer will use the same currency.</div></div>
+    <h3><i class="fas fa-user-check" style="color:var(--primary-purple);margin-right:.4rem"></i> Supervisor Lead Final Offer</h3>
+    <div class="es-info" style="margin-bottom:1rem"><span class="es-label">Estimator Costing Currency</span><strong>{{ $ticket->currency ?: 'USD' }}</strong><div class="es-sub">Supervisor Lead offer will use the same currency.</div></div>
     <form method="POST" action="{{ route('crm.estimate_tickets.team_lead_offer',$ticket->id) }}">{{ csrf_field() }}
         <div class="es-table-wrap"><table class="es-table es-quantity-table"><thead><tr><th style="text-align:center">Quantity</th><th style="text-align:center">Estimator Price After Discount</th><th style="text-align:center">Estimator Unit</th><th style="text-align:center">Profit Margin %</th><th style="text-align:center">Final Offer Price</th><th style="text-align:center">Offer Per Unit</th></tr></thead><tbody>
         @foreach($ticket->options as $option)
@@ -628,7 +628,7 @@
                 <td><strong id="offerUnit{{ $option->id }}">{{ $calculatedOffer!==null&&$option->quantity>0?$ticket->currency.' '.$formatCompactNumber($calculatedOffer/$option->quantity,4):($option->offer_unit_price!==null?$ticket->currency.' '.$formatCompactNumber($option->offer_unit_price,4):'—') }}</strong></td></tr>
         @endforeach
         </tbody></table></div>
-        <div style="margin-top:1rem"><span class="es-label">Team Lead Notes</span>@if($canTeamLeadReview)<textarea class="es-input es-note" name="team_lead_notes" placeholder="Final offer notes for sales...">{{ old('team_lead_notes',$ticket->team_lead_notes) }}</textarea>@else<div class="es-info">{{ $ticket->team_lead_notes ?: 'No notes.' }}</div>@endif</div>
+        <div style="margin-top:1rem"><span class="es-label">Supervisor Lead Notes</span>@if($canTeamLeadReview)<textarea class="es-input es-note" name="team_lead_notes" placeholder="Final offer notes for sales...">{{ old('team_lead_notes',$ticket->team_lead_notes) }}</textarea>@else<div class="es-info">{{ $ticket->team_lead_notes ?: 'No notes.' }}</div>@endif</div>
         @if($canTeamLeadReview)<div class="es-actions"><button class="es-btn es-primary"><i class="fas fa-check-circle"></i> Approve Offer & Send to Sales Inquiry</button></div>@endif
     </form>
     @if($canTeamLeadReview)
