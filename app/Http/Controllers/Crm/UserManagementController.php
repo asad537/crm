@@ -91,7 +91,7 @@ class UserManagementController extends Controller
         ];
 
         if ($currentUser->isAdmin()) {
-            $allowedRoles = 'admin,sales_manager,sales,designer,prepress,retention,qc,shipping,estimator,team_lead,production_manager,press_operator,finishing_operator,warehouse,accounts';
+            $allowedRoles = 'admin,sales_manager,sales,designer,prepress,retention,qc,shipping,estimator,team_lead,supervisor_lead,production_manager,press_operator,finishing_operator,warehouse,accounts';
             if ($currentUser->isSuperAdmin()) $allowedRoles = 'super_admin,' . $allowedRoles;
             $rules['role'] = 'required|in:' . $allowedRoles;
             $rules['production_facility_id'] = 'required_if:role,production_manager,press_operator,finishing_operator,qc,warehouse|nullable|exists:production_facilities,id';
@@ -193,7 +193,7 @@ class UserManagementController extends Controller
         ];
 
         if ($currentUser->isAdmin()) {
-            $allowedRoles = 'admin,sales_manager,sales,designer,prepress,retention,qc,shipping,estimator,team_lead,production_manager,press_operator,finishing_operator,warehouse,accounts';
+            $allowedRoles = 'admin,sales_manager,sales,designer,prepress,retention,qc,shipping,estimator,team_lead,supervisor_lead,production_manager,press_operator,finishing_operator,warehouse,accounts';
             if ($currentUser->isSuperAdmin()) $allowedRoles = 'super_admin,' . $allowedRoles;
             $rules['role'] = 'required|in:' . $allowedRoles;
             $rules['production_facility_id'] = 'required_if:role,production_manager,press_operator,finishing_operator,qc,warehouse|nullable|exists:production_facilities,id';

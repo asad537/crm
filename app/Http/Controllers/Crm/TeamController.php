@@ -165,7 +165,7 @@ class TeamController extends Controller
             ];
         }
 
-        if ($role === 'team_lead') {
+        if ($role === 'supervisor_lead') {
             return [
                 $this->metric('Reviews Assigned', EstimateTicket::where('team_lead_id', $user->id)->whereBetween('created_at', [$startDate, $endDate])->count(), 'clipboard-list', 'blue'),
                 $this->metric('Reviews Completed', EstimateTicket::where('team_lead_id', $user->id)->whereBetween('team_lead_reviewed_at', [$startDate, $endDate])->count(), 'check-double', 'green'),

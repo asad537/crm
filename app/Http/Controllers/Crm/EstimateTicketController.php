@@ -25,7 +25,7 @@ class EstimateTicketController extends Controller
             $query->where('requested_by', $user->id);
         }
 
-        if ($user->isTeamLead()) {
+        if ($user->isSupervisorLead()) {
             if ($tab === 'history') $query->whereIn('status', ['estimated', 'completed'])->where('team_lead_id', $user->id);
             elseif ($tab === 'mine') $query->where('status', 'team_lead_open')->where('team_lead_id', $user->id);
             else $query->where('status', 'team_lead_review')->whereNull('team_lead_id');
@@ -70,7 +70,7 @@ class EstimateTicketController extends Controller
         // Tab counts — combined into ONE grouped query (was 4 separate SELECT COUNT queries).
         $countBase = EstimateTicket::query();
         if ($user->isSales()) $countBase->where('requested_by', $user->id);
-        if ($user->isTeamLead()) $countBase->where('team_lead_id', $user->id);
+        if ($user->isSupervisorLead()) $countBase->where('team_lead_id', $user->id);
         elseif ($user->isEstimator()) $countBase->where('estimator_id', $user->id);
 
         $rawCounts = (clone $countBase)
@@ -82,7 +82,7 @@ class EstimateTicketController extends Controller
             return (int) $rawCounts->filter($predicate)->sum('c');
         };
 
-        if ($user->isTeamLead()) {
+        if ($user->isSupervisorLead()) {
             $activeCount   = $sumBy(fn ($r) => $r->status === 'team_lead_review' && $r->team_lead_id === null);
             $mineCount     = $sumBy(fn ($r) => $r->status === 'team_lead_open');
             $historyStatuses = ['team_lead_review', 'team_lead_open', 'owner_review', 'estimated', 'completed', 'returned_to_design', 'returned_to_sales'];
@@ -388,13 +388,13 @@ class EstimateTicketController extends Controller
         $user = Auth::guard('crm')->user();
         // Al Massa admins may open/claim and estimate a ticket themselves; other workspaces stay estimator/team-lead only.
         $adminCanClaim = $user->isAdmin() || $user->isSuperAdmin();
-        if (!$user->isEstimator() && !$user->isTeamLead() && !$adminCanClaim) {
+        if (!$user->isEstimator() && !$user->isSupervisorLead() && !$adminCanClaim) {
             abort(403, 'Only an Estimator or Team Lead can open and claim this ticket.');
         }
 
         DB::transaction(function () use ($id, $user) {
             $ticket = EstimateTicket::where('id', $id)->lockForUpdate()->firstOrFail();
-            if ($user->isTeamLead()) {
+            if ($user->isSupervisorLead()) {
                 if ($ticket->status !== 'team_lead_review') {
                     if ((int)$ticket->team_lead_id === (int)$user->id && $ticket->status === 'team_lead_open') return;
                     abort(409, 'This review ticket has already been opened.');
@@ -691,7 +691,7 @@ class EstimateTicketController extends Controller
     {
         $user = Auth::guard('crm')->user();
         $ticket = EstimateTicket::with(['options', 'lead'])->findOrFail($id);
-        if (!$user->isAdmin() && (!$user->isTeamLead() || (int)$ticket->team_lead_id !== (int)$user->id)) abort(403);
+        if (!$user->isAdmin() && (!$user->isSupervisorLead() || (int)$ticket->team_lead_id !== (int)$user->id)) abort(403);
         if ($ticket->status !== 'team_lead_open') return back()->with('error', 'Open this review ticket first.');
 
         $data = $request->validate([
@@ -761,7 +761,7 @@ class EstimateTicketController extends Controller
         $returningToEstimator = $data['returned_to'] === 'estimator';
         if ($returningToEstimator) {
             if (!$user->isAdmin()
-                && (!$user->isTeamLead() || (int)$ticket->team_lead_id !== (int)$user->id)) {
+                && (!$user->isSupervisorLead() || (int)$ticket->team_lead_id !== (int)$user->id)) {
                 abort(403);
             }
             if ($ticket->status !== 'team_lead_open') {
@@ -1048,7 +1048,7 @@ class EstimateTicketController extends Controller
         $u = Auth::guard('crm')->user();
         if ($u->isAdmin() || $u->isSalesManager()) return;
         if ($u->isEstimator() && (int)$ticket->estimator_id === (int)$u->id) return;
-        if ($u->isTeamLead() && (($ticket->status === 'team_lead_review' && !$ticket->team_lead_id) || (int)$ticket->team_lead_id === (int)$u->id)) return;
+        if ($u->isSupervisorLead() && (($ticket->status === 'team_lead_review' && !$ticket->team_lead_id) || (int)$ticket->team_lead_id === (int)$u->id)) return;
         if ($u->isSales() && (int)$ticket->requested_by === (int)$u->id) return;
         abort(403);
     }

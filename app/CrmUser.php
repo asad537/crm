@@ -117,6 +117,12 @@ class CrmUser extends Authenticatable
         return $this->activeWorkspaceRole() === 'team_lead';
     }
 
+    /** Supervisor Lead: reviews estimate tickets (the role that used to be called team_lead). */
+    public function isSupervisorLead()
+    {
+        return $this->activeWorkspaceRole() === 'supervisor_lead';
+    }
+
     public function isProductionManager()
     {
         return $this->activeWorkspaceRole() === 'production_manager';
@@ -235,6 +241,7 @@ class CrmUser extends Authenticatable
             case 'shipping':      return 'Shipping Agent';
             case 'estimator':     return 'Estimator';
             case 'team_lead':     return 'Team Lead';
+            case 'supervisor_lead': return 'Supervisor Lead';
             case 'production_manager': return 'Production Manager';
             case 'press_operator': return 'Press Operator';
             case 'finishing_operator': return 'Finishing Operator';

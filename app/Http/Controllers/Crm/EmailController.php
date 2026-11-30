@@ -19,7 +19,7 @@ class EmailController extends Controller
     public function inquiriesIndex(Request $request)
     {
         $user = Auth::guard('crm')->user();
-        if (!$user->isAdmin() && !$user->isSalesManager() && !$user->isSales() && !$user->isTeamLead()) abort(403);
+        if (!$user->isAdmin() && !$user->isSalesManager() && !$user->isSales() && !$user->isTeamLead() && !$user->isSupervisorLead()) abort(403);
 
         $query = CrmEmail::with([
                 'designRequirementTicket.designer', 'inquiryAttachments',
@@ -40,7 +40,7 @@ class EmailController extends Controller
                 $query->where('assigned_to', $user->id);
             }
         }
-        if ($user->isTeamLead()) {
+        if ($user->isSupervisorLead()) {
             $query->whereHas('estimateTickets', function ($estimateQuery) use ($user) {
                 $estimateQuery->where(function ($reviewQuery) use ($user) {
                     $reviewQuery->where(function ($availableQuery) {
@@ -86,7 +86,7 @@ class EmailController extends Controller
     {
         $user = Auth::guard('crm')->user();
         // Team Lead can also raise their own inquiry; it flows Designer -> Estimator and returns to the Team Lead pool.
-        if (!$user->isAdmin() && !$user->isSalesManager() && !$user->isSales() && !$user->isTeamLead()) abort(403);
+        if (!$user->isAdmin() && !$user->isSalesManager() && !$user->isSales() && !$user->isTeamLead() && !$user->isSupervisorLead()) abort(403);
 
         $prefillEmail = null;
         if ($request->filled('source_email')) {
@@ -482,7 +482,7 @@ class EmailController extends Controller
 
     private function teamLeadCanAccessInquiry($user, CrmEmail $inquiry)
     {
-        if (!$user || !$user->isTeamLead()) {
+        if (!$user || !$user->isSupervisorLead()) {
             return false;
         }
 
@@ -1688,7 +1688,7 @@ class EmailController extends Controller
     {
         $currentUser = \Auth::guard('crm')->user();
         // Team Lead can also raise their own inquiry (same as Sales); pipeline returns it to the Team Lead pool.
-        if (!$currentUser || (!$currentUser->isAdmin() && !$currentUser->isSalesManager() && !$currentUser->isSales() && !$currentUser->isTeamLead())) {
+        if (!$currentUser || (!$currentUser->isAdmin() && !$currentUser->isSalesManager() && !$currentUser->isSales() && !$currentUser->isTeamLead() && !$currentUser->isSupervisorLead())) {
             abort(403);
         }
 

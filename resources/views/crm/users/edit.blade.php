@@ -235,6 +235,7 @@
                                     <option value="shipping" {{ $workspaceRole == 'shipping' ? 'selected' : '' }}>Shipping Agent</option>
                                     <option value="estimator" {{ $workspaceRole == 'estimator' ? 'selected' : '' }}>Estimator</option>
                                     <option value="team_lead" {{ $workspaceRole == 'team_lead' ? 'selected' : '' }}>Team Lead</option>
+                                    <option value="supervisor_lead" {{ $workspaceRole == 'supervisor_lead' ? 'selected' : '' }}>Supervisor Lead</option>
                                     <option value="production_manager" {{ $workspaceRole == 'production_manager' ? 'selected' : '' }}>Production Manager</option>
                                     <option value="press_operator" {{ $workspaceRole == 'press_operator' ? 'selected' : '' }}>Press Operator</option>
                                     <option value="finishing_operator" {{ $workspaceRole == 'finishing_operator' ? 'selected' : '' }}>Finishing Operator</option>

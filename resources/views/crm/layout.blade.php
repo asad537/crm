@@ -1051,12 +1051,12 @@
 
 
             {{-- Get Estimate tickets: Sales and Estimators --}}
-            @if($__isSalesRole || $__navUser->isEstimator() || $__navUser->isTeamLead())
+            @if($__isSalesRole || $__navUser->isEstimator() || $__navUser->isTeamLead() || $__navUser->isSupervisorLead())
             @php
                 $__estimateTicketCount = $__sidebarCount('estimate_tickets', function () use ($activeCrmWorkspace, $__navUser) {
                     return \App\EstimateTicket::where('workspace_id', $activeCrmWorkspace->id)
                     ->where(function($q) use ($__navUser) {
-                        if ($__navUser->isTeamLead()) {
+                        if ($__navUser->isSupervisorLead()) {
                             $q->where(function($review) {
                                 $review->where('status', 'team_lead_review')->whereNull('team_lead_id');
                             })->orWhere(function($mine) use ($__navUser) {

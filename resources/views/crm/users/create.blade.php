@@ -481,6 +481,7 @@
                                                 <option value="shipping">Shipping Agent</option>
                                                 <option value="estimator">Estimator</option>
                                                 <option value="team_lead">Team Lead</option>
+                                                <option value="supervisor_lead">Supervisor Lead</option>
                                                 <option value="production_manager">Production Manager</option>
                                                 <option value="press_operator">Press Operator</option>
                                                 <option value="finishing_operator">Finishing Operator</option>
