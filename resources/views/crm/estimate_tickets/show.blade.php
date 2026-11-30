@@ -5,7 +5,7 @@
     $u = Auth::guard('crm')->user();
     $canEstimate = $u->isAdmin() || ($u->isEstimator() && (int)$ticket->estimator_id === (int)$u->id);
     $canEditEstimate = $canEstimate && in_array($ticket->status, ['open', 'revision_requested']);
-    $canTeamLeadReview = ($u->isAdmin() || ($u->isTeamLead() && (int)$ticket->team_lead_id === (int)$u->id))
+    $canTeamLeadReview = ($u->isAdmin() || ($u->isSupervisorLead() && (int)$ticket->team_lead_id === (int)$u->id))
         && $ticket->status === 'team_lead_open';
     $breakdown = is_array($ticket->cost_breakdown) ? $ticket->cost_breakdown : [];
     $savedCalculatorCost = collect($breakdown)->first(function ($item) {
@@ -334,7 +334,7 @@
     @endif
 </div>
 
-@if($ticket->return_note && !$u->isTeamLead())
+@if($ticket->return_note && !$u->isSupervisorLead())
 <div class="es-card es-return-card">
     <div class="es-return-head"><span class="es-return-icon"><i class="fas fa-reply"></i></span><h3>Returned to {{ ucfirst($ticket->returned_to ?: 'department') }}</h3></div>
     <div class="es-return-note">{{ $ticket->return_note }}</div>
@@ -346,14 +346,14 @@
 </div>
 @endif
 
-@unless($u->isTeamLead())
+@unless($u->isSupervisorLead())
     @include('crm.estimate_tickets.partials.advanced_calculator')
 @endunless
 
 <form method="POST" action="{{ route('crm.estimate_tickets.submit',$ticket->id) }}" id="professionalEstimateForm">
 {{ csrf_field() }}
 <input type="hidden" name="redirect_to" id="estimateRedirectTo" value="">
-@unless($u->isTeamLead())
+@unless($u->isSupervisorLead())
 <div class="es-card">
     <h3><i class="fas fa-calculator" style="color:var(--primary-purple);margin-right:.4rem"></i> Professional Cost Calculator</h3>
     <div style="display:flex;align-items:end;gap:.75rem;margin-bottom:1rem;flex-wrap:wrap">
@@ -524,7 +524,7 @@
 </div>
 @endif
 
-@unless($u->isTeamLead())
+@unless($u->isSupervisorLead())
 <div class="es-card">
     <h3><i class="fas fa-layer-group" style="color:var(--primary-purple);margin-right:.4rem"></i> Quantity Price Options</h3>
     <div class="es-table-wrap"><table class="es-table es-quantity-table"><thead><tr><th style="text-align:center">Quantity</th><th style="text-align:center">Total Selling Price</th><th style="text-align:center">Price Per Unit</th><th style="text-align:center">Discount %</th><th style="text-align:center">Discounted Price</th>@if($canEditEstimate)<th aria-label="Actions" style="text-align:center"></th>@endif</tr></thead><tbody id="quantityOptionRows">

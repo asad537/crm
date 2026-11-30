@@ -123,7 +123,7 @@
                 $workflowClass='design'; $workflowLabel=$designTicket && $designTicket->status==='open'?'Design Open':'Waiting for Design'; $department='Design';
                 $nextUrl=route('crm.design_tickets.index'); $nextLabel='View Design Ticket';
             }
-            if ($inquiryListUser->isTeamLead() && $estimateTicket) {
+            if ($inquiryListUser->isSupervisorLead() && $estimateTicket) {
                 $nextUrl=route('crm.estimate_tickets.show',$estimateTicket->id);
                 $nextLabel='View Estimate Review';
             }
@@ -264,7 +264,7 @@
                 $workflowClass='design'; $workflowLabel=$designTicket && $designTicket->status==='open'?'Design Open':'Waiting for Design'; $department='Design';
                 $nextUrl=route('crm.design_tickets.index'); $nextLabel='View Design Ticket';
             }
-            if ($inquiryListUser->isTeamLead() && $estimateTicket) {
+            if ($inquiryListUser->isSupervisorLead() && $estimateTicket) {
                 $nextUrl=route('crm.estimate_tickets.show',$estimateTicket->id);
                 $nextLabel='View Estimate Review';
             }
