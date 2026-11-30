@@ -467,6 +467,28 @@
                 gap: 1rem;
             }
 
+            /* Page title on its own line, date and clock on one short line under it */
+            .top-title-text {
+                flex-direction: column;
+                align-items: flex-start !important;
+                gap: 0.2rem !important;
+            }
+
+            .top-title h1 {
+                font-size: 1.25rem;
+            }
+
+            .top-title-meta {
+                flex-wrap: wrap;
+                font-size: 0.74rem;
+            }
+
+            .top-title-meta #live-time {
+                width: auto;
+                min-width: 0;
+                font-size: 0.74rem !important;
+            }
+
             .top-actions {
                 width: 100%;
                 justify-content: space-between;
@@ -1701,7 +1723,7 @@
         <div class="top-bar">
             <div class="top-title" style="display: flex; align-items: center; gap: 0.5rem;">
                 <i class="fas fa-bars menu-toggle" onclick="toggleSidebar()"></i>
-                <div style="display:flex; align-items:baseline; gap:0.75rem;">
+                <div class="top-title-text" style="display:flex; align-items:baseline; gap:0.75rem;">
                     <h1>
                         @hasSection('title')
                             @yield('title')
@@ -1709,7 +1731,7 @@
                             Dashboard
                         @endif
                     </h1>
-                    <div style="display: flex; align-items: center; gap: 0.5rem; color:var(--text-gray);">
+                    <div class="top-title-meta" style="display: flex; align-items: center; gap: 0.5rem; color:var(--text-gray);">
                         <span>{{ now()->format('l, F j, Y') }}</span>
                         <span id="live-time"
                             style="color: var(--primary-purple); font-weight: 700; background: var(--primary-soft); padding: 2px 8px; border-radius: 6px; font-size: 0.85rem;"></span>

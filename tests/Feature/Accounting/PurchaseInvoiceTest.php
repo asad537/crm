@@ -450,7 +450,7 @@ class PurchaseInvoiceTest extends AccountingTestCase
         $this->assertMoney(750, $cards['0–30 days']);
         $this->assertMoney(500, $cards['31–90 days']);
         $this->assertMoney(300, $cards['Over 90 days']);
-        $byVendor = collect($report['tables'][0]['rows'])->keyBy(0);
+        $byVendor = collect($report['tables'][0]['rows'])->map(fn ($r) => array_replace($r, [0 => $r[0]['text']]))->keyBy(0);
         $this->assertEquals(['Aging Vendor A', 750, 0, 500, 0, 0, 1250], $byVendor['Aging Vendor A']);
         $this->assertEquals(['Aging Vendor B', 0, 0, 0, 300, 0, 300], $byVendor['Aging Vendor B']);
         $this->assertCount(3, $report['tables'][1]['rows'], 'the paid bill is not an open item');

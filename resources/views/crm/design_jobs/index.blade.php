@@ -18,6 +18,18 @@
         'shipped'     => ['#1d4ed8', '#e9effe'],
         'delivered'   => ['#0f6d38', '#e9f7ee'],
     ];
+    // Production stage pills: [text colour, background, Font Awesome 5 icon]
+    $stageColors = [
+        'dummy'       => ['#6d28d9', '#f3eefe', 'fa-cube'],
+        'printing'    => ['#c2410c', '#fff1e7', 'fa-print'],
+        'lamination'  => ['#0e7490', '#e6f6fa', 'fa-layer-group'],
+        'spot_uv'     => ['#a21caf', '#fceefc', 'fa-sun'],
+        'foiling'     => ['#a16207', '#fdf6e3', 'fa-gem'],
+        'embossing'   => ['#4338ca', '#eef0fe', 'fa-stamp'],
+        'die_cutting' => ['#be123c', '#fdedf0', 'fa-cut'],
+        'pasting'     => ['#4d7c0f', '#f1f8e6', 'fa-tape'],
+        'close'       => ['#047857', '#e5f7ef', 'fa-check-circle'],
+    ];
     $totalJobs = $statusCounts->sum();
     $activeJobs = $totalJobs - ($statusCounts['delivered'] ?? 0);
     $deliveredJobs = $statusCounts['delivered'] ?? 0;
@@ -28,6 +40,14 @@
         $a = mb_substr($parts[0], 0, 1);
         $b = count($parts) > 1 ? mb_substr(end($parts), 0, 1) : '';
         return mb_strtoupper($a . $b);
+    };
+    $fileIcon = function ($name) {
+        $ext = strtolower(pathinfo((string) $name, PATHINFO_EXTENSION));
+        foreach (['fa-file-image' => ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp'], 'fa-file-pdf' => ['pdf'],
+                  'fa-file-excel' => ['xls', 'xlsx', 'csv'], 'fa-file-word' => ['doc', 'docx'], 'fa-file-archive' => ['zip', 'rar', '7z']] as $icon => $exts) {
+            if (in_array($ext, $exts, true)) return $icon;
+        }
+        return 'fa-file';
     };
 @endphp
 
@@ -40,7 +60,6 @@
 
     /* Summary strip */
     .dj-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:.9rem; margin:.2rem 0 1.4rem; }
-    @media (max-width:640px){ .dj-stats{ grid-template-columns:1fr; } }
     .dj-stat { position:relative; display:flex; align-items:center; gap:1rem; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:1.1rem 1.25rem;
         box-shadow:0 1px 3px rgba(20,23,33,.04), 0 20px 40px -34px rgba(20,23,33,.35); transition:transform .15s, box-shadow .15s; overflow:hidden; }
     .dj-stat:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(20,23,33,.08); }
@@ -91,65 +110,155 @@
         font-family:inherit; outline:none; width:100%; transition:all .13s; background:#fbfcfd; }
     .dj-search input:hover { border-color:#d1d7e0; background:#fff; }
     .dj-search input:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
-    @media(max-width:760px){.dj-filter-row{align-items:stretch;flex-direction:column}.dj-filter,.dj-date-filter,.dj-custom-date{flex-basis:auto;width:100%}}
 
     /* Table card */
     .dj-card { background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden;
         box-shadow:0 1px 3px rgba(20,23,33,.04), 0 18px 40px -30px rgba(20,23,33,.25); }
     .dj-wrap { overflow-x:auto; }
-    .dj-table { width:100%; border-collapse:collapse; min-width:1180px; }
+    /* Fits a 1280px screen at 100% zoom; only narrower screens scroll sideways. */
+    .dj-table { width:100%; border-collapse:collapse; min-width:860px; }
+    .dj-table thead th { background:#fbfbfc; font-size:.64rem; text-transform:uppercase; letter-spacing:.08em; white-space:nowrap;
+        font-weight:700; color:#959baa; text-align:left; padding:.7rem .75rem; border-bottom:1px solid var(--line); }
     .dj-table thead th.dj-sortable a { color:inherit; text-decoration:none; display:inline-flex; align-items:center; gap:.3rem; }
-    .dj-table thead th.dj-sortable a:hover { color:#111827; }
+    .dj-table thead th.dj-sortable a:hover, .dj-table thead th.dj-sortable.is-sorted a { color:#111827; }
     .dj-sort-icons { display:inline-flex; flex-direction:column; line-height:.55; font-size:.7rem; color:#c3cbd6; }
-    .dj-sort-icons i.on { color:var(--primary-purple, #f45a24); }
-    .dj-table thead th.dj-sortable.is-sorted a { color:#111827; }
-    .dj-table thead th { background:#fafafb; font-size:.66rem; text-transform:uppercase; letter-spacing:.09em;
-        font-weight:700; color:#9096a1; text-align:left; padding:.85rem 1.15rem; border-bottom:1px solid var(--line); }
-    .dj-table tbody td { padding:1rem 1.15rem; border-bottom:1px solid var(--line); font-size:.88rem; vertical-align:middle; }
+    .dj-sort-icons i.on { color:var(--accent); }
+    .dj-table tbody td { height:66px; padding:.6rem .75rem; border-bottom:1px solid #f1f2f5; font-size:.84rem; vertical-align:middle; }
+    .dj-table th:first-child, .dj-table td:first-child { padding-left:1.25rem; }
+    .dj-table th:last-child, .dj-table td:last-child { padding-right:1.1rem; }
+    .dj-table .dj-tight { width:1%; white-space:nowrap; }
     .dj-table tbody tr:last-child td { border-bottom:none; }
     .dj-table tbody tr { transition:background .12s; }
-    .dj-table tbody tr:hover { background:#fcfcfd; }
-    .dj-job a { color:var(--ink); text-decoration:none; font-weight:700; letter-spacing:-.01em; }
+    .dj-table tbody tr:hover { background:#fafbfc; }
+    .dj-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+    .dj-none { color:#c4c9d2; }
+
+    /* Job number with a box tile */
+    .dj-jobcell { display:flex; align-items:center; gap:.7rem; }
+    .dj-jobicon { flex:0 0 36px; width:36px; height:36px; border-radius:11px; display:grid; place-items:center; font-size:.85rem;
+        background:var(--accent-soft); color:var(--accent); border:1px solid color-mix(in srgb, var(--accent) 14%, transparent); }
+    .dj-table tbody tr:hover .dj-jobicon { background:var(--accent); color:#fff; }
+    .dj-job a { display:block; color:var(--ink); text-decoration:none; font-size:.85rem; font-weight:750; letter-spacing:-.01em; }
     .dj-job a:hover { color:var(--accent); }
-    .dj-job .sub { font-size:.72rem; color:var(--muted); margin-top:.2rem; }
-    .dj-est a { color:var(--accent); text-decoration:none; font-weight:600; }
-    .dj-est a:hover { text-decoration:underline; }
-    .dj-est .sub { font-size:.74rem; color:var(--muted); margin-top:.15rem; }
-    .dj-est .manual { font-weight:600; color:#4b5563; }
-    .dj-title { font-weight:600; color:#2b2f38; }
-    .dj-title .sub { font-size:.74rem; color:var(--muted); margin-top:.2rem; font-weight:400; white-space:normal; max-width:230px; }
-    .dj-stage { display:inline-flex;align-items:center;max-width:190px;padding:.36rem .6rem;border:1px solid var(--primary-shadow);border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:.72rem;font-weight:750;line-height:1.25; }
-    .dj-stage-muted { border-color:var(--line);background:var(--soft);color:var(--muted); }
-    .dj-stage-form { margin:0; }
-    .dj-stage-select { max-width:200px;padding:.4rem .7rem;border:1px solid var(--primary-shadow);border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:.72rem;font-weight:750;line-height:1.25;cursor:pointer;outline:0; }
-    .dj-stage-select:focus { box-shadow:0 0 0 3px rgba(43,58,103,.12); }
-    .dj-designer { display:flex; align-items:center; gap:.55rem; }
-    .dj-ava { width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-size:.7rem; font-weight:700;
-        background:var(--accent-soft); color:var(--accent); flex:0 0 30px; }
-    .dj-badge { display:inline-block; font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em;
-        padding:.34rem .68rem; border-radius:999px; white-space:nowrap; }
-    .dj-prog { height:4px; border-radius:999px; background:var(--soft); margin-top:.5rem; overflow:hidden; width:120px; }
-    .dj-prog span { display:block; height:100%; border-radius:999px; }
-    .dj-status-select { border:1px solid var(--line); border-radius:9px; background:var(--card); font-family:inherit;
-        font-size:.78rem; font-weight:600; padding:.42rem 1.7rem .42rem .6rem; cursor:pointer; outline:none; transition:all .13s;
-        appearance:none; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' stroke='%239096a1' stroke-width='1.5' fill='none' stroke-linecap='round'/></svg>");
-        background-repeat:no-repeat; background-position:right .6rem center; }
-    .dj-status-select:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
-    .dj-deliv { font-size:.82rem; color:#3b3f48; white-space:nowrap; }
-    .dj-deliv .none { color:#c3c7cf; }
-    .dj-files{display:grid;gap:.3rem;max-width:170px;font-size:.73rem}
-    .dj-files a{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--accent);text-decoration:none;font-weight:650}
-    .dj-files a:hover{text-decoration:underline}
-    .dj-files details summary{color:#607086;cursor:pointer;font-weight:700}
-    .dj-track { display:inline-flex; align-items:center; gap:.4rem; font-size:.78rem; font-weight:600; text-decoration:none;
-        color:#5b616e; border:1px solid var(--line); border-radius:9px; padding:.42rem .75rem; transition:all .14s; white-space:nowrap; }
-    .dj-track:hover { border-color:var(--accent); color:var(--accent); background:var(--accent-soft); }
-    .dj-delete { color:#dc2626; border-color:#fecaca; background:#fff5f5; font-family:inherit; cursor:pointer; }
-    .dj-delete:hover { color:#b91c1c; border-color:#fca5a5; background:#fee2e2; }
-    .dj-actions { display:flex; align-items:center; gap:.4rem; }
+    .dj-job .ref { font-size:.68rem; font-weight:700; color:var(--accent); margin-top:.15rem; }
+    .dj-job .sub { font-size:.7rem; color:var(--muted); margin-top:.15rem; }
+
+    /* Title: one line for the name, one line for client + details (full text on hover). Takes the space the other columns leave. */
+    .dj-title { width:100%; max-width:0; }
+    .dj-title .name, .dj-title .meta { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .dj-title .name { font-weight:650; color:#22262e; }
+    .dj-title .meta { margin-top:.25rem; font-size:.74rem; color:var(--muted); }
+    .dj-client { display:inline-block; margin-right:.4rem; padding:.08rem .42rem; border-radius:5px; background:#f1f3f6; color:#4b5563;
+        font-size:.66rem; font-weight:700; vertical-align:1px; }
+
+    /* Stage pill: sized to its own label; an invisible native select sits on top, so a click opens the normal list. */
+    .dj-stage { --sc:#6b7280; --sb:#f3f4f6; position:relative; display:inline-flex; align-items:center; gap:.45rem; height:30px;
+        padding:0 .75rem 0 .35rem; border-radius:999px; background:var(--sb); color:var(--sc); white-space:nowrap;
+        border:1px solid color-mix(in srgb, var(--sc) 20%, transparent); font-size:.73rem; font-weight:700; line-height:1; }
+    .dj-stage .si { flex:0 0 22px; width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-size:.62rem;
+        background:#fff; color:var(--sc); box-shadow:0 1px 2px color-mix(in srgb, var(--sc) 25%, transparent); }
+    .dj-stage.is-empty { --sc:#7b8290; --sb:#fff; border:1px dashed #d3d8df; }
+    .dj-stage.is-empty .si { background:#f3f4f6; box-shadow:none; color:#9aa1ad; }
+    .dj-stage-form { margin:0; display:inline-block; }
+    .dj-stage.is-select { padding-right:.6rem; cursor:pointer; transition:border-color .14s, box-shadow .14s, filter .14s; }
+    .dj-stage.is-select > .caret { font-size:.55rem; opacity:.65; margin-left:.05rem; }
+    .dj-stage.is-select:hover { filter:brightness(.97); border-color:color-mix(in srgb, var(--sc) 50%, transparent); }
+    .dj-stage.is-select:focus-within { box-shadow:0 0 0 3px color-mix(in srgb, var(--sc) 18%, transparent); }
+    .al-massa-crm .dj .dj-stage-select, .al-massa-crm .dj .dj-stage-select:focus, .al-massa-crm .dj .dj-stage-select:focus-visible {
+        position:absolute; inset:0; width:100%; height:100%; min-height:0; margin:0; padding:0; border:0 !important;
+        box-shadow:none !important; opacity:0; cursor:pointer; font-size:.8rem; }
+    .dj-stage-select option { color:#1f2937; background:#fff; }
+
+    /* Designer */
+    .dj-designer { display:flex; align-items:center; gap:.5rem; color:#2f343d; font-weight:550; }
+    .dj-dname { max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .dj-ava { width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-size:.64rem; font-weight:750;
+        background:var(--accent-soft); color:var(--accent); flex:0 0 26px; }
+    .dj-designer.is-empty { color:#a9afba; font-weight:500; font-size:.8rem; }
+    .dj-designer.is-empty .dj-ava { background:#fff; border:1px dashed #d3d8df; color:#b6bcc6; font-size:.6rem; }
+
+    /* Due: calendar icon + date in normal ink; only the status line is coloured */
+    .dj-due { display:grid; grid-template-columns:auto auto; column-gap:.45rem; row-gap:.2rem; align-items:center; justify-content:start; }
+    .dj-due i { grid-row:span 2; width:30px; height:30px; border-radius:9px; display:grid; place-items:center; font-size:.78rem;
+        color:var(--dc); background:var(--db); }
+    .dj-due strong { font-size:.8rem; font-weight:650; color:#2f343d; line-height:1.1; }
+    .dj-due span { font-size:.68rem; font-weight:700; color:var(--dc); line-height:1.1; }
+
+    /* Files: a small "1 file" chip that opens the list */
+    .dj-filechip { display:inline-flex; align-items:center; gap:.4rem; height:30px; padding:0 .7rem; border:1px solid #e3e8ef; border-radius:9px;
+        background:#f7f9fc; color:#475569; font-family:inherit; font-size:.74rem; font-weight:650; cursor:pointer; transition:all .14s; }
+    .dj-filechip i { color:#64748b; font-size:.72rem; transition:color .14s; }
+    .dj-filechip:hover { border-color:#bfdbfe; color:#1d4ed8; background:#eff6ff; }
+    .dj-filechip:hover i { color:#1d4ed8; }
+    .dj-filelist { min-width:220px; max-width:320px; }
+    .dj-filelist a span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .dj-filelist a i { color:#9aa1ad; width:14px; text-align:center; }
+
+    /* Row actions: one neutral button group (View | Dummy | More); the label shows as a tooltip on hover. */
+    .dj-actions { display:flex; align-items:stretch; width:max-content; margin-left:auto; background:#fff; border:1px solid #e2e5ea;
+        border-radius:9px; box-shadow:0 1px 2px rgba(16,24,40,.05); }
+    .dj-actions > * + * { border-left:1px solid #e2e5ea; }
     .dj-actions form { display:inline-flex; margin:0; }
+    .dj-ibtn { position:relative; display:grid; place-items:center; width:34px; height:30px; padding:0; font-size:.8rem;
+        color:#667085; background:transparent; border:0; border-radius:0; text-decoration:none; cursor:pointer; transition:background .14s, color .14s; }
+    .dj-actions > a.dj-ibtn:first-child { border-radius:8px 0 0 8px; }
+    .dj-actions > .dj-menu:last-child > .dj-ibtn { border-radius:0 8px 8px 0; }
+    .dj-ibtn:hover { color:#101828; background:#f5f6f8; }
+    .dj-ibtn:focus-visible { color:#101828; background:#f5f6f8; outline:2px solid var(--accent); outline-offset:-2px; }
+    .dj-ibtn[data-tip]:hover::after, .dj-ibtn[data-tip]:focus-visible::after { content:attr(data-tip); position:absolute; bottom:calc(100% + 6px); left:50%;
+        transform:translateX(-50%); padding:.28rem .5rem; border-radius:6px; background:#1f2430; color:#fff; font-size:.68rem; font-weight:600;
+        white-space:nowrap; pointer-events:none; z-index:5; }
+
     .dj-empty { text-align:center; padding:3.5rem 1rem; color:var(--muted); font-size:.9rem; }
     .dj-pagination { padding:1rem; display:flex; justify-content:center; }
+
+    /* ===== Phones and small tablets: compact stats, two-column filters, and each job as a card ===== */
+    @media (max-width:760px){
+        .dj-stats { grid-template-columns:repeat(3, minmax(0,1fr)); gap:.5rem; margin:0 0 .9rem; }
+        .dj-stat { flex-direction:column; align-items:flex-start; gap:.55rem; padding:.75rem .8rem; border-radius:14px; }
+        .dj-stat:hover { transform:none; }
+        .dj-stat-icon { flex:0 0 32px; width:32px; height:32px; border-radius:10px; font-size:.82rem; }
+        .dj-stat .body { gap:.25rem; }
+        .dj-stat .n { font-size:1.3rem; }
+        .dj-stat .l { font-size:.56rem; letter-spacing:.06em; }
+
+        .dj-toolbar { padding:.6rem; border-radius:14px; margin-bottom:.9rem; }
+        .dj-filter-row { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:.5rem; }
+        .dj-filter, .dj-date-filter, .dj-custom-date { flex:none; width:auto; min-width:0; }
+        .dj-custom-date, .dj-search { grid-column:1 / -1; }
+        .dj-filter select, .dj-date-filter select, .dj-custom-date input, .dj-search input { height:42px; }
+        .dj-filter > i, .dj-date-filter > i { left:.7rem; }
+        .dj-filter select, .dj-date-filter select { padding:.5rem 1.5rem .5rem 1.95rem; font-size:.78rem; text-overflow:ellipsis; }
+
+        .dj-card { background:transparent; border:0; border-radius:0; box-shadow:none; overflow:visible; }
+        .dj-wrap { overflow:visible; }
+        .dj-table, .dj-table tbody { display:block; min-width:0; }
+        .dj-table thead { display:none; }
+        /* Card: job + stage / title / designer, due, files, actions wrapping onto as few lines as fit (empty cells are hidden) */
+        .dj-table tbody tr { display:flex; flex-wrap:wrap; align-items:center; gap:.7rem .6rem; margin-bottom:.7rem; padding:.85rem .9rem; background:var(--card); border:1px solid var(--line); border-radius:14px;
+            box-shadow:0 1px 3px rgba(20,23,33,.04), 0 12px 28px -26px rgba(20,23,33,.35); }
+        .dj-table tbody tr:hover { background:var(--card); }
+        .dj-table tbody td, .dj-table .dj-tight { display:block; height:auto; width:auto; max-width:none; padding:0; border:0; }
+        .dj-table th:first-child, .dj-table td:first-child, .dj-table th:last-child, .dj-table td:last-child { padding-left:0; padding-right:0; }
+        .dj-table tbody td[colspan] { flex:1 1 100%; }
+        .dj-table tbody td.dj-blank { display:none; }
+        .dj-job { order:1; flex:1 1 auto; min-width:0; }
+        .dj-c-stage { order:2; }
+        .dj-title { order:3; flex:1 1 100%; padding-bottom:.75rem !important; border-bottom:1px solid #f1f2f5 !important; }
+        .dj-title .name { white-space:normal; }
+        .dj-title .meta { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.45; }
+        .dj-c-designer { order:4; flex:1 1 auto; min-width:0; }
+        .dj-c-due { order:5; }
+        .dj-c-files { order:6; }
+        .dj-c-actions { order:7; margin-left:auto; }
+        .dj-dname { max-width:150px; }
+        .dj-pagination { padding:.5rem 0; }
+    }
+    @media (max-width:380px){
+        .dj-stat { padding:.65rem; }
+        .dj-stat .n { font-size:1.15rem; }
+        .dj-stat .l { font-size:.52rem; }
+    }
     /* NOTE: this button renders in the layout top bar, OUTSIDE .dj — must use theme vars, not .dj-scoped --accent */
     .dj-new { display:inline-flex; align-items:center; gap:.4rem; background:var(--primary-purple, #f45a24); color:#fff !important; border:none; text-decoration:none;
         padding:.6rem 1.15rem; font-size:.84rem; font-weight:600; border-radius:10px; transition:all .15s;
@@ -212,12 +321,12 @@
                 @include('crm.design_jobs._sort_th', ['key' => 'job', 'label' => 'Job', 'ascLabel' => 'AMS jobs, lowest number first', 'descLabel' => 'AMS jobs, highest number first'])
                 {{-- <th>Estimate</th> --}}
                 <th>Title</th>
-                <th>Current Stage</th>
+                <th class="dj-tight">Current Stage</th>
                 @include('crm.design_jobs._sort_th', ['key' => 'designer', 'label' => 'Designer', 'ascLabel' => 'A to Z', 'descLabel' => 'Z to A'])
                 {{-- <th>Delivery</th> --}}
                 @include('crm.design_jobs._sort_th', ['key' => 'due', 'label' => 'Due', 'ascLabel' => 'earliest first', 'descLabel' => 'latest first'])
-                <th>Attachments</th>
-                <th></th>
+                <th class="dj-tight">Files</th>
+                <th class="dj-tight"><span class="dj-sr">Actions</span></th>
             </tr></thead>
             <tbody>
             @forelse($jobs as $job)
@@ -228,10 +337,15 @@
                 @endphp
                 <tr data-challan="{{ $challan ? json_encode($challan->only(['challan_date', 'delivery_date', 'vehicle_no', 'customer_name', 'contact_person', 'po_reference', 'delivery_address', 'remarks', 'prepared_by', 'driver_name', 'driver_contact', 'received_by', 'items'])) : '' }}"
                     data-challan-update-url="{{ $challan ? route('crm.challans.update', $challan->id) : '' }}">
-                    <td class="dj-job">
-                        <a href="{{ route('crm.design_jobs.job_card.edit', $job->id) }}">{{ $job->job_number }}</a>
-                        @if($job->tcb_reference)<div class="sub" style="color:var(--primary-purple, #f45a24);font-weight:700" title="TCB Reference No">{{ $job->tcb_reference }}</div>@endif
-                        <div class="sub">{{ $job->created_at->format('d M Y') }}</div>
+                    <td class="dj-job dj-tight">
+                        <div class="dj-jobcell">
+                            <span class="dj-jobicon" aria-hidden="true"><i class="fas fa-box-open"></i></span>
+                            <div>
+                                <a href="{{ route('crm.design_jobs.job_card.edit', $job->id) }}">{{ $job->job_number }}</a>
+                                @if($job->tcb_reference)<div class="ref" title="TCB Reference No">{{ $job->tcb_reference }}</div>@endif
+                                <div class="sub">{{ $job->created_at->format('d M Y') }}</div>
+                            </div>
+                        </div>
                     </td>
                     {{-- <td class="dj-est">
                         @if($job->ticket)
@@ -241,72 +355,90 @@
                             <span class="manual">{{ $job->estimate_number }}</span>
                         @else <span class="sub">—</span> @endif
                     </td> --}}
-                    <td class="dj-title">{{ $job->title }}
-                        @if($job->client_name)<div class="sub">Client: {{ $job->client_name }}</div>@endif
-                        @if($job->details)<div class="sub">{{ \Illuminate\Support\Str::limit($job->details, 60) }}</div>@endif
+                    <td class="dj-title">
+                        <div class="name" title="{{ $job->title }}">{{ $job->title }}</div>
+                        @if($job->client_name || $job->details)
+                            <div class="meta" @if($job->details) title="{{ \Illuminate\Support\Str::limit($job->details, 400) }}" @endif>@if($job->client_name)<span class="dj-client" title="Client">{{ $job->client_name }}</span>@endif{{ \Illuminate\Support\Str::limit($job->details, 200) }}</div>
+                        @endif
                     </td>
-                    <td>
+                    @php
+                        $stageKey = $job->production_stage;
+                        $stageLabel = $stageKey ? (\App\DesignJob::STAGES[$stageKey] ?? $stageKey) : null;
+                        $stageStyle = $stageKey && isset($stageColors[$stageKey]) ? '--sc:' . $stageColors[$stageKey][0] . ';--sb:' . $stageColors[$stageKey][1] : '';
+                        $stageIcon = $stageKey ? ($stageColors[$stageKey][2] ?? 'fa-circle') : 'fa-plus';
+                    @endphp
+                    <td class="dj-tight dj-c-stage">
                         {{-- Only an admin, accounts or the job's designer can change the stage (same rule as DesignJobController::updateStage). --}}
                         @if(!$u->canManageDesignJobs() && (int) $job->designer_id !== (int) $u->id)
-                            <span class="dj-stage {{ $job->production_stage ? '' : 'dj-stage-muted' }}">{{ $job->production_stage ? (\App\DesignJob::STAGES[$job->production_stage] ?? $job->production_stage) : 'Not set' }}</span>
+                            <span class="dj-stage {{ $stageKey ? '' : 'is-empty' }}" style="{{ $stageStyle }}"><span class="si" aria-hidden="true"><i class="fas {{ $stageKey ? $stageIcon : 'fa-minus' }}"></i></span>{{ $stageLabel ?? 'Not set' }}</span>
                         @else
                         <form method="POST" action="{{ route('crm.design_jobs.stage', $job->id) }}" class="dj-stage-form">
                             @csrf
-                            <select name="production_stage" class="dj-stage-select {{ $job->production_stage ? '' : 'dj-stage-muted' }}"
-                                    data-prev="{{ $job->production_stage }}"
-                                    data-challan-url="{{ route('crm.design_jobs.challan.store', $job->id) }}"
-                                    data-job-no="{{ $job->job_number }}"
-                                    data-customer="{{ optional($job->ticket)->client_name }}"
-                                    data-title="{{ $job->title }}"
-                                    data-designer="{{ $job->designer->name ?? '' }}">
-                                <option value="">— Set stage —</option>
-                                @foreach(\App\DesignJob::STAGES as $stageKey => $stageLabel)
-                                    <option value="{{ $stageKey }}" {{ $job->production_stage === $stageKey ? 'selected' : '' }}>{{ $stageLabel }}</option>
-                                @endforeach
-                            </select>
+                            <label class="dj-stage is-select {{ $stageKey ? '' : 'is-empty' }}" style="{{ $stageStyle }}" title="Change stage">
+                                <span class="si" aria-hidden="true"><i class="fas {{ $stageIcon }}"></i></span>
+                                <span>{{ $stageLabel ?? 'Set stage' }}</span>
+                                <i class="fas fa-chevron-down caret" aria-hidden="true"></i>
+                                <select name="production_stage" class="dj-stage-select" aria-label="Production stage of {{ $job->job_number }}"
+                                        data-prev="{{ $stageKey }}"
+                                        data-challan-url="{{ route('crm.design_jobs.challan.store', $job->id) }}"
+                                        data-job-no="{{ $job->job_number }}"
+                                        data-customer="{{ optional($job->ticket)->client_name }}"
+                                        data-title="{{ $job->title }}"
+                                        data-designer="{{ $job->designer->name ?? '' }}">
+                                    <option value="">Set stage</option>
+                                    @foreach(\App\DesignJob::STAGES as $optKey => $optLabel)
+                                        <option value="{{ $optKey }}" {{ $stageKey === $optKey ? 'selected' : '' }}>{{ $optLabel }}</option>
+                                    @endforeach
+                                </select>
+                            </label>
                         </form>
                         @endif
                     </td>
-                    <td>
-                        <div class="dj-designer">
-                            <span class="dj-ava">{{ $initials($job->designer->name ?? '') }}</span>
-                            <span>{{ $job->designer->name ?? '—' }}</span>
-                        </div>
+                    <td class="dj-tight dj-c-designer">
+                        @if($job->designer)
+                            <div class="dj-designer" title="{{ $job->designer->name }}">
+                                <span class="dj-ava">{{ $initials($job->designer->name) }}</span>
+                                <span class="dj-dname">{{ $job->designer->name }}</span>
+                            </div>
+                        @else
+                            <div class="dj-designer is-empty"><span class="dj-ava"><i class="fas fa-user-plus" aria-hidden="true"></i></span><span>Unassigned</span></div>
+                        @endif
                     </td>
                     {{-- <td class="dj-deliv">
                         @if($job->estimated_delivery_date){{ $job->estimated_delivery_date->format('d M Y') }}@else<span class="none">—</span>@endif
                     </td> --}}
-                    <td class="dj-deliv">
+                    <td class="dj-tight dj-c-due {{ $job->due_date ? '' : 'dj-blank' }}">
                         @php($__dm = $job->dueMeta())
                         @if($job->due_date)
-                            <span style="display:inline-flex;flex-direction:column;gap:.1rem">
-                                <strong style="color:{{ $__dm['color'] }}">{{ $job->due_date->format('d M Y') }}</strong>
-                                <span style="font-size:.62rem;font-weight:800;padding:.1rem .4rem;border-radius:999px;color:{{ $__dm['color'] }};background:{{ $__dm['bg'] }};align-self:flex-start">{{ $__dm['label'] }}</span>
-                            </span>
-                        @else<span class="none">—</span>@endif
-                    </td>
-                    <td>
-                        @php($files = $job->jobCard ? $job->jobCard->attachments : collect())
-                        @if($files->isNotEmpty())
-                            <div class="dj-files">
-                                @foreach($files->take(2) as $file)
-                                    <a href="{{ route('crm.design_jobs.attachments.download', [$job->id, $file->id]) }}" title="{{ $file->original_name }}" data-no-ajax-nav><i class="fas fa-paperclip"></i> {{ $file->original_name }}</a>
-                                @endforeach
-                                @if($files->count() > 2)
-                                    <details><summary>+{{ $files->count() - 2 }} more</summary>
-                                        @foreach($files->skip(2) as $file)
-                                            <a href="{{ route('crm.design_jobs.attachments.download', [$job->id, $file->id]) }}" title="{{ $file->original_name }}" data-no-ajax-nav><i class="fas fa-paperclip"></i> {{ $file->original_name }}</a>
-                                        @endforeach
-                                    </details>
-                                @endif
+                            <div class="dj-due" style="--dc:{{ $__dm['color'] }};--db:{{ $__dm['bg'] }}">
+                                <i class="far fa-calendar-alt" aria-hidden="true"></i>
+                                <strong>{{ $job->due_date->format('d M Y') }}</strong>
+                                <span>{{ $__dm['label'] }}</span>
                             </div>
-                        @else<span class="dj-deliv none">—</span>@endif
+                        @else<span class="dj-none">—</span>@endif
                     </td>
-                    <td><div class="dj-actions">
-                        <a class="dj-track" href="{{ route('crm.design_jobs.job_card.preview', $job->id) }}" aria-label="View job card {{ $job->job_number }}"><i class="fas fa-eye"></i> View</a>
-                        <a class="dj-track" href="{{ route('crm.design_jobs.dummy', $job->id) }}"><i class="fas fa-stamp"></i> Dummy</a>
+                    @php($files = $job->jobCard ? $job->jobCard->attachments : collect())
+                    <td class="dj-tight dj-c-files {{ $files->isNotEmpty() ? '' : 'dj-blank' }}">
+                        @if($files->isNotEmpty())
+                            <div class="dj-menu">
+                                <button type="button" class="dj-filechip dj-menu-btn" data-align-left aria-haspopup="true" title="{{ $files->pluck('original_name')->implode(', ') }}">
+                                    <i class="fas fa-paperclip" aria-hidden="true"></i> {{ $files->count() }} {{ \Illuminate\Support\Str::plural('file', $files->count()) }}
+                                </button>
+                                <div class="dj-menu-list dj-filelist" hidden>
+                                    @foreach($files as $file)
+                                        <a href="{{ route('crm.design_jobs.attachments.download', [$job->id, $file->id]) }}" title="{{ $file->original_name }}" data-no-ajax-nav>
+                                            <i class="far {{ $fileIcon($file->original_name) }}" aria-hidden="true"></i><span>{{ $file->original_name }}</span>
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @else<span class="dj-none">—</span>@endif
+                    </td>
+                    <td class="dj-tight dj-c-actions"><div class="dj-actions">
+                        <a class="dj-ibtn" href="{{ route('crm.design_jobs.job_card.preview', $job->id) }}" data-tip="View job card" aria-label="View job card {{ $job->job_number }}"><i class="far fa-eye"></i></a>
+                        <a class="dj-ibtn" href="{{ route('crm.design_jobs.dummy', $job->id) }}" data-tip="Dummy" aria-label="Dummy for {{ $job->job_number }}"><i class="fas fa-cube"></i></a>
                         <div class="dj-menu">
-                            <button type="button" class="dj-track dj-menu-btn" aria-haspopup="true"><i class="fas fa-ellipsis-h"></i> Actions</button>
+                            <button type="button" class="dj-ibtn dj-menu-btn" data-tip="More actions" aria-label="More actions for {{ $job->job_number }}" aria-haspopup="true"><i class="fas fa-ellipsis-h"></i></button>
                             <div class="dj-menu-list" hidden>
                                 <a href="{{ route('crm.design_jobs.job_card.edit', $job->id) }}"><i class="fas fa-edit"></i> Edit</a>
                                 <a href="{{ route('crm.design_jobs.job_card.print', $job->id) }}" target="_blank" rel="noopener"><i class="fas fa-print"></i> Print</a>
@@ -526,7 +658,8 @@
         list.style.visibility = 'hidden';
         list.removeAttribute('hidden');
         var width = list.offsetWidth, height = list.offsetHeight;
-        var left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
+        var start = button.hasAttribute('data-align-left') ? rect.left : rect.right - width;
+        var left = Math.max(8, Math.min(start, window.innerWidth - width - 8));
         var above = window.innerHeight - rect.bottom < height + 8 && rect.top > height + 8;
         var top = above ? rect.top - height - 4 : rect.bottom + 4;
         list.style.left = left + 'px';
@@ -553,7 +686,7 @@
             if(list && !isOpen) openActionMenu(mbtn, list);
             return;
         }
-        if(!t.closest('.dj-menu')){
+        if(!t.closest('.dj-menu') || t.closest('.dj-filelist a')){
             closeActionMenus();
         }
         var editChallan = t.closest('.dj-menu-edit-challan');
