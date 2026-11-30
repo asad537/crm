@@ -501,6 +501,22 @@
                                     </div>
                                 </div>
 
+                                @if(Auth::guard('crm')->user()->isAdmin() || Auth::guard('crm')->user()->isSalesManager())
+                                <div class="form-group">
+                                    <label class="form-label">Reports To (Team Lead) <span style="color:#94a3b8;font-weight:600;">— for Sales Agents</span></label>
+                                    <div class="input-group-modern">
+                                        <select name="team_lead_id" class="modern-select">
+                                            <option value="">— None —</option>
+                                            @foreach(($teamLeads ?? []) as $tl)
+                                                <option value="{{ $tl->id }}">{{ $tl->name }}</option>
+                                            @endforeach
+                                        </select>
+                                        <i class="fas fa-users icon"></i>
+                                        <i class="fas fa-chevron-down select-arrow"></i>
+                                    </div>
+                                </div>
+                                @endif
+
                                 @if(Auth::guard('crm')->user()->isAdmin())
                                 <div class="form-group" id="facilityField" style="display:none;">
                                     <label class="form-label">

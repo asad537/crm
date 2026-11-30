@@ -12,8 +12,10 @@ class SalesOrderController extends Controller
         $user = \Auth::guard('crm')->user();
         $query = \App\SalesOrder::with('lead');
 
-        if ($user->isSales()) {
-            $query->where('sales_agent_id', $user->id);
+        // Sales hierarchy: a sales agent sees their own orders, a team lead their team's,
+        // managers / accounts see all.
+        if ($user->isSales() || $user->isTeamLead()) {
+            $query->whereIn('sales_agent_id', $user->visibleSalesAgentIds());
         }
 
         $salesOrders = $query->orderBy('created_at', 'desc')->paginate(10);

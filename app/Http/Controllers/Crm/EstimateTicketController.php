@@ -21,8 +21,9 @@ class EstimateTicketController extends Controller
         $tab = $request->input('tab', 'active');
         $query = EstimateTicket::with(['estimator', 'requester', 'teamLead'])->withCount('options')->latest();
 
-        if ($user->isSales()) {
-            $query->where('requested_by', $user->id);
+        // Sales hierarchy: sales agent -> own requests, team lead -> their team's, managers -> all.
+        if ($user->isSales() || $user->isTeamLead()) {
+            $query->whereIn('requested_by', $user->visibleSalesAgentIds());
         }
 
         if ($user->isSupervisorLead()) {
@@ -69,7 +70,7 @@ class EstimateTicketController extends Controller
 
         // Tab counts — combined into ONE grouped query (was 4 separate SELECT COUNT queries).
         $countBase = EstimateTicket::query();
-        if ($user->isSales()) $countBase->where('requested_by', $user->id);
+        if ($user->isSales() || $user->isTeamLead()) $countBase->whereIn('requested_by', $user->visibleSalesAgentIds());
         if ($user->isSupervisorLead()) $countBase->where('team_lead_id', $user->id);
         elseif ($user->isEstimator()) $countBase->where('estimator_id', $user->id);
 
@@ -1040,7 +1041,7 @@ class EstimateTicketController extends Controller
     private function requireSalesRole()
     {
         $u = Auth::guard('crm')->user();
-        if (!$u->isAdmin() && !$u->isSalesManager() && !$u->isSales()) abort(403);
+        if (!$u->isAdmin() && !$u->isSalesManager() && !$u->isSales() && !$u->isTeamLead()) abort(403);
     }
 
     private function authorizeTicket(EstimateTicket $ticket)
@@ -1050,6 +1051,7 @@ class EstimateTicketController extends Controller
         if ($u->isEstimator() && (int)$ticket->estimator_id === (int)$u->id) return;
         if ($u->isSupervisorLead() && (($ticket->status === 'team_lead_review' && !$ticket->team_lead_id) || (int)$ticket->team_lead_id === (int)$u->id)) return;
         if ($u->isSales() && (int)$ticket->requested_by === (int)$u->id) return;
+        if ($u->isTeamLead() && in_array((int)$ticket->requested_by, $u->visibleSalesAgentIds(), true)) return;
         abort(403);
     }
 }

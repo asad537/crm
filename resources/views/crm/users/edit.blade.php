@@ -255,6 +255,21 @@
                         </div>
                     </div>
 
+                    @if(Auth::guard('crm')->user()->isAdmin() || Auth::guard('crm')->user()->isSalesManager())
+                    <div class="form-group">
+                        <label class="form-label">Reports To (Team Lead) <span class="optional">(for Sales Agents)</span></label>
+                        <div class="select-wrapper">
+                            <select name="team_lead_id" class="form-control">
+                                <option value="">— None —</option>
+                                @foreach(($teamLeads ?? []) as $tl)
+                                    <option value="{{ $tl->id }}" {{ (string) old('team_lead_id', $user->team_lead_id) === (string) $tl->id ? 'selected' : '' }}>{{ $tl->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <small style="color:#64748b;font-size:.8rem;margin-top:.5rem;display:block;">Which team lead this sales agent reports to (team lead sees their team's data).</small>
+                    </div>
+                    @endif
+
                     @if(Auth::guard('crm')->user()->isAdmin())
                     <div class="form-group" id="facilityField" style="display:none;">
                         <label class="form-label">Production Facility</label>

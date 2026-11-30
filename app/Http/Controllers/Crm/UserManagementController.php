@@ -71,7 +71,8 @@ class UserManagementController extends Controller
             return redirect()->route('crm.dashboard')->with('error', 'Unauthorized');
         }
         $facilities = ProductionFacility::where('is_active', true)->orderBy('city')->get();
-        return view('crm.users.create', compact('facilities'));
+        $teamLeads = CrmUser::inWorkspace(session('crm_workspace_id'), ['team_lead'])->orderBy('name')->get();
+        return view('crm.users.create', compact('facilities', 'teamLeads'));
     }
 
     public function store(Request $request)
@@ -99,7 +100,8 @@ class UserManagementController extends Controller
             $request->merge(['role' => 'sales']);
             $rules['role'] = 'required|in:sales';
         }
-        
+        $rules['team_lead_id'] = 'nullable|exists:crm_users,id';
+
         $request->validate($rules);
 
         $user = CrmUser::create([
@@ -107,6 +109,7 @@ class UserManagementController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'role' => $request->role,
+            'team_lead_id' => $request->role === 'sales' ? $request->team_lead_id : null,
             'production_facility_id' => $this->facilityForRole($request),
             'allowed_ip' => $request->allowed_ip,
             'email_user' => $request->email_user,
@@ -164,7 +167,8 @@ class UserManagementController extends Controller
         }
         
         $facilities = ProductionFacility::where('is_active', true)->orderBy('city')->get();
-        return view('crm.users.edit', compact('user', 'facilities', 'workspaceRole'));
+        $teamLeads = CrmUser::inWorkspace(session('crm_workspace_id'), ['team_lead'])->where('id', '!=', $user->id)->orderBy('name')->get();
+        return view('crm.users.edit', compact('user', 'facilities', 'workspaceRole', 'teamLeads'));
     }
 
     public function update(Request $request, $id)
@@ -202,12 +206,15 @@ class UserManagementController extends Controller
             $rules['role'] = 'required|in:sales';
         }
 
+        $rules['team_lead_id'] = 'nullable|exists:crm_users,id';
+
         $request->validate($rules);
 
         $data = [
             'name' => $request->name,
             'email' => $request->email,
             'role' => $request->role,
+            'team_lead_id' => $request->role === 'sales' ? $request->team_lead_id : null,
             'production_facility_id' => $this->facilityForRole($request),
             'allowed_ip' => $request->allowed_ip,
             'email_user' => $request->email_user,

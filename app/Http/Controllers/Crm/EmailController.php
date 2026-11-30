@@ -28,19 +28,8 @@ class EmailController extends Controller
             ->whereNotNull('inquiry_quantities')
             ->latest();
 
-        if ($user->isSales()) {
-            // A sales agent can see inquiries they created as well as inquiries
-            // assigned to them by a manager/admin.
-            if (\Schema::hasColumn('crm_emails', 'created_by')) {
-                $query->where(function ($ownerQuery) use ($user) {
-                    $ownerQuery->where('created_by', $user->id)
-                        ->orWhere('assigned_to', $user->id);
-                });
-            } else {
-                $query->where('assigned_to', $user->id);
-            }
-        }
         if ($user->isSupervisorLead()) {
+            // Supervisor Lead sees the estimate-review pool only.
             $query->whereHas('estimateTickets', function ($estimateQuery) use ($user) {
                 $estimateQuery->where(function ($reviewQuery) use ($user) {
                     $reviewQuery->where(function ($availableQuery) {
@@ -49,6 +38,20 @@ class EmailController extends Controller
                     })->orWhere('team_lead_id', $user->id);
                 });
             });
+        } else {
+            // Sales hierarchy: a sales agent sees their own inquiries, a team lead sees
+            // their whole team's, managers/admins see everyone's (null = no restriction).
+            $visibleIds = $user->visibleSalesAgentIds();
+            if ($visibleIds !== null) {
+                if (\Schema::hasColumn('crm_emails', 'created_by')) {
+                    $query->where(function ($ownerQuery) use ($visibleIds) {
+                        $ownerQuery->whereIn('created_by', $visibleIds)
+                            ->orWhereIn('assigned_to', $visibleIds);
+                    });
+                } else {
+                    $query->whereIn('assigned_to', $visibleIds);
+                }
+            }
         }
         if ($request->filled('search')) {
             $search = trim($request->search);

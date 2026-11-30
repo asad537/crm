@@ -45,7 +45,11 @@ class CustomerOwnership
     {
         if ($user->isAdmin() || $user->isSalesManager()) return true;
         $owner = self::ownerFor($clientEmail, $workspaceId);
-        return !$owner || (int) $owner->id === (int) $user->id;
+        if (!$owner) return true;
+        if ((int) $owner->id === (int) $user->id) return true;
+        // A team lead may work on any customer owned by a member of their own team.
+        if ($user->isTeamLead() && (int) $owner->team_lead_id === (int) $user->id) return true;
+        return false;
     }
 
     public static function message(CrmUser $owner): string

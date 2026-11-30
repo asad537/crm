@@ -15,7 +15,7 @@ class CrmUser extends Authenticatable
     protected $workspaceRoleMemo = [];
 
     protected $fillable = [
-        'name', 'email', 'password', 'role', 'production_facility_id', 'allowed_ip',
+        'name', 'email', 'password', 'role', 'team_lead_id', 'production_facility_id', 'allowed_ip',
         'imap_host', 'imap_port', 'imap_encryption',
         'smtp_host', 'smtp_port', 'smtp_encryption',
         'email_user', 'email_pass', 'signature',
@@ -121,6 +121,38 @@ class CrmUser extends Authenticatable
     public function isSupervisorLead()
     {
         return $this->activeWorkspaceRole() === 'supervisor_lead';
+    }
+
+    /** Sales hierarchy: the team lead this (sales) user reports to. */
+    public function salesTeamLead()
+    {
+        return $this->belongsTo(CrmUser::class, 'team_lead_id');
+    }
+
+    /** Sales hierarchy: sales agents who report to this team lead. */
+    public function salesTeamMembers()
+    {
+        return $this->hasMany(CrmUser::class, 'team_lead_id');
+    }
+
+    /**
+     * Which sales agents' data this user may see.
+     *  - null            => no restriction (managers / admins see everyone)
+     *  - [id, id, ...]   => only these crm_user ids (a team lead sees their team + self;
+     *                       a sales agent sees only themselves)
+     * The estimate-review Supervisor Lead is scoped by the review pool elsewhere, so here
+     * they (and any other role) default to their own id, never to everyone.
+     */
+    public function visibleSalesAgentIds()
+    {
+        if ($this->isAdmin() || $this->isSalesManager()) {
+            return null;
+        }
+        if ($this->isTeamLead()) {
+            return self::where('team_lead_id', $this->id)->pluck('id')
+                ->push($this->id)->unique()->values()->all();
+        }
+        return [$this->id];
     }
 
     public function isProductionManager()
