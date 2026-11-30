@@ -100,6 +100,12 @@
     .dj-date-filter select { width:100%; height:44px; padding:.55rem 2rem .55rem 2.25rem; border:1px solid #e1e5eb; border-radius:11px; background:#fbfcfd; color:#374151; font-family:inherit; font-size:.8rem; font-weight:700; outline:none; cursor:pointer; transition:border-color .15s,box-shadow .15s,background .15s; }
     .dj-date-filter select:hover { border-color:#d1d7e0; background:#fff; }
     .dj-date-filter select:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+    /* Own dropdown arrow, set in from the right edge (the browser's arrow sits right against the border) */
+    .dj-filter select, .dj-filter select:hover, .dj-filter select:focus,
+    .dj-date-filter select, .dj-date-filter select:hover, .dj-date-filter select:focus {
+        -webkit-appearance:none; -moz-appearance:none; appearance:none; padding-right:2.6rem;
+        background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23475569' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        background-repeat:no-repeat; background-position:right 1rem center; background-size:11px 7px; }
     .dj-custom-date { flex:0 0 175px; }
     .dj-custom-date[hidden] { display:none; }
     .dj-custom-date input { width:100%; height:44px; padding:.55rem .7rem; border:1px solid #e1e5eb; border-radius:11px; background:#fbfcfd; color:#374151; font-family:inherit; font-size:.8rem; font-weight:650; outline:none; cursor:pointer; transition:border-color .15s,box-shadow .15s,background .15s; }
@@ -229,7 +235,8 @@
         .dj-custom-date, .dj-search { grid-column:1 / -1; }
         .dj-filter select, .dj-date-filter select, .dj-custom-date input, .dj-search input { height:42px; }
         .dj-filter > i, .dj-date-filter > i { left:.7rem; }
-        .dj-filter select, .dj-date-filter select { padding:.5rem 1.5rem .5rem 1.95rem; font-size:.78rem; text-overflow:ellipsis; }
+        .dj-filter select, .dj-date-filter select, .dj-filter select:hover, .dj-date-filter select:hover, .dj-filter select:focus, .dj-date-filter select:focus {
+            padding:.5rem 2.1rem .5rem 1.95rem; background-position:right .8rem center; font-size:.78rem; text-overflow:ellipsis; }
 
         .dj-card { background:transparent; border:0; border-radius:0; box-shadow:none; overflow:visible; }
         .dj-wrap { overflow:visible; }
