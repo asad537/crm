@@ -127,6 +127,7 @@
     .dj-table th:first-child, .dj-table td:first-child { padding-left:1.25rem; }
     .dj-table th:last-child, .dj-table td:last-child { padding-right:1.1rem; }
     .dj-table .dj-tight { width:1%; white-space:nowrap; }
+    .dj-table thead th.dj-th-center { text-align:center; }
     .dj-table tbody tr:last-child td { border-bottom:none; }
     .dj-table tbody tr { transition:background .12s; }
     .dj-table tbody tr:hover { background:#fafbfc; }
@@ -321,11 +322,11 @@
                 @include('crm.design_jobs._sort_th', ['key' => 'job', 'label' => 'Job', 'ascLabel' => 'AMS jobs, lowest number first', 'descLabel' => 'AMS jobs, highest number first'])
                 {{-- <th>Estimate</th> --}}
                 <th>Title</th>
-                <th class="dj-tight">Current Stage</th>
-                @include('crm.design_jobs._sort_th', ['key' => 'designer', 'label' => 'Designer', 'ascLabel' => 'A to Z', 'descLabel' => 'Z to A'])
+                <th class="dj-tight dj-th-center">Current Stage</th>
+                @include('crm.design_jobs._sort_th', ['key' => 'designer', 'label' => 'Designer', 'ascLabel' => 'A to Z', 'descLabel' => 'Z to A', 'class' => 'dj-th-center'])
                 {{-- <th>Delivery</th> --}}
-                @include('crm.design_jobs._sort_th', ['key' => 'due', 'label' => 'Due', 'ascLabel' => 'earliest first', 'descLabel' => 'latest first'])
-                <th class="dj-tight">Files</th>
+                @include('crm.design_jobs._sort_th', ['key' => 'due', 'label' => 'Due', 'ascLabel' => 'earliest first', 'descLabel' => 'latest first', 'class' => 'dj-th-center'])
+                <th class="dj-tight dj-th-center">Files</th>
                 <th class="dj-tight"><span class="dj-sr">Actions</span></th>
             </tr></thead>
             <tbody>
