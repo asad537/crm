@@ -21,12 +21,15 @@ class EstimatePdfService
         $ticket->loadMissing(['workspace', 'lead', 'estimator', 'requester', 'options']);
         $workspace = $ticket->workspace ?: \App\CrmWorkspace::find($ticket->workspace_id);
 
-        // TCB workspace uses the dedicated "The Custom Boxes" USD quote layout (HTML -> Dompdf).
-        if ($workspace && $workspace->slug === 'my-box-printing') {
-            return $this->generateTcbQuote($ticket);
+        // The brand (logo + primary color) follows the inquiry's website / inbox / source,
+        // falling back to the workspace default. Al Massa keeps its dedicated invoice-style
+        // layout below; every other brand renders the USD quote layout in its own colors.
+        $brand = $this->resolveBrand($ticket, $workspace);
+        if ($brand['layout'] === 'quote') {
+            return $this->generateTcbQuote($ticket, $brand);
         }
 
-        $this->isAlMassa = $workspace && $workspace->slug === 'mybox-packaging-app';
+        $this->isAlMassa = true; // only the Al Massa layout reaches this point
         $this->primary = $this->isAlMassa ? 'E9B21B' : '87C112';
         $this->primaryDark = $this->isAlMassa ? '06265E' : '23410A';
         $this->brandName = $this->isAlMassa
@@ -158,12 +161,13 @@ class EstimatePdfService
     }
 
     /**
-     * "The Custom Boxes" USD price-quote layout for the TCB workspace.
-     * Rendered from a Blade view via Dompdf and returned as raw PDF bytes
-     * so the existing callers (chat draft / draft_pdf) keep working unchanged.
+     * USD price-quote layout, rendered in the resolved brand's logo and primary color
+     * (see resolveBrand()). Rendered from a Blade view via Dompdf and returned as raw
+     * PDF bytes so the existing callers (chat draft / draft_pdf) keep working unchanged.
      */
-    protected function generateTcbQuote(EstimateTicket $ticket)
+    protected function generateTcbQuote(EstimateTicket $ticket, array $brand = null)
     {
+        $brand = $brand ?: $this->resolveBrand($ticket, $ticket->workspace);
         $lead = $ticket->lead;
         $unit = optional($lead)->unit ?: $ticket->unit;
 
@@ -199,19 +203,15 @@ class EstimatePdfService
         $csr = $ticket->requester ?: $ticket->estimator;
         $inquiryNumber = optional($lead)->workflow_number ?: $ticket->ticket_number;
 
-        $logoPath = public_path('thecustomboxes-logo.png');
-        $logoData = is_file($logoPath)
-            ? 'data:image/png;base64,'.base64_encode(file_get_contents($logoPath))
-            : null;
-
         $data = [
-            'logoData' => $logoData,
-            'brandName' => 'The Custom Boxes',
-            'addressLine' => '9933 Franklin Ave, Franklin Park, IL 60131',
-            'website' => 'www.thecustomboxes.com',
-            'contactPhone' => '800-396-1840',
+            'logoData' => $brand['logoData'],
+            'brandName' => $brand['name'],
+            'primary' => $brand['color'],
+            'addressLine' => $brand['address'],
+            'website' => $brand['website'],
+            'contactPhone' => $brand['phone'],
             'preparedBy' => optional($csr)->name ?: 'CSR',
-            'csrEmail' => optional($csr)->email ?: 'sales@thecustomboxes.com',
+            'csrEmail' => optional($csr)->email ?: $brand['email'],
             'quoteNo' => $ticket->ticket_number,
             'inquiryId' => 'EM-'.$inquiryNumber,
             'date' => now()->format('m/d/Y'),
@@ -225,9 +225,295 @@ class EstimatePdfService
             'priceRows' => $priceRows,
         ];
 
-        return \Barryvdh\DomPDF\Facade\Pdf::loadView('crm.estimate_tickets.quote_tcb', $data)
-            ->setPaper('a4', 'portrait')
-            ->output();
+        try {
+            return \Barryvdh\DomPDF\Facade\Pdf::loadView('crm.estimate_tickets.quote_tcb', $data)
+                ->setPaper('a4', 'portrait')
+                ->output();
+        } catch (\Throwable $e) {
+            // A remote brand logo Dompdf cannot draw (unsupported SVG features, etc.) must not
+            // block the quote: fall back to the brand name in the brand color and render again.
+            if (empty($data['logoData'])) {
+                throw $e;
+            }
+            \Illuminate\Support\Facades\Log::warning('Estimate PDF: brand logo failed to render, using text fallback', [
+                'brand' => $brand['name'],
+                'error' => $e->getMessage(),
+            ]);
+            $data['logoData'] = null;
+            return \Barryvdh\DomPDF\Facade\Pdf::loadView('crm.estimate_tickets.quote_tcb', $data)
+                ->setPaper('a4', 'portrait')
+                ->output();
+        }
+    }
+
+    /**
+     * Resolve which brand a ticket's PDF should carry.
+     *
+     * Order: the website selected on the inquiry (crm_emails.website = crm_websites.name)
+     * -> the domain of the inbox that received it -> a keyword in the inquiry source
+     * (e.g. "premiumboxes-chat") -> the workspace default (Al Massa workspace = Al Massa
+     * layout, everything else = My Box Printing).
+     *
+     * Returns ['layout' => 'almassa'] or a 'quote' brand with name/color/logoData/website/
+     * address/phone/email, where color + logo come from the CRM "Websites" list.
+     */
+    protected function resolveBrand(EstimateTicket $ticket, $workspace)
+    {
+        $lead = $ticket->lead;
+        $site = null;
+
+        // 1) Website picked on the inquiry (the manual inquiry form stores the website name).
+        $siteName = trim((string) optional($lead)->website);
+        if ($siteName !== '') {
+            $site = $this->siteByName($siteName);
+        }
+
+        // 2) Domain of the mailbox that received the inquiry.
+        if (!$site && optional($lead)->mail_account_id) {
+            $address = (string) \Illuminate\Support\Facades\DB::table('crm_mail_accounts')
+                ->where('id', $lead->mail_account_id)
+                ->value('email_address');
+            $domain = strtolower(trim((string) strrchr($address, '@'), '@'));
+            if ($domain !== '') {
+                $site = $this->siteByDomain($domain);
+            }
+        }
+
+        // 3) Keyword in the inquiry source, e.g. "premiumboxes-chat", "LabelPouches", "MyBox Website".
+        if (!$site) {
+            $source = strtolower((string) optional($lead)->source);
+            if ($source !== '') {
+                $keywords = [
+                    'premium'      => 'The Premium Boxes',
+                    'labelpouch'   => 'Label Pouches',
+                    'gocustom'     => 'Go Custom Boxes',
+                    'ezcustom'     => 'EZ Custom Boxes',
+                    'rigid'        => 'The Rigid Boxes',
+                    'blackline'    => 'Blackline Packaging',
+                    'kaypack'      => 'Kay Packaging',
+                    'headsetzone'  => 'Headsetzone',
+                    'findheadset'  => 'Findheadsets',
+                    'thecustombox' => 'The Custom Boxes',
+                    'mybox'        => 'My Box Printing',
+                ];
+                foreach ($keywords as $needle => $name) {
+                    if (strpos($source, $needle) !== false && ($site = $this->siteByName($name))) {
+                        break;
+                    }
+                }
+            }
+        }
+
+        $isAlMassaWorkspace = $workspace && $workspace->slug === 'mybox-packaging-app';
+
+        // 4) Workspace default.
+        if (!$site) {
+            if ($isAlMassaWorkspace) {
+                return ['layout' => 'almassa'];
+            }
+            $site = $this->siteByName('My Box Printing');
+        }
+
+        if ($site && stripos($site->name, 'al massa') !== false) {
+            return ['layout' => 'almassa'];
+        }
+
+        return $this->quoteBrandFromSite($site);
+    }
+
+    protected function siteByName($name)
+    {
+        return \App\CrmWebsite::whereRaw('LOWER(name) = ?', [mb_strtolower(trim((string) $name))])->first();
+    }
+
+    /** Match an inbox domain (e.g. "thecustomboxes.com") to a Websites row via its logo_url host. */
+    protected function siteByDomain($domain)
+    {
+        $aliases = ['thecustomboxs.com' => 'The Custom Boxes'];
+        if (isset($aliases[$domain])) {
+            return $this->siteByName($aliases[$domain]);
+        }
+        foreach (\App\CrmWebsite::where('is_active', true)->orderBy('id')->get() as $candidate) {
+            $host = strtolower((string) parse_url((string) $candidate->logo_url, PHP_URL_HOST));
+            $host = preg_replace('/^www\./', '', $host);
+            if ($host !== '' && $host === $domain) {
+                return $candidate;
+            }
+        }
+        return null;
+    }
+
+    /** Build the quote-layout brand array from a crm_websites row (color + logo from the CRM). */
+    protected function quoteBrandFromSite($site)
+    {
+        if (!$site) {
+            return $this->defaultQuoteBrand();
+        }
+        $known = $this->knownBrandDetails($site->name);
+        $color = trim((string) $site->color);
+        if (!preg_match('/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', $color)) {
+            $color = '#2E75B6';
+        }
+        $host = (string) parse_url((string) $site->logo_url, PHP_URL_HOST);
+        $website = $known['website'] ?? ((stripos($host, 'cdn') === false) ? $host : '');
+
+        return [
+            'layout'   => 'quote',
+            'name'     => $site->name,
+            'color'    => strtoupper($color),
+            'website'  => $website,
+            'address'  => $known['address'] ?? '',
+            'phone'    => $known['phone'] ?? '',
+            'email'    => $known['email'] ?? '',
+            'logoData' => $this->brandLogoData($site, $known['logo'] ?? null),
+        ];
+    }
+
+    /** Used only if the Websites list has no "My Box Printing" row at all. */
+    protected function defaultQuoteBrand()
+    {
+        $known = $this->knownBrandDetails('My Box Printing');
+        return [
+            'layout'   => 'quote',
+            'name'     => 'My Box Printing',
+            'color'    => '#86C442',
+            'website'  => $known['website'],
+            'address'  => '',
+            'phone'    => '',
+            'email'    => $known['email'],
+            'logoData' => $this->localLogoData($known['logo']),
+        ];
+    }
+
+    /**
+     * Curated per-brand details we already ship (crisp local logo, address, phone, email).
+     * Brands not listed here use their crm_websites logo_url and show website + CSR email only.
+     */
+    protected function knownBrandDetails($name)
+    {
+        $myBox = [
+            'logo'    => 'my-box-printing-logo-pdf.jpg',
+            'email'   => 'support@myboxprinting.com',
+            'website' => 'www.myboxprinting.com',
+        ];
+        $map = [
+            'the custom boxes' => [
+                'logo'    => 'thecustomboxes-logo.png',
+                'address' => '9933 Franklin Ave, Franklin Park, IL 60131',
+                'phone'   => '800-396-1840',
+                'email'   => 'sales@thecustomboxes.com',
+                'website' => 'www.thecustomboxes.com',
+            ],
+            'my box printing'     => $myBox,
+            'my box printing app' => $myBox,
+        ];
+        return $map[mb_strtolower(trim((string) $name))] ?? [];
+    }
+
+    /** Data URI for a logo shipped in public/ (checks both public_path and repo public dir). */
+    protected function localLogoData($file)
+    {
+        if (!$file) {
+            return null;
+        }
+        foreach ([public_path($file), base_path('public/'.$file)] as $path) {
+            if (is_file($path)) {
+                $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+                $mime = in_array($ext, ['jpg', 'jpeg'], true) ? 'image/jpeg' : ($ext === 'svg' ? 'image/svg+xml' : 'image/'.$ext);
+                return 'data:'.$mime.';base64,'.base64_encode(file_get_contents($path));
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Data URI for a brand logo: a curated local file when we have one, otherwise the
+     * crm_websites logo_url fetched once and cached under storage/app/brand-logos
+     * (raster -> PNG via GD, SVG kept as-is for Dompdf's SVG renderer).
+     */
+    protected function brandLogoData($site, $localFile = null)
+    {
+        if ($localFile && ($data = $this->localLogoData($localFile))) {
+            return $data;
+        }
+
+        $url = trim((string) $site->logo_url);
+        if ($url === '' || !preg_match('#^https?://#i', $url)) {
+            return null;
+        }
+
+        $dir = storage_path('app/brand-logos');
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0775, true);
+        }
+        $png = $dir.'/site-'.$site->id.'.png';
+        $svg = $dir.'/site-'.$site->id.'.svg';
+        $stamp = $dir.'/site-'.$site->id.'.url';
+
+        // Serve the cached copy while the website's logo_url is unchanged.
+        if (is_file($stamp) && trim((string) @file_get_contents($stamp)) === $url) {
+            if (is_file($png)) {
+                return 'data:image/png;base64,'.base64_encode(file_get_contents($png));
+            }
+            if (is_file($svg)) {
+                return 'data:image/svg+xml;base64,'.base64_encode(file_get_contents($svg));
+            }
+        }
+
+        $raw = $this->fetchUrl($url);
+        if ($raw === null || $raw === '') {
+            return null;
+        }
+        @unlink($png);
+        @unlink($svg);
+
+        $head = ltrim(substr($raw, 0, 400));
+        if (stripos($head, '<svg') !== false || stripos($head, '<?xml') === 0) {
+            @file_put_contents($svg, $raw);
+            @file_put_contents($stamp, $url);
+            return 'data:image/svg+xml;base64,'.base64_encode($raw);
+        }
+
+        $img = @imagecreatefromstring($raw);
+        if ($img === false) {
+            return null;
+        }
+        imagealphablending($img, false);
+        imagesavealpha($img, true);
+        ob_start();
+        imagepng($img);
+        $pngBytes = (string) ob_get_clean();
+        imagedestroy($img);
+        if ($pngBytes === '') {
+            return null;
+        }
+        @file_put_contents($png, $pngBytes);
+        @file_put_contents($stamp, $url);
+        return 'data:image/png;base64,'.base64_encode($pngBytes);
+    }
+
+    protected function fetchUrl($url)
+    {
+        if (!function_exists('curl_init')) {
+            return null;
+        }
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_MAXREDIRS      => 4,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_TIMEOUT        => 10,
+            CURLOPT_USERAGENT      => 'Mozilla/5.0 (compatible; EstimatePdf/1.0)',
+            CURLOPT_SSL_VERIFYPEER => true,
+        ]);
+        $body = curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if ($body === false || $code >= 400 || strlen($body) > 3 * 1024 * 1024) {
+            return null;
+        }
+        return $body;
     }
 
     protected function finishingSummary(EstimateTicket $ticket)
