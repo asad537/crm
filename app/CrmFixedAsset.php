@@ -29,7 +29,7 @@ class CrmFixedAsset extends Model
         'bank_account_id',
     ];
 
-    protected $casts = ['purchase_date' => 'date', 'amount' => 'decimal:2', 'quantity' => 'decimal:3', 'unit_price' => 'decimal:2', 'depreciation_rate' => 'decimal:2'];
+    protected $casts = ['purchase_date' => 'date', 'amount' => 'decimal:2', 'quantity' => 'decimal:3', 'unit_price' => 'decimal:8', 'depreciation_rate' => 'decimal:2'];
 
     protected static function boot()
     {

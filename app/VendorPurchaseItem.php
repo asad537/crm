@@ -14,7 +14,7 @@ class VendorPurchaseItem extends Model
     protected $casts = [
         'extra' => 'array',
         'quantity' => 'decimal:2',
-        'unit_price' => 'decimal:4',
+        'unit_price' => 'decimal:8',
         'line_total' => 'decimal:2',
     ];
 

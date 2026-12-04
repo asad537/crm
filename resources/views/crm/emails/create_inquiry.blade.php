@@ -126,7 +126,7 @@
                     <div class="mi-cell" data-label="Product"><input class="mi-control mi-combo" name="products[IDX][product_name]" list="productOptions" autocomplete="off" required></div>
                     <div class="mi-cell" data-label="Printing"><input class="mi-control mi-combo" name="products[IDX][printing]" list="printingOptions" autocomplete="off"></div>
                     <div class="mi-cell" data-label="Dimensions">
-                        <div class="mi-size" style="margin-bottom: .4rem"><input class="mi-control mi-dim-l" name="products[IDX][length]" type="number" step="0.01" min="0" inputmode="decimal" placeholder="L"><input class="mi-control mi-dim-w" name="products[IDX][width]" type="number" step="0.01" min="0" inputmode="decimal" placeholder="W"><input class="mi-control mi-dim-h" name="products[IDX][height]" type="number" step="0.01" min="0" inputmode="decimal" placeholder="H"></div>
+                        <div class="mi-size" style="margin-bottom: .4rem"><input class="mi-control mi-dim-l" name="products[IDX][length]" type="number" step="any" min="0" inputmode="decimal" placeholder="L"><input class="mi-control mi-dim-w" name="products[IDX][width]" type="number" step="any" min="0" inputmode="decimal" placeholder="W"><input class="mi-control mi-dim-h" name="products[IDX][height]" type="number" step="any" min="0" inputmode="decimal" placeholder="H"></div>
                         <select class="mi-control mi-unit" name="products[IDX][unit]"><option value="mm">mm</option><option value="cm" selected>cm</option><option value="inches">inches</option></select>
                         <input type="hidden" name="products[IDX][finish_size]" class="mi-finish-size">
                     </div>
@@ -162,12 +162,12 @@
                         </div>
                     </div>
                     <div class="mi-cell" data-label="Open Size">
-                        <div class="mi-size open"><input class="mi-control mi-open-l" type="number" step="0.01" min="0" inputmode="decimal" placeholder="L"><input class="mi-control mi-open-w" type="number" step="0.01" min="0" inputmode="decimal" placeholder="W"></div>
+                        <div class="mi-size open"><input class="mi-control mi-open-l" type="number" step="any" min="0" inputmode="decimal" placeholder="L"><input class="mi-control mi-open-w" type="number" step="any" min="0" inputmode="decimal" placeholder="W"></div>
                         <input type="hidden" name="products[IDX][open_size]" class="mi-open-size">
                     </div>
                     <div class="mi-cell" data-label="Stock"><input class="mi-control mi-combo" name="products[IDX][stock]" list="stockOptions" autocomplete="off"></div>
                     <div class="mi-cell" data-label="Quantity Options"><div class="mi-quantity-list"><div class="mi-quantity"><input class="mi-control" type="number" name="products[IDX][quantities][]" min="1" placeholder="e.g. 500" required><button class="mi-remove" type="button" onclick="removeQuantity(this)"><i class="fas fa-times"></i></button></div></div><button class="mi-add" type="button" onclick="addQuantity(this)"><i class="fas fa-plus"></i> Add Quantity</button></div>
-                    <div class="mi-cell" data-label="Price Offered"><input class="mi-control" type="number" step=".01" min="0" name="products[IDX][price_offered]"></div>
+                    <div class="mi-cell" data-label="Price Offered"><input class="mi-control" type="number" step="any" min="0" name="products[IDX][price_offered]"></div>
                 </div>
             </div>
         </template>

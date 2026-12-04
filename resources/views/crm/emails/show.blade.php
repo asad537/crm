@@ -2067,7 +2067,7 @@
                                 @endif
                                 <div class="sales-order-field" style="margin-bottom:1rem;padding:1rem;border:1px solid var(--primary-shadow);border-radius:12px;background:var(--primary-soft);">
                                     <label style="display:block;font-size:.85rem;font-weight:700;color:#1e293b;margin-bottom:.5rem;">Sales Offer Price</label>
-                                    <div style="display:flex;align-items:center;gap:.5rem;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:0 .75rem;"><strong>{{ $salesOrderCurrency }}</strong><input id="sales_offer_price_bottom" name="sales_offer_price" type="number" step="0.01" min="0" required style="width:100%;padding:.75rem 0;border:0;outline:0;font-size:.95rem;font-weight:750;"></div>
+                                    <div style="display:flex;align-items:center;gap:.5rem;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:0 .75rem;"><strong>{{ $salesOrderCurrency }}</strong><input id="sales_offer_price_bottom" name="sales_offer_price" type="number" step="any" min="0" required style="width:100%;padding:.75rem 0;border:0;outline:0;font-size:.95rem;font-weight:750;"></div>
                                     <div id="sales_offer_help_bottom" style="margin-top:.45rem;color:#64748b;font-size:.72rem;"></div>
                                 </div>
                                 <div class="sales-order-field" style="margin-bottom:1rem;">
@@ -2811,7 +2811,7 @@
                                                 @endif
                                                 <div class="sales-order-field" style="margin-bottom:1rem;padding:1rem;border:1px solid var(--primary-shadow);border-radius:12px;background:var(--primary-soft);">
                                                     <label style="display:block;font-size:.85rem;font-weight:700;color:#1e293b;margin-bottom:.5rem;">Sales Offer Price</label>
-                                                    <div style="display:flex;align-items:center;gap:.5rem;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:0 .75rem;"><strong>{{ $salesOrderCurrency }}</strong><input id="sales_offer_price" name="sales_offer_price" type="number" step="0.01" min="0" required style="width:100%;padding:.75rem 0;border:0;outline:0;font-size:.95rem;font-weight:750;"></div>
+                                                    <div style="display:flex;align-items:center;gap:.5rem;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:0 .75rem;"><strong>{{ $salesOrderCurrency }}</strong><input id="sales_offer_price" name="sales_offer_price" type="number" step="any" min="0" required style="width:100%;padding:.75rem 0;border:0;outline:0;font-size:.95rem;font-weight:750;"></div>
                                                     <div id="sales_offer_help" style="margin-top:.45rem;color:#64748b;font-size:.72rem;"></div>
                                                 </div>
                                                 

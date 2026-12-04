@@ -127,7 +127,7 @@
         </div>
         <div class="ex-dbody">
             <div class="ex-f full"><label>Owner / Partner Name <span class="req">*</span></label><input name="name" id="ocOwnerName" required maxlength="255"></div>
-            <div class="ex-f"><label>Ownership Share <span class="hint">(%, optional)</span></label><input type="number" name="share_percent" id="ocOwnerShare" step="0.01" min="0" max="100" placeholder="e.g. 50"></div>
+            <div class="ex-f"><label>Ownership Share <span class="hint">(%, optional)</span></label><input type="number" name="share_percent" id="ocOwnerShare" step="any" min="0" max="100" placeholder="e.g. 50"></div>
             <div class="ex-f" id="ocOwnerActiveWrap" style="display:none"><label>Status</label>
                 <label style="display:flex;align-items:center;gap:.4rem;font-weight:600;margin-top:.55rem"><input type="checkbox" name="is_active" id="ocOwnerActive" value="1" style="width:auto"> Active</label></div>
             <div class="ex-f full"><label>Notes</label><input name="notes" id="ocOwnerNotes" maxlength="500"></div>
@@ -165,7 +165,7 @@
             <div class="ex-f"><label>Owner <span class="req">*</span></label>
                 <select name="owner_id" id="ocEntryOwner" required>@foreach($owners as $owner)<option value="{{ $owner->id }}">{{ $owner->name }}</option>@endforeach</select></div>
             <div class="ex-f"><label>Date <span class="req">*</span></label><input type="date" name="entry_date" id="ocEntryDate" max="{{ now()->toDateString() }}" required></div>
-            <div class="ex-f"><label>Amount <span class="req">*</span> <span class="hint">(AED)</span></label><input type="number" name="amount" id="ocEntryAmount" step="0.01" min="0.01" required></div>
+            <div class="ex-f"><label>Amount <span class="req">*</span> <span class="hint">(AED)</span></label><input type="number" name="amount" id="ocEntryAmount" step="any" min="0.01" required></div>
             <div class="ex-f"><label>Method <span class="req">*</span></label>
                 <select name="method" id="ocEntryPayMethod" required onchange="ocMethodChanged()">@foreach($methods as $m)<option value="{{ $m }}">{{ $m }}</option>@endforeach</select></div>
             <div class="ex-current-proof full" id="ocNonCashHint" style="display:none;margin:0">No money moves: use this for <b>opening capital</b> that is already inside your Bank &amp; Cash opening balances, or for assets the owner brought in.</div>

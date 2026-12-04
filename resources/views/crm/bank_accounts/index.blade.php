@@ -132,7 +132,7 @@
             <div class="ex-f"><label>Currency <span class="req">*</span></label><select name="currency">@foreach(['AED', 'USD', 'GBP', 'EUR', 'PKR'] as $c)<option>{{ $c }}</option>@endforeach</select></div>
             <div class="ex-f"><label>Bank Name <span class="hint">(bank only)</span></label><input name="bank_name" maxlength="120"></div>
             <div class="ex-f"><label>Account # / IBAN</label><input name="account_number" maxlength="60"></div>
-            <div class="ex-f"><label>Opening Balance <span class="req">*</span></label><input type="number" name="opening_balance" step="0.01" required placeholder="0.00"></div>
+            <div class="ex-f"><label>Opening Balance <span class="req">*</span></label><input type="number" name="opening_balance" step="any" required placeholder="0.00"></div>
             <div class="ex-f"><label>As of Date <span class="req">*</span></label><input type="date" name="opening_date" required></div>
             <div class="ex-f full"><label>Pick up automatically <span class="hint">(receipts / payments with these methods and no account chosen are booked here)</span></label>
                 <div class="ba-methods">@foreach($methodGroups as $v => $l)<label><input type="checkbox" name="auto_methods[]" value="{{ $v }}"> {{ $l }}</label>@endforeach</div>
@@ -165,7 +165,7 @@
             <div class="ex-f"><label>From <span class="req">*</span></label><select name="from_account_id" required>@foreach($accounts->where('is_active', true) as $a)<option value="{{ $a->id }}" {{ (string) old('from_account_id') === (string) $a->id ? 'selected' : '' }}>{{ $a->name }}</option>@endforeach</select></div>
             <div class="ex-f"><label>To <span class="req">*</span></label><select name="to_account_id" required>@foreach($accounts->where('is_active', true) as $i => $a)<option value="{{ $a->id }}" {{ (string) old('to_account_id', $accounts->where('is_active', true)->values()->get(1)->id ?? '') === (string) $a->id ? 'selected' : '' }}>{{ $a->name }}</option>@endforeach</select></div>
             <div class="ex-f"><label>Date <span class="req">*</span></label><input type="date" name="transfer_date" value="{{ old('transfer_date', now()->toDateString()) }}" max="{{ now()->toDateString() }}" required></div>
-            <div class="ex-f"><label>Amount <span class="req">*</span></label><input type="number" name="amount" step="0.01" min="0.01" value="{{ old('amount') }}" required></div>
+            <div class="ex-f"><label>Amount <span class="req">*</span></label><input type="number" name="amount" step="any" min="0.01" value="{{ old('amount') }}" required></div>
             <div class="ex-f"><label>Reference</label><input name="reference" maxlength="120" value="{{ old('reference') }}"></div>
             <div class="ex-f"><label>Note</label><input name="note" maxlength="500" value="{{ old('note') }}"></div>
         </div>

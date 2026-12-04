@@ -107,7 +107,7 @@
                 <div class="mi-cell" data-label="Product"><input class="mi-control mi-combo" name="product_name" list="productOptions" autocomplete="off" value="{{ old('product_name', $inquiry->product_name) }}" required><datalist id="productOptions">@foreach(['Folding Carton Boxes','Rigid Boxes','Corrugated Boxes','Mailer Boxes','Product Boxes','Cosmetic Boxes','Perfume Boxes','Food Packaging Boxes','Medicine Boxes','Gift Boxes','Jewelry Boxes','Display Boxes','Sleeve Boxes','Pillow Boxes','Gable Boxes','Tuck End Boxes','Auto Lock Bottom Boxes','Window Boxes','Balloon Boxes','Paper Bags','Labels & Stickers','Brochures & Flyers','Business Cards','Booklets & Catalogs'] as $option)<option value="{{ $option }}">@endforeach</datalist></div>
                 <div class="mi-cell" data-label="Printing"><input class="mi-control mi-combo" name="printing" list="printingOptions" autocomplete="off" value="{{ old('printing', $inquiry->printing) }}"><datalist id="printingOptions">@foreach(['Full-Color CMYK Offset Printing','Pantone (PMS) Printing','Digital Printing','Flexographic Printing','Screen Printing','UV Printing','Inside & Outside Printing','Outside Printing Only','Single-Color Printing','Two-Color Printing','No Printing / Plain','Metallic Ink Printing','White Ink Printing','Soy-Based Ink Printing'] as $option)<option value="{{ $option }}">@endforeach</datalist></div>
                 <div class="mi-cell" data-label="Dimensions">
-                    <div class="mi-size" style="margin-bottom: .4rem"><input class="mi-control" id="finishL" name="length" type="number" step="0.01" min="0" inputmode="decimal" value="{{ old('length', $inquiry->length) }}" placeholder="L"><input class="mi-control" id="finishW" name="width" type="number" step="0.01" min="0" inputmode="decimal" value="{{ old('width', $inquiry->width) }}" placeholder="W"><input class="mi-control" id="finishH" name="height" type="number" step="0.01" min="0" inputmode="decimal" value="{{ old('height', $inquiry->height) }}" placeholder="H"></div>
+                    <div class="mi-size" style="margin-bottom: .4rem"><input class="mi-control" id="finishL" name="length" type="number" step="any" min="0" inputmode="decimal" value="{{ old('length', $inquiry->length) }}" placeholder="L"><input class="mi-control" id="finishW" name="width" type="number" step="any" min="0" inputmode="decimal" value="{{ old('width', $inquiry->width) }}" placeholder="W"><input class="mi-control" id="finishH" name="height" type="number" step="any" min="0" inputmode="decimal" value="{{ old('height', $inquiry->height) }}" placeholder="H"></div>
                     <select class="mi-control mi-unit" name="unit"><option value="mm" {{ old('unit', $inquiry->unit ?: 'cm') === 'mm' ? 'selected' : '' }}>mm</option><option value="cm" {{ old('unit', $inquiry->unit ?: 'cm') === 'cm' ? 'selected' : '' }}>cm</option><option value="inches" {{ old('unit', $inquiry->unit ?: 'cm') === 'inches' ? 'selected' : '' }}>inches</option></select>
                     <input type="hidden" name="finish_size" id="finishSize">
                 </div>
@@ -146,8 +146,8 @@
                 </div>
                 <div class="mi-cell" data-label="Open Size">
                     <div class="mi-size open">
-                        <input class="mi-control" id="openL" type="number" step="0.01" min="0" inputmode="decimal" value="{{ $__openSizeParts[0] }}" placeholder="L">
-                        <input class="mi-control" id="openW" type="number" step="0.01" min="0" inputmode="decimal" value="{{ $__openSizeParts[1] }}" placeholder="W">
+                        <input class="mi-control" id="openL" type="number" step="any" min="0" inputmode="decimal" value="{{ $__openSizeParts[0] }}" placeholder="L">
+                        <input class="mi-control" id="openW" type="number" step="any" min="0" inputmode="decimal" value="{{ $__openSizeParts[1] }}" placeholder="W">
                     </div>
                     <input type="hidden" name="open_size" id="openSize" value="{{ old('open_size', $inquiry->open_size) }}">
                 </div>
@@ -157,7 +157,7 @@
 <div class="mi-quantity"><input class="mi-control" type="number" name="quantities[]" min="1" placeholder="e.g. 500" value="{{ $qty }}" required><button class="mi-remove" type="button" onclick="removeQuantity(this)"><i class="fas fa-times"></i></button></div>
 @endforeach
 </div><button class="mi-add" type="button" onclick="addQuantity()"><i class="fas fa-plus"></i> Add Quantity</button></div>
-                <div class="mi-cell" data-label="Price Offered"><input class="mi-control" type="number" step=".01" min="0" name="price_offered" value="{{ old('price_offered', $inquiry->price_offered) }}"></div>
+                <div class="mi-cell" data-label="Price Offered"><input class="mi-control" type="number" step="any" min="0" name="price_offered" value="{{ old('price_offered', $inquiry->price_offered) }}"></div>
             </div>
         </div>
 

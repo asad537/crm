@@ -16,7 +16,7 @@ class CrmPurchaseInvoiceItem extends Model
 
     protected $fillable = ['purchase_invoice_id', 'fixed_asset_id', 'inventory_item_id', 'name', 'category', 'quantity', 'unit_price', 'line_total', 'position'];
 
-    protected $casts = ['quantity' => 'decimal:3', 'unit_price' => 'decimal:2', 'line_total' => 'decimal:2'];
+    protected $casts = ['quantity' => 'decimal:3', 'unit_price' => 'decimal:8', 'line_total' => 'decimal:2'];
 
     public function invoice() { return $this->belongsTo(CrmPurchaseInvoice::class, 'purchase_invoice_id'); }
 

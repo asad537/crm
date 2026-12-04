@@ -79,7 +79,7 @@
                                         <div style="display: inline-flex; align-items: center; background: white; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 10px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);">
                                             <span style="color: #94a3b8; font-size: 0.85rem; margin-right: 4px;">$</span>
                                             <input type="hidden" name="breakdown_names[]" value="Dimensions" form="estimateForm">
-                                            <input type="number" step="0.01" name="breakdown_prices[]" form="estimateForm" value="{{ $getPrice('Dimensions') }}" placeholder="0.00" oninput="calculateTotal()" style="width: 70px; border: none; font-size: 0.9rem; font-weight: 600; outline: none; text-align: right; background: transparent;">
+                                            <input type="number" step="any" name="breakdown_prices[]" form="estimateForm" value="{{ $getPrice('Dimensions') }}" placeholder="0.00" oninput="calculateTotal()" style="width: 70px; border: none; font-size: 0.9rem; font-weight: 600; outline: none; text-align: right; background: transparent;">
                                         </div>
                                     </td>
                                     @endif
@@ -98,7 +98,7 @@
                                         <div style="display: inline-flex; align-items: center; background: white; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 10px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);">
                                             <span style="color: #94a3b8; font-size: 0.85rem; margin-right: 4px;">$</span>
                                             <input type="hidden" name="breakdown_names[]" value="Stock Material" form="estimateForm">
-                                            <input type="number" step="0.01" name="breakdown_prices[]" form="estimateForm" value="{{ $getPrice('Stock Material') }}" placeholder="0.00" oninput="calculateTotal()" style="width: 70px; border: none; font-size: 0.9rem; font-weight: 600; outline: none; text-align: right; background: transparent;">
+                                            <input type="number" step="any" name="breakdown_prices[]" form="estimateForm" value="{{ $getPrice('Stock Material') }}" placeholder="0.00" oninput="calculateTotal()" style="width: 70px; border: none; font-size: 0.9rem; font-weight: 600; outline: none; text-align: right; background: transparent;">
                                         </div>
                                     </td>
                                     @endif
@@ -117,7 +117,7 @@
                                         <div style="display: inline-flex; align-items: center; background: white; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 10px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);">
                                             <span style="color: #94a3b8; font-size: 0.85rem; margin-right: 4px;">$</span>
                                             <input type="hidden" name="breakdown_names[]" value="Color Profile" form="estimateForm">
-                                            <input type="number" step="0.01" name="breakdown_prices[]" form="estimateForm" value="{{ $getPrice('Color Profile') }}" placeholder="0.00" oninput="calculateTotal()" style="width: 70px; border: none; font-size: 0.9rem; font-weight: 600; outline: none; text-align: right; background: transparent;">
+                                            <input type="number" step="any" name="breakdown_prices[]" form="estimateForm" value="{{ $getPrice('Color Profile') }}" placeholder="0.00" oninput="calculateTotal()" style="width: 70px; border: none; font-size: 0.9rem; font-weight: 600; outline: none; text-align: right; background: transparent;">
                                         </div>
                                     </td>
                                     @endif
@@ -136,7 +136,7 @@
                                         <div style="display: inline-flex; align-items: center; background: white; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 10px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);">
                                             <span style="color: #94a3b8; font-size: 0.85rem; margin-right: 4px;">$</span>
                                             <input type="hidden" name="breakdown_names[]" value="Coating & Finish" form="estimateForm">
-                                            <input type="number" step="0.01" name="breakdown_prices[]" form="estimateForm" value="{{ $getPrice('Coating & Finish') }}" placeholder="0.00" oninput="calculateTotal()" style="width: 70px; border: none; font-size: 0.9rem; font-weight: 600; outline: none; text-align: right; background: transparent;">
+                                            <input type="number" step="any" name="breakdown_prices[]" form="estimateForm" value="{{ $getPrice('Coating & Finish') }}" placeholder="0.00" oninput="calculateTotal()" style="width: 70px; border: none; font-size: 0.9rem; font-weight: 600; outline: none; text-align: right; background: transparent;">
                                         </div>
                                     </td>
                                     @endif
@@ -155,7 +155,7 @@
                                         <div style="display: inline-flex; align-items: center; background: white; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 10px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);">
                                             <span style="color: #94a3b8; font-size: 0.85rem; margin-right: 4px;">$</span>
                                             <input type="hidden" name="breakdown_names[]" value="Lamination" form="estimateForm">
-                                            <input type="number" step="0.01" name="breakdown_prices[]" form="estimateForm" value="{{ $getPrice('Lamination') }}" placeholder="0.00" oninput="calculateTotal()" style="width: 70px; border: none; font-size: 0.9rem; font-weight: 600; outline: none; text-align: right; background: transparent;">
+                                            <input type="number" step="any" name="breakdown_prices[]" form="estimateForm" value="{{ $getPrice('Lamination') }}" placeholder="0.00" oninput="calculateTotal()" style="width: 70px; border: none; font-size: 0.9rem; font-weight: 600; outline: none; text-align: right; background: transparent;">
                                         </div>
                                     </td>
                                     @endif
@@ -174,7 +174,7 @@
                                         <div style="display: inline-flex; align-items: center; background: white; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 10px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);">
                                             <span style="color: #94a3b8; font-size: 0.85rem; margin-right: 4px;">$</span>
                                             <input type="hidden" name="breakdown_names[]" value="Die Cutting" form="estimateForm">
-                                            <input type="number" step="0.01" name="breakdown_prices[]" form="estimateForm" value="{{ $getPrice('Die Cutting') }}" placeholder="0.00" oninput="calculateTotal()" style="width: 70px; border: none; font-size: 0.9rem; font-weight: 600; outline: none; text-align: right; background: transparent;">
+                                            <input type="number" step="any" name="breakdown_prices[]" form="estimateForm" value="{{ $getPrice('Die Cutting') }}" placeholder="0.00" oninput="calculateTotal()" style="width: 70px; border: none; font-size: 0.9rem; font-weight: 600; outline: none; text-align: right; background: transparent;">
                                         </div>
                                     </td>
                                     @endif
@@ -193,7 +193,7 @@
                                         <div style="display: inline-flex; align-items: center; background: white; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 10px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);">
                                             <span style="color: #94a3b8; font-size: 0.85rem; margin-right: 4px;">$</span>
                                             <input type="hidden" name="breakdown_names[]" value="Gluing" form="estimateForm">
-                                            <input type="number" step="0.01" name="breakdown_prices[]" form="estimateForm" value="{{ $getPrice('Gluing') }}" placeholder="0.00" oninput="calculateTotal()" style="width: 70px; border: none; font-size: 0.9rem; font-weight: 600; outline: none; text-align: right; background: transparent;">
+                                            <input type="number" step="any" name="breakdown_prices[]" form="estimateForm" value="{{ $getPrice('Gluing') }}" placeholder="0.00" oninput="calculateTotal()" style="width: 70px; border: none; font-size: 0.9rem; font-weight: 600; outline: none; text-align: right; background: transparent;">
                                         </div>
                                     </td>
                                     @endif
@@ -212,7 +212,7 @@
                                         <div style="display: inline-flex; align-items: center; background: white; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 10px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);">
                                             <span style="color: #94a3b8; font-size: 0.85rem; margin-right: 4px;">$</span>
                                             <input type="hidden" name="breakdown_names[]" value="Shipping Region" form="estimateForm">
-                                            <input type="number" step="0.01" name="breakdown_prices[]" form="estimateForm" value="{{ $getPrice('Shipping Region') }}" placeholder="0.00" oninput="calculateTotal()" style="width: 70px; border: none; font-size: 0.9rem; font-weight: 600; outline: none; text-align: right; background: transparent;">
+                                            <input type="number" step="any" name="breakdown_prices[]" form="estimateForm" value="{{ $getPrice('Shipping Region') }}" placeholder="0.00" oninput="calculateTotal()" style="width: 70px; border: none; font-size: 0.9rem; font-weight: 600; outline: none; text-align: right; background: transparent;">
                                         </div>
                                     </td>
                                     @endif
@@ -282,7 +282,7 @@
                                                 <div style="display: inline-flex; align-items: center; background: white; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 10px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);">
                                                     <span style="color: #94a3b8; font-size: 0.85rem; margin-right: 4px;">$</span>
                                                     <input type="hidden" name="breakdown_names[]" value="{{ $key }}" form="estimateForm">
-                                                    <input type="number" step="0.01" name="breakdown_prices[]" form="estimateForm" value="{{ $getPrice($key) }}" placeholder="0.00" oninput="calculateTotal()" style="width: 70px; border: none; font-size: 0.9rem; font-weight: 600; outline: none; text-align: right; background: transparent; color: #0f172a;">
+                                                    <input type="number" step="any" name="breakdown_prices[]" form="estimateForm" value="{{ $getPrice($key) }}" placeholder="0.00" oninput="calculateTotal()" style="width: 70px; border: none; font-size: 0.9rem; font-weight: 600; outline: none; text-align: right; background: transparent; color: #0f172a;">
                                                 </div>
                                             </td>
                                             @endif
@@ -308,7 +308,7 @@
                                                     <td style="padding: 0.75rem 1.5rem; text-align: right;">
                                                         <div style="display: inline-flex; align-items: center; background: white; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px 8px;">
                                                             <span style="color: #94a3b8; font-size: 0.85rem; margin-right: 4px;">$</span>
-                                                            <input type="number" step="0.01" name="extra_prices[]" form="estimateForm" value="{{ $item['price'] }}" oninput="calculateTotal()" required style="width: 70px; border: none; font-size: 0.9rem; outline: none; text-align: right; background: transparent;">
+                                                            <input type="number" step="any" name="extra_prices[]" form="estimateForm" value="{{ $item['price'] }}" oninput="calculateTotal()" required style="width: 70px; border: none; font-size: 0.9rem; outline: none; text-align: right; background: transparent;">
                                                             <button type="button" onclick="this.closest('tr').remove(); calculateTotal();" style="color:#ef4444; background:none; border:none; cursor:pointer; margin-left: 6px;"><i class="fas fa-times"></i></button>
                                                         </div>
                                                     </td>
@@ -338,7 +338,7 @@
                                     <td style="padding: 0.75rem 1.5rem; text-align: right; font-weight: 600; color: #475569; font-size: 0.85rem;">Waste Material Percentage:</td>
                                     <td style="padding: 0.75rem 1.5rem; text-align: right;">
                                         <div style="display: inline-flex; align-items: center; background: white; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px 8px;">
-                                            <input type="number" min="0" step="0.01" name="waste_material_percentage" form="estimateForm" value="{{ $calcWastePct }}" oninput="calculateTotal()" style="width: 70px; border: none; font-size: 0.9rem; outline: none; text-align: right; background: transparent; color: #0f766e; font-weight: bold; margin-right: 4px;">
+                                            <input type="number" min="0" step="any" name="waste_material_percentage" form="estimateForm" value="{{ $calcWastePct }}" oninput="calculateTotal()" style="width: 70px; border: none; font-size: 0.9rem; outline: none; text-align: right; background: transparent; color: #0f766e; font-weight: bold; margin-right: 4px;">
                                             <span style="color: #94a3b8; font-size: 0.85rem;">%</span>
                                         </div>
                                         <div style="margin-top: 4px; color: #64748b; font-size: 0.75rem;">+$<span id="wasteAmountDisplay">{{ number_format((float)($email->waste_material_amount ?: 0), 2) }}</span></div>
@@ -383,7 +383,7 @@
                                                             <td style="padding:0.6rem;">
                                                                 <div style="display:flex; align-items:center; background:#ffffff; border:1px solid #d1d5db; border-radius:7px; padding:0 0.5rem;">
                                                                     <span style="color:#64748b; font-weight:800;">$</span>
-                                                                    <input type="number" min="0" step="0.01" class="tier-unit-input" value="{{ (!empty($defaultOptionPrices[$i]['quantity']) && (float)$defaultOptionPrices[$i]['quantity'] > 0) ? number_format((float)$defaultOptionPrices[$i]['price'] / (float)$defaultOptionPrices[$i]['quantity'], 2, '.', '') : '0.00' }}" required oninput="calculateTierPrice(this)" style="width:100%; padding:0.5rem; border:none; outline:none; font-weight:900; text-align:right; background:transparent;">
+                                                                    <input type="number" min="0" step="any" class="tier-unit-input" value="{{ (!empty($defaultOptionPrices[$i]['quantity']) && (float)$defaultOptionPrices[$i]['quantity'] > 0) ? number_format((float)$defaultOptionPrices[$i]['price'] / (float)$defaultOptionPrices[$i]['quantity'], 2, '.', '') : '0.00' }}" required oninput="calculateTierPrice(this)" style="width:100%; padding:0.5rem; border:none; outline:none; font-weight:900; text-align:right; background:transparent;">
                                                                 </div>
                                                             </td>
                                                             <td style="padding:0.6rem; font-weight:900; color:#111827;">
@@ -433,7 +433,7 @@
                                 <td style="padding: 0.75rem 1.5rem; text-align: right;">
                                     <div style="display: inline-flex; align-items: center; background: white; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px 8px;">
                                         <span style="color: #94a3b8; font-size: 0.85rem; margin-right: 4px;">$</span>
-                                        <input type="number" step="0.01" name="extra_prices[]" form="estimateForm" placeholder="0.00" oninput="calculateTotal()" required style="width: 70px; border: none; font-size: 0.9rem; outline: none; text-align: right; background: transparent;">
+                                        <input type="number" step="any" name="extra_prices[]" form="estimateForm" placeholder="0.00" oninput="calculateTotal()" required style="width: 70px; border: none; font-size: 0.9rem; outline: none; text-align: right; background: transparent;">
                                         <button type="button" onclick="this.closest('tr').remove(); calculateTotal();" style="color:#ef4444; background:none; border:none; cursor:pointer; margin-left: 6px;"><i class="fas fa-times"></i></button>
                                     </div>
                                 </td>
@@ -505,9 +505,9 @@
 
                         <label style="font-size: 0.75rem; font-weight: 600; color: #64748b;">Dimensions (L x W x H)</label>
                         <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem;">
-                            <input type="number" step="0.01" name="length" value="{{ $email->length }}" placeholder="L" style="width: 100%; padding: 0.4rem; border: 1px solid #cbd5e1; border-radius: 6px;">
-                            <input type="number" step="0.01" name="width" value="{{ $email->width }}" placeholder="W" style="width: 100%; padding: 0.4rem; border: 1px solid #cbd5e1; border-radius: 6px;">
-                            <input type="number" step="0.01" name="height" value="{{ $email->height }}" placeholder="H" style="width: 100%; padding: 0.4rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+                            <input type="number" step="any" name="length" value="{{ $email->length }}" placeholder="L" style="width: 100%; padding: 0.4rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+                            <input type="number" step="any" name="width" value="{{ $email->width }}" placeholder="W" style="width: 100%; padding: 0.4rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+                            <input type="number" step="any" name="height" value="{{ $email->height }}" placeholder="H" style="width: 100%; padding: 0.4rem; border: 1px solid #cbd5e1; border-radius: 6px;">
                         </div>
 
                         <div style="margin-bottom: 0.5rem;">

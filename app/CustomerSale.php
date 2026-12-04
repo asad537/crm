@@ -17,7 +17,7 @@ class CustomerSale extends Model
 
     protected $casts = [
         'order_date' => 'date', 'due_date' => 'date', 'quantity' => 'decimal:2',
-        'unit_price' => 'decimal:6', 'subtotal' => 'decimal:2',
+        'unit_price' => 'decimal:8', 'subtotal' => 'decimal:2',
         'discount_amount' => 'decimal:2', 'tax_amount' => 'decimal:2',
         'shipping_cost' => 'decimal:2', 'total_amount' => 'decimal:2',
         'paid_amount' => 'decimal:2', 'balance_amount' => 'decimal:2',
