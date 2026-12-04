@@ -312,18 +312,18 @@ textarea.jc-control{min-height:74px;resize:vertical}
             <div class="jc-briefing-dimensions">
                 <div class="jc-briefing-measure"><span class="jc-briefing-heading">Box Size</span>
                     <div class="jc-dimension-fields jc-dim-three">
-                        <div class="jc-field"><label>L</label><input class="jc-control" type="number" step="0.01" name="box_l" value="{{ $val('box_l') }}"></div>
+                        <div class="jc-field"><label>L</label><input class="jc-control" type="number" step="any" name="box_l" value="{{ $val('box_l') }}"></div>
                         <span class="jc-multiply" aria-hidden="true">×</span>
-                        <div class="jc-field"><label>W</label><input class="jc-control" type="number" step="0.01" name="box_w" value="{{ $val('box_w') }}"></div>
+                        <div class="jc-field"><label>W</label><input class="jc-control" type="number" step="any" name="box_w" value="{{ $val('box_w') }}"></div>
                         <span class="jc-multiply" aria-hidden="true">×</span>
-                        <div class="jc-field"><label>H</label><input class="jc-control" type="number" step="0.01" name="box_h" value="{{ $val('box_h') }}"></div>
+                        <div class="jc-field"><label>H</label><input class="jc-control" type="number" step="any" name="box_h" value="{{ $val('box_h') }}"></div>
                     </div>
                 </div>
                 <div class="jc-briefing-measure"><span class="jc-briefing-heading">Open Size</span>
                     <div class="jc-dimension-fields jc-dim-two">
-                        <div class="jc-field"><label>L</label><input class="jc-control" type="number" step="0.01" name="open_l" value="{{ $val('open_l') }}"></div>
+                        <div class="jc-field"><label>L</label><input class="jc-control" type="number" step="any" name="open_l" value="{{ $val('open_l') }}"></div>
                         <span class="jc-multiply" aria-hidden="true">×</span>
-                        <div class="jc-field"><label>W</label><input class="jc-control" type="number" step="0.01" name="open_w" value="{{ $val('open_w') }}"></div>
+                        <div class="jc-field"><label>W</label><input class="jc-control" type="number" step="any" name="open_w" value="{{ $val('open_w') }}"></div>
                     </div>
                 </div>
             </div>
@@ -359,12 +359,12 @@ textarea.jc-control{min-height:74px;resize:vertical}
             <div class="jc-grid">
                 <div class="jc-field jc-4"><label>Material</label><input class="jc-control" name="stocks[{{ $i }}][material]" value="{{ $s->material ?? '' }}"></div>
                 <div class="jc-field jc-2"><label>GSM</label><input class="jc-control" name="stocks[{{ $i }}][gsm]" value="{{ $s->gsm ?? '' }}"></div>
-        <div class="jc-field jc-2"><label>Sheet Size — L</label><input class="jc-control" type="number" step="0.01" name="stocks[{{ $i }}][sheet_l]" value="{{ $s->sheet_l ?? '' }}"></div>
-        <div class="jc-field jc-2"><label>Sheet Size — W</label><input class="jc-control" type="number" step="0.01" name="stocks[{{ $i }}][sheet_w]" value="{{ $s->sheet_w ?? '' }}"></div>
+        <div class="jc-field jc-2"><label>Sheet Size — L</label><input class="jc-control" type="number" step="any" name="stocks[{{ $i }}][sheet_l]" value="{{ $s->sheet_l ?? '' }}"></div>
+        <div class="jc-field jc-2"><label>Sheet Size — W</label><input class="jc-control" type="number" step="any" name="stocks[{{ $i }}][sheet_w]" value="{{ $s->sheet_w ?? '' }}"></div>
                 <div class="jc-field jc-2"><label>Sheet Qty</label><input class="jc-control" name="stocks[{{ $i }}][sheet_qty]" value="{{ $s->sheet_qty ?? '' }}"></div>
                 <div class="jc-field jc-3"><label>Wastage</label><input class="jc-control" name="stocks[{{ $i }}][wastage]" value="{{ $s->wastage ?? '' }}"></div>
-        <div class="jc-field jc-2"><label>Cutting Size — L</label><input class="jc-control" type="number" step="0.01" name="stocks[{{ $i }}][cutting_l]" value="{{ $s->cutting_l ?? '' }}"></div>
-        <div class="jc-field jc-2"><label>Cutting Size — W</label><input class="jc-control" type="number" step="0.01" name="stocks[{{ $i }}][cutting_w]" value="{{ $s->cutting_w ?? '' }}"></div>
+        <div class="jc-field jc-2"><label>Cutting Size — L</label><input class="jc-control" type="number" step="any" name="stocks[{{ $i }}][cutting_l]" value="{{ $s->cutting_l ?? '' }}"></div>
+        <div class="jc-field jc-2"><label>Cutting Size — W</label><input class="jc-control" type="number" step="any" name="stocks[{{ $i }}][cutting_w]" value="{{ $s->cutting_w ?? '' }}"></div>
                 <div class="jc-field jc-3"><label>Total Sheets</label><input class="jc-control" name="stocks[{{ $i }}][total_sheets]" value="{{ $s->total_sheets ?? '' }}"></div>
             </div>
         </div>
@@ -387,7 +387,7 @@ textarea.jc-control{min-height:74px;resize:vertical}
                 <label class="jc-check"><input type="radio" name="foam_color" value="{{ $key }}" data-other-target="jcFoamColorOther" onchange="jcToggleRadioOther(this)" {{ (string) $val('foam_color') === $key ? 'checked' : '' }}> {{ $label }}</label>
             @endforeach
         </div><div class="jc-field jc-briefing-other {{ $val('foam_color') === 'other' ? '' : 'jc-hidden' }}" id="jcFoamColorOther"><label>Other Color</label><input class="jc-control" name="foam_color_other" value="{{ $val('foam_color_other') }}"></div></div>
-        <div class="jc-field jc-2"><label>Thickness (mm)</label><input class="jc-control" type="number" min="0" step="0.01" name="foam_thickness" value="{{ $val('foam_thickness') }}"></div>
+        <div class="jc-field jc-2"><label>Thickness (mm)</label><input class="jc-control" type="number" min="0" step="any" name="foam_thickness" value="{{ $val('foam_thickness') }}"></div>
         <div class="jc-field jc-2"><label>Quantity</label><input class="jc-control" type="number" min="0" step="1" name="foam_qty" value="{{ $val('foam_qty') }}"></div>
     </div>
 </div>

@@ -131,7 +131,7 @@
             <div class="ex-f full"><label>Item Name <span class="req">*</span></label><input name="name" id="faName" placeholder="e.g. Dell laptop, Die cutting machine, Office chairs" required maxlength="255"></div>
             <div class="ex-f full"><label>Depreciation Rate <span class="req">*</span> <span class="hint">(% of cost per year, straight-line)</span></label>
                 <div class="ex-amount" style="grid-template-columns:1fr 70px">
-                    <input type="number" name="depreciation_rate" id="faRate" step="0.01" min="0" max="100" placeholder="e.g. 20" required>
+                    <input type="number" name="depreciation_rate" id="faRate" step="any" min="0" max="100" placeholder="e.g. 20" required>
                     <span style="display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;background:var(--well);font-weight:800;color:var(--muted)">% / yr</span>
                 </div>
                 <div class="ex-current-proof">e.g. computers 33%, furniture 10–20%, machinery 10–15%, vehicles 20–25%.</div>

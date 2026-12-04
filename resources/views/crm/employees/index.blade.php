@@ -183,12 +183,12 @@
             <div class="ex-f"><label>Salary Type <span class="req">*</span></label>
                 <select name="salary_type" onchange="emSalaryType(this.value)">@foreach($salaryTypes as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</select>
             </div>
-            <div class="ex-f"><label id="emBasicLabel">Basic Salary (per month) <span class="req">*</span></label><input type="number" name="basic_salary" step="0.01" min="0" required></div>
-            <div class="ex-f"><label>Overtime Rate <span class="hint">(per hour)</span></label><input type="number" name="overtime_rate" step="0.01" min="0"></div>
-            <div class="ex-f"><label>Housing Allowance</label><input type="number" name="housing_allowance" step="0.01" min="0"></div>
-            <div class="ex-f"><label>Transport Allowance</label><input type="number" name="transport_allowance" step="0.01" min="0"></div>
-            <div class="ex-f"><label>Food Allowance</label><input type="number" name="food_allowance" step="0.01" min="0"></div>
-            <div class="ex-f"><label>Other Allowance</label><input type="number" name="other_allowance" step="0.01" min="0"></div>
+            <div class="ex-f"><label id="emBasicLabel">Basic Salary (per month) <span class="req">*</span></label><input type="number" name="basic_salary" step="any" min="0" required></div>
+            <div class="ex-f"><label>Overtime Rate <span class="hint">(per hour)</span></label><input type="number" name="overtime_rate" step="any" min="0"></div>
+            <div class="ex-f"><label>Housing Allowance</label><input type="number" name="housing_allowance" step="any" min="0"></div>
+            <div class="ex-f"><label>Transport Allowance</label><input type="number" name="transport_allowance" step="any" min="0"></div>
+            <div class="ex-f"><label>Food Allowance</label><input type="number" name="food_allowance" step="any" min="0"></div>
+            <div class="ex-f"><label>Other Allowance</label><input type="number" name="other_allowance" step="any" min="0"></div>
 
             <div class="em-section">Payment</div>
             <div class="ex-f"><label>Salary Paid By <span class="req">*</span></label>
@@ -241,8 +241,8 @@
                 </select>
             </div>
             <div class="ex-f"><label>Date <span class="req">*</span></label><input type="date" name="given_date" value="{{ old('given_date', now()->toDateString()) }}" max="{{ now()->toDateString() }}" required></div>
-            <div class="ex-f"><label>Amount <span class="req">*</span></label><input type="number" name="amount" step="0.01" min="0.01" value="{{ old('amount') }}" required></div>
-            <div class="ex-f"><label>Cut Per Month <span class="hint">(empty = all next month)</span></label><input type="number" name="installment" step="0.01" min="0.01" value="{{ old('installment') }}"></div>
+            <div class="ex-f"><label>Amount <span class="req">*</span></label><input type="number" name="amount" step="any" min="0.01" value="{{ old('amount') }}" required></div>
+            <div class="ex-f"><label>Cut Per Month <span class="hint">(empty = all next month)</span></label><input type="number" name="installment" step="any" min="0.01" value="{{ old('installment') }}"></div>
             <div class="ex-f"><label>Given As</label><select name="method"><option value="">Select...</option>@foreach(['Cash', 'Petty Cash', 'Bank Transfer'] as $m)<option {{ old('method') === $m ? 'selected' : '' }}>{{ $m }}</option>@endforeach</select></div>
             @include('crm.bank_accounts._select', ['baSelected' => old('bank_account_id'), 'baWrapClass' => 'ex-f full'])
             <div class="ex-f full"><label>Note</label><input name="note" maxlength="500" value="{{ old('note') }}"></div>

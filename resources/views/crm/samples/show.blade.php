@@ -152,11 +152,11 @@
                 @method('PATCH')
                 <div style="margin-bottom: 1rem;">
                     <label class="info-label">Unit Price ($)</label>
-                    <input type="number" step="0.01" name="unit_price" value="{{ $sample->unit_price }}" class="form-control" style="width: 100%;" required>
+                    <input type="number" step="any" name="unit_price" value="{{ $sample->unit_price }}" class="form-control" style="width: 100%;" required>
                 </div>
                 <div style="margin-bottom: 1rem;">
                     <label class="info-label">Delivery Fee ($)</label>
-                    <input type="number" step="0.01" name="delivery_fee" value="{{ $sample->delivery_fee }}" class="form-control" style="width: 100%;" required>
+                    <input type="number" step="any" name="delivery_fee" value="{{ $sample->delivery_fee }}" class="form-control" style="width: 100%;" required>
                 </div>
                 @if($sample->is_price_provided)
                 <div style="margin-bottom: 1.5rem; background: #f0fdf4; padding: 10px; border-radius: 8px; border: 1px solid #dcfce7;">

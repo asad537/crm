@@ -117,7 +117,7 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="form-group"><label class="form-label">VAT Percentage *</label><input type="number" min="0" max="100" step="0.01" class="form-input" name="vat_percentage" value="{{ old('vat_percentage', $order->vat_percentage ?? ($__isAlMassaOrder ? 5 : 0)) }}" required></div>
+                <div class="form-group"><label class="form-label">VAT Percentage *</label><input type="number" min="0" max="100" step="any" class="form-input" name="vat_percentage" value="{{ old('vat_percentage', $order->vat_percentage ?? ($__isAlMassaOrder ? 5 : 0)) }}" required></div>
                 <div class="form-group"><label class="form-label">Company TR No</label><input class="form-input" name="company_trn" value="{{ old('company_trn', $order->company_trn) }}"></div>
                 <div class="form-group"><label class="form-label">Trade License (TL) No</label><input class="form-input" name="trade_license_number" value="{{ old('trade_license_number', $order->trade_license_number) }}"></div>
             </div>
@@ -145,7 +145,7 @@
         return '<div class="oi-row" style="display:grid;grid-template-columns:1fr 90px 120px 120px 34px;gap:.5rem;align-items:center">'
             + '<input class="form-input" name="products[' + i + '][name]" value="' + (name || '').replace(/"/g, '&quot;') + '" placeholder="Product name / description" required>'
             + '<input class="form-input oi-qty" type="number" min="1" step="1" name="products[' + i + '][quantity]" value="' + (qty || '') + '" placeholder="Qty" required oninput="oiRecalc()">'
-            + '<input class="form-input oi-price" type="number" min="0" step="0.001" inputmode="decimal" name="products[' + i + '][unit_price]" value="' + (price || '') + '" placeholder="Unit price" required oninput="oiRecalc()">'
+            + '<input class="form-input oi-price" type="number" min="0" step="any" inputmode="decimal" name="products[' + i + '][unit_price]" value="' + (price || '') + '" placeholder="Unit price" required oninput="oiRecalc()">'
             + '<input class="form-input oi-line" value="0.00" readonly tabindex="-1" style="background:#f1f5f9;text-align:right">'
             + '<button type="button" onclick="oiRemove(this)" title="Remove" style="border:none;background:#fef2f2;color:#dc2626;border-radius:8px;height:38px;cursor:pointer">&times;</button>'
             + '</div>';

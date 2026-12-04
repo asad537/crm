@@ -524,7 +524,7 @@
                     <option value="INR" data-symbol="₹" data-rate="83.50">INR (₹)</option>
                 </select>
                 <span style="color:#94a3b8;margin-left:0.2rem;">1 USD =</span>
-                <input type="number" step="0.0001" id="acExchangeRate" value="{{ $defaultExchangeRate }}" class="ac-curr-rate-clean" oninput="calculateAdvancedEst()" title="Exchange rate against USD base">
+                <input type="number" step="any" id="acExchangeRate" value="{{ $defaultExchangeRate }}" class="ac-curr-rate-clean" oninput="calculateAdvancedEst()" title="Exchange rate against USD base">
             </div>
         </div>
     </div>
@@ -649,8 +649,8 @@ if (!function_exists('acFormatDualPaperSize')) {
         <div class="ac-field-group" id="acCutSizeGroup" style="display:none;">
             <label>Cut Size L W</label>
             <div style="display:flex;gap:0.5rem;align-items:center;">
-                <input class="ac-input-field" type="number" step="0.01" min="0" id="acCutL" oninput="calculateAdvancedEst()" placeholder="L" style="text-align:center;padding:0 0.4rem;">
-                <input class="ac-input-field" type="number" step="0.01" min="0" id="acCutW" oninput="calculateAdvancedEst()" placeholder="W" style="text-align:center;padding:0 0.4rem;">
+                <input class="ac-input-field" type="number" step="any" min="0" id="acCutL" oninput="calculateAdvancedEst()" placeholder="L" style="text-align:center;padding:0 0.4rem;">
+                <input class="ac-input-field" type="number" step="any" min="0" id="acCutW" oninput="calculateAdvancedEst()" placeholder="W" style="text-align:center;padding:0 0.4rem;">
             </div>
         </div>
         </div>
@@ -845,9 +845,9 @@ if (!function_exists('acFormatDualPaperSize')) {
             <div class="ac-field-group">
                 <label>Foil Block L W <span style="color:#94a3b8;font-weight:600;text-transform:none;">(inches)</span></label>
                 <div style="display:flex;gap:0.5rem;align-items:center;">
-                    <input class="ac-input-field" type="number" step="0.01" min="0" id="acFoilBlockL" oninput="calculateAdvancedEst()" placeholder="L" style="text-align:center;padding:0 0.4rem;">
+                    <input class="ac-input-field" type="number" step="any" min="0" id="acFoilBlockL" oninput="calculateAdvancedEst()" placeholder="L" style="text-align:center;padding:0 0.4rem;">
                     <span style="color:#94a3b8;font-weight:800;">×</span>
-                    <input class="ac-input-field" type="number" step="0.01" min="0" id="acFoilBlockW" oninput="calculateAdvancedEst()" placeholder="W" style="text-align:center;padding:0 0.4rem;">
+                    <input class="ac-input-field" type="number" step="any" min="0" id="acFoilBlockW" oninput="calculateAdvancedEst()" placeholder="W" style="text-align:center;padding:0 0.4rem;">
                 </div>
             </div>
             <div class="ac-rcard hero" style="min-height:74px;border:1.5px solid var(--primary-shadow);border-radius:16px;background:linear-gradient(135deg,#ffffff 0%,var(--primary-soft) 100%);padding:.75rem .95rem;display:flex;flex-direction:column;justify-content:center;gap:.2rem;box-shadow:0 4px 14px var(--primary-shadow);">
@@ -868,8 +868,8 @@ if (!function_exists('acFormatDualPaperSize')) {
             <div class="ac-field-group">
                 <label>L * W (inches) </label>
                 <div style="display:flex;gap:0.5rem;align-items:center;">
-                    <input class="ac-input-field" type="number" step="0.01" min="0" id="acFoilL" oninput="calculateAdvancedEst()" placeholder="L" style="text-align:center;padding:0 0.4rem;">
-                    <input class="ac-input-field" type="number" step="0.01" min="0" id="acFoilW" oninput="calculateAdvancedEst()" placeholder="W" style="text-align:center;padding:0 0.4rem;">
+                    <input class="ac-input-field" type="number" step="any" min="0" id="acFoilL" oninput="calculateAdvancedEst()" placeholder="L" style="text-align:center;padding:0 0.4rem;">
+                    <input class="ac-input-field" type="number" step="any" min="0" id="acFoilW" oninput="calculateAdvancedEst()" placeholder="W" style="text-align:center;padding:0 0.4rem;">
                 </div>
             </div>
             <div class="ac-rcard" style="min-height:74px;border:1.5px solid #e2e8f0;border-radius:16px;background:#ffffff;padding:.75rem .95rem;display:flex;flex-direction:column;justify-content:center;gap:.2rem;">
@@ -946,7 +946,7 @@ if (!function_exists('acFormatDualPaperSize')) {
             </div>
             <div class="ac-field-group" id="acBoxPasteRateGroup" style="display:none;">
                 <label>Box Rate <span style="color:#94a3b8;font-weight:600;text-transform:none;">/ box</span></label>
-                <input class="ac-input-field" type="number" step="0.01" min="0" id="acBoxPasteRate" value="0" oninput="calculateAdvancedEst()" placeholder="0">
+                <input class="ac-input-field" type="number" step="any" min="0" id="acBoxPasteRate" value="0" oninput="calculateAdvancedEst()" placeholder="0">
             </div>
             <div class="ac-rcard hero" style="min-height:74px;border:1.5px solid var(--primary-shadow);border-radius:16px;background:linear-gradient(135deg,#ffffff 0%,var(--primary-soft) 100%);padding:.75rem 1.1rem;display:flex;flex-direction:column;justify-content:center;gap:.2rem;box-shadow:0 4px 14px var(--primary-shadow);">
                 <span class="ac-rcard-label" style="font-size:.65rem;font-weight:850;letter-spacing:.05em;color:#475569;">BOX PASTING COST</span>
@@ -961,7 +961,7 @@ if (!function_exists('acFormatDualPaperSize')) {
         <div class="ac-pcard-head"><span class="ac-title-icon orange"><i class="fas fa-toolbox"></i></span> Tooling Charges <span style="font-weight:600;color:#94a3b8;font-size:.8rem;text-transform:none;">&nbsp;(one-time)</span></div>
         <div class="ac-pcard-body ac-tooling-grid">
             {{-- Row 1: Die Making — manual amount + its own total --}}
-            <div class="ac-field-group"><label>Die Making</label><input class="ac-input-field" type="number" step="0.01" min="0" id="acDieMaking" value="0" oninput="calculateAdvancedEst()" placeholder="0"></div>
+            <div class="ac-field-group"><label>Die Making</label><input class="ac-input-field" type="number" step="any" min="0" id="acDieMaking" value="0" oninput="calculateAdvancedEst()" placeholder="0"></div>
             <div class="ac-rcard hero" style="min-height:74px;border:1.5px solid var(--primary-shadow);border-radius:16px;background:linear-gradient(135deg,#ffffff 0%,var(--primary-soft) 100%);padding:.75rem .95rem;display:flex;flex-direction:column;justify-content:center;gap:.2rem;box-shadow:0 4px 14px var(--primary-shadow);">
                 <span class="ac-rcard-label" style="font-size:.65rem;font-weight:850;letter-spacing:.05em;color:#475569;">DIE MAKING TOTAL</span>
                 <span class="ac-rcard-val" style="font-size:1.15rem;font-weight:850;color:var(--primary-purple);"><span class="ac-curr-sym">$</span> <span id="pcDieMakingCost">0.00</span></span>
@@ -970,9 +970,9 @@ if (!function_exists('acFormatDualPaperSize')) {
             <div class="ac-field-group">
                 <label>Positive L W <span style="color:#94a3b8;font-weight:600;text-transform:none;">(inches)</span></label>
                 <div style="display:flex;gap:0.5rem;align-items:center;">
-                    <input class="ac-input-field" type="number" step="0.01" min="0" id="acPositiveL" oninput="calculateAdvancedEst()" placeholder="L" style="text-align:center;padding:0 0.4rem;">
+                    <input class="ac-input-field" type="number" step="any" min="0" id="acPositiveL" oninput="calculateAdvancedEst()" placeholder="L" style="text-align:center;padding:0 0.4rem;">
                     <span style="color:#94a3b8;font-weight:800;">×</span>
-                    <input class="ac-input-field" type="number" step="0.01" min="0" id="acPositiveW" oninput="calculateAdvancedEst()" placeholder="W" style="text-align:center;padding:0 0.4rem;">
+                    <input class="ac-input-field" type="number" step="any" min="0" id="acPositiveW" oninput="calculateAdvancedEst()" placeholder="W" style="text-align:center;padding:0 0.4rem;">
                 </div>
             </div>
             <div class="ac-rcard hero" style="min-height:74px;border:1.5px solid var(--primary-shadow);border-radius:16px;background:linear-gradient(135deg,#ffffff 0%,var(--primary-soft) 100%);padding:.75rem .95rem;display:flex;flex-direction:column;justify-content:center;gap:.2rem;box-shadow:0 4px 14px var(--primary-shadow);">
@@ -1876,7 +1876,7 @@ function applyAdvancedEstToCosting() {
                 tr.className = 'extra-fixed-cost-row es-auto-finishing';
                 tr.innerHTML = '<td><input class="es-input" name="fixed_extra_names[]" value="' + op.name + '" required></td>'
                     + '<td><input class="es-input" name="fixed_extra_details[]" value="From Job Plan Calculator [' + data.currencyCode + ']"></td>'
-                    + '<td><div class="es-money"><span class="currency-code">' + curr + '</span><input class="es-input es-price cost-price" type="number" min="0" step=".01" name="fixed_extra_prices[]" value="' + op.cost.toFixed(2) + '" oninput="calculateCostSummary()"><button class="es-btn es-danger" type="button" onclick="this.closest(&quot;tr&quot;).remove();calculateCostSummary()" aria-label="Remove"><i class="fas fa-times"></i></button></div></td>';
+                    + '<td><div class="es-money"><span class="currency-code">' + curr + '</span><input class="es-input es-price cost-price" type="number" min="0" step="any" name="fixed_extra_prices[]" value="' + op.cost.toFixed(2) + '" oninput="calculateCostSummary()"><button class="es-btn es-danger" type="button" onclick="this.closest(&quot;tr&quot;).remove();calculateCostSummary()" aria-label="Remove"><i class="fas fa-times"></i></button></div></td>';
                 fixedTbody.appendChild(tr);
                 createdCount++;
             });

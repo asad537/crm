@@ -42,7 +42,7 @@
                         <tr>
                             <td>{{ $row['category'] }}</td>
                             <td class="r">{{ number_format($row['last_year'], 2) }} @if($row['last_year'] > 0)<button type="button" class="bd-copy" data-value="{{ round($row['last_year'], 2) }}" onclick="bdCopy(this)">use</button>@endif</td>
-                            <td class="r"><input type="number" step="0.01" min="0" name="budget[{{ $group }}][{{ $row['category'] }}]" value="{{ $row['budget'] }}" data-group="{{ $group }}" data-last="{{ round($row['last_year'], 2) }}" oninput="bdRecalc()" placeholder="0.00"></td>
+                            <td class="r"><input type="number" step="any" min="0" name="budget[{{ $group }}][{{ $row['category'] }}]" value="{{ $row['budget'] }}" data-group="{{ $group }}" data-last="{{ round($row['last_year'], 2) }}" oninput="bdRecalc()" placeholder="0.00"></td>
                             <td class="r bd-month"></td>
                         </tr>
                     @empty
@@ -58,7 +58,7 @@
             <div class="pi-card-body pi-grid">
                 <div class="ex-f"><label>Group</label><select name="new_group" style="width:100%;border:1px solid var(--line);border-radius:9px;padding:.55rem">@foreach(\App\CrmBudget::GROUPS as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</select></div>
                 <div class="ex-f"><label>Category</label><input name="new_category" maxlength="120" placeholder="e.g. Marketing" style="width:100%;border:1px solid var(--line);border-radius:9px;padding:.55rem"></div>
-                <div class="ex-f"><label>Budget for the year</label><input type="number" name="new_amount" step="0.01" min="0" style="width:100%;border:1px solid var(--line);border-radius:9px;padding:.55rem"></div>
+                <div class="ex-f"><label>Budget for the year</label><input type="number" name="new_amount" step="any" min="0" style="width:100%;border:1px solid var(--line);border-radius:9px;padding:.55rem"></div>
             </div>
         </div>
         <div class="pi-actions"><button type="submit" class="ex-add"><i class="fas fa-check"></i> Save Budget</button></div>

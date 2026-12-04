@@ -400,7 +400,7 @@
         </div>
         <form class="vp-form" id="vpPayForm" method="POST" enctype="multipart/form-data">{{ csrf_field() }}
             <div class="vp-grid">
-                <div class="vp-field vp-field-4"><label>Amount <span class="vp-required">*</span></label><input class="vp-control" id="vpPayAmount" type="number" step="0.01" min="0.01" name="amount" required></div>
+                <div class="vp-field vp-field-4"><label>Amount <span class="vp-required">*</span></label><input class="vp-control" id="vpPayAmount" type="number" step="any" min="0.01" name="amount" required></div>
                 <div class="vp-field vp-field-4"><label>Date</label><input class="vp-control" type="date" name="paid_at" value="{{ now()->toDateString() }}"></div>
                 <div class="vp-field vp-field-4"><label>Method</label><select class="vp-control" name="method"><option value="">—</option>@foreach(['Cash','Bank Transfer','Card','Cheque','Credit'] as $m)<option value="{{ $m }}">{{ $m }}</option>@endforeach</select></div>
                 @include('crm.bank_accounts._select', ['baClass' => 'vp-control', 'baWrapClass' => 'vp-field vp-field-6', 'baLabel' => 'Paid From Account'])
@@ -456,7 +456,7 @@
         <div class="vp-modal-header"><div class="vp-modal-heading"><span class="vp-modal-heading-icon"><i class="fas fa-hand-holding-usd"></i></span><div><h3>Make Payment</h3><p class="vp-modal-subtitle">{{ $selectedVendor->name }} · Outstanding <strong style="color:#dc2626">{{ number_format($ledgerBalance,2) }}</strong></p></div></div><button class="vp-close" type="button" onclick="closeVendorPay()"><i class="fas fa-times"></i></button></div>
         <form class="vp-form" method="POST" action="{{ route('crm.vendor_purchases.add_vendor_payment',$selectedVendor->id) }}" enctype="multipart/form-data">{{ csrf_field() }}
             <div class="vp-grid">
-                <div class="vp-field vp-field-4"><label>Amount <span class="vp-required">*</span></label><input class="vp-control" type="number" step="0.01" min="0.01" name="amount" value="{{ $ledgerBalance>0.009 ? number_format($ledgerBalance,2,'.','') : '' }}" required></div>
+                <div class="vp-field vp-field-4"><label>Amount <span class="vp-required">*</span></label><input class="vp-control" type="number" step="any" min="0.01" name="amount" value="{{ $ledgerBalance>0.009 ? number_format($ledgerBalance,2,'.','') : '' }}" required></div>
                 <div class="vp-field vp-field-4"><label>Date</label><input class="vp-control" type="date" name="paid_at" value="{{ now()->toDateString() }}"></div>
                 <div class="vp-field vp-field-4"><label>Method</label><select class="vp-control" name="method"><option value="">—</option>@foreach(['Cash','Bank Transfer','Card','Cheque','Credit'] as $m)<option value="{{ $m }}">{{ $m }}</option>@endforeach</select></div>
                 @include('crm.bank_accounts._select', ['baClass' => 'vp-control', 'baWrapClass' => 'vp-field vp-field-12', 'baLabel' => 'Paid From Account'])
@@ -739,19 +739,19 @@ function vpAddVendorChecks() {
                 <div class="vp-field vp-field-6"><label>Item Name <span class="vp-required">*</span></label><input class="vp-control" name="item_name" placeholder="e.g. Kraft paper rolls" required></div>
                 <div class="vp-field vp-field-3"><label>Material</label><input class="vp-control" name="material" placeholder="Kraft, SBS, corrugated..."></div>
                 <div class="vp-field"><label>Specification / Grade</label><input class="vp-control" name="specification"></div>
-                <div class="vp-field vp-field-3"><label>Size (L × W × H)</label><div class="vp-size-grid"><input class="vp-control" type="number" step="0.01" min="0" name="size_length" placeholder="L"><input class="vp-control" type="number" step="0.01" min="0" name="size_width" placeholder="W"><input class="vp-control" type="number" step="0.01" min="0" name="size_height" placeholder="H"></div></div>
+                <div class="vp-field vp-field-3"><label>Size (L × W × H)</label><div class="vp-size-grid"><input class="vp-control" type="number" step="any" min="0" name="size_length" placeholder="L"><input class="vp-control" type="number" step="any" min="0" name="size_width" placeholder="W"><input class="vp-control" type="number" step="any" min="0" name="size_height" placeholder="H"></div></div>
                 <div class="vp-field vp-field-3"><label>GSM / Thickness</label><input class="vp-control" name="gsm" placeholder="e.g. 350"></div>
                 <div class="vp-field vp-field-3"><label>Color</label><input class="vp-control" name="color"></div>
             </div>
             <p class="vp-section"><i class="fas fa-calculator"></i> Quantity & payment</p>
             <div class="vp-grid">
-                <div class="vp-field vp-field-3"><label>Quantity <span class="vp-required">*</span></label><input class="vp-control vp-calc" type="number" step="0.01" min="0.01" name="quantity" value="1" required></div>
+                <div class="vp-field vp-field-3"><label>Quantity <span class="vp-required">*</span></label><input class="vp-control vp-calc" type="number" step="any" min="0.01" name="quantity" value="1" required></div>
                 <div class="vp-field vp-field-3"><label>Unit <span class="vp-required">*</span></label><select class="vp-control" name="unit" required>@foreach(['Sheets','Kg','Rolls','Pieces','Boxes','Liters','Meters','Pallets'] as $unit)<option>{{ $unit }}</option>@endforeach</select></div>
-                <div class="vp-field vp-field-3"><label>Unit Price <span class="vp-required">*</span></label><input class="vp-control vp-calc" type="number" step="0.01" min="0" name="unit_price" value="0" required></div>
+                <div class="vp-field vp-field-3"><label>Unit Price <span class="vp-required">*</span></label><input class="vp-control vp-calc" type="number" step="any" min="0" name="unit_price" value="0" required></div>
                 <div class="vp-field vp-field-3"><label>Currency</label><select class="vp-control" id="vendorCurrencySelect" name="currency">@foreach(['AED','USD','EUR','GBP','PKR','SAR','QAR','OMR','KWD','BHD','CAD','AUD','INR','CNY','JPY'] as $currency)<option value="{{ $currency }}">{{ $currency }}</option>@endforeach</select><small class="vp-help">Select the purchase currency.</small></div>
-                <div class="vp-field vp-field-3"><label>VAT %</label><input class="vp-control vp-calc" type="number" step="0.01" min="0" max="100" name="vat_percentage" value="5"></div>
-                <div class="vp-field vp-field-3"><label>Shipping Cost</label><input class="vp-control vp-calc" type="number" step="0.01" min="0" name="shipping_cost" value="0"></div>
-                <div class="vp-field vp-field-3"><label>Paid Amount</label><input class="vp-control vp-calc" type="number" step="0.01" min="0" name="paid_amount" value="0"></div>
+                <div class="vp-field vp-field-3"><label>VAT %</label><input class="vp-control vp-calc" type="number" step="any" min="0" max="100" name="vat_percentage" value="5"></div>
+                <div class="vp-field vp-field-3"><label>Shipping Cost</label><input class="vp-control vp-calc" type="number" step="any" min="0" name="shipping_cost" value="0"></div>
+                <div class="vp-field vp-field-3"><label>Paid Amount</label><input class="vp-control vp-calc" type="number" step="any" min="0" name="paid_amount" value="0"></div>
                 <div class="vp-field vp-field-3"><label>Payment Status <span class="vp-required">*</span></label><select class="vp-control vp-calc" name="payment_status" required><option value="Unpaid">Unpaid</option><option value="Partial">Partial</option><option value="Paid">Paid</option></select></div>
                 <div class="vp-field vp-field-3"><label>Payment Method</label><select class="vp-control" name="payment_method"><option value="">Select method</option>@foreach(['Cash','Bank Transfer','Card','Cheque','Credit'] as $method)<option>{{ $method }}</option>@endforeach</select></div>
                 <div class="vp-field vp-field-12"><div class="vp-total-panel"><div><div class="vp-total-label">Subtotal</div><div class="vp-total-value" id="vpSubtotal">0.00</div></div><div><div class="vp-total-label">Total</div><div class="vp-total-value" id="vpTotal">0.00</div></div><div><div class="vp-total-label">Balance</div><div class="vp-total-value" id="vpBalance">0.00</div></div><div><div class="vp-total-label">Status</div><div class="vp-total-value" id="vpStatus">Unpaid</div></div></div></div>

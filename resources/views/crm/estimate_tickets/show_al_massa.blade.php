@@ -369,7 +369,7 @@
                         </td>
                         <td>@if($canEditEstimate)<input class="ame-in ame-desc" name="cost_details[]" value="{{ $line['detail'] }}" placeholder="—">@else<span style="color:var(--muted)">{{ $line['detail'] ?: '—' }}</span>@endif</td>
                         <td class="ame-r">@if($canEditEstimate)<input class="ame-in ame-num ame-unit" type="number" min="0" step=".0001" name="cost_unit_prices[]" value="{{ $line['unit_price'] !== '' && (float)$line['unit_price'] > 0 ? $line['unit_price'] : '' }}" placeholder="0.00">@else{{ (float)$line['unit_price'] > 0 ? number_format((float)$line['unit_price'], 2) : '—' }}@endif</td>
-                        <td class="ame-r">@if($canEditEstimate)<input class="ame-in ame-num ame-qty" type="number" min="0" step=".01" name="cost_quantities[]" value="{{ $line['quantity'] }}" placeholder="0">@else{{ $line['quantity'] !== '' && $line['quantity'] !== null ? number_format((float)$line['quantity'], 2) : '—' }}@endif</td>
+                        <td class="ame-r">@if($canEditEstimate)<input class="ame-in ame-num ame-qty" type="number" min="0" step="any" name="cost_quantities[]" value="{{ $line['quantity'] }}" placeholder="0">@else{{ $line['quantity'] !== '' && $line['quantity'] !== null ? number_format((float)$line['quantity'], 2) : '—' }}@endif</td>
                         <td class="ame-total-cell">
                             @if($canEditEstimate)<input class="ame-in ame-num ame-line-total" type="number" name="cost_prices[]" value="{{ $line['price'] !== '' && (float)$line['price'] > 0 ? $line['price'] : '' }}" readonly tabindex="-1" placeholder="0.00">
                             @else<span style="font-weight:700;color:var(--ink)">{{ number_format((float)$line['price'], 2) }}</span>@endif
@@ -409,14 +409,14 @@
                     <div class="ame-sumrow">
                         <span class="ame-k">Profit Margin %</span>
                         @if($canEditEstimate)
-                            <input class="ame-margin-in" type="number" min="0" max="1000" step=".01" name="profit_margin_percentage" id="ameMargin" value="{{ old('profit_margin_percentage', $savedMargin) }}" placeholder="e.g. 20">
+                            <input class="ame-margin-in" type="number" min="0" max="1000" step="any" name="profit_margin_percentage" id="ameMargin" value="{{ old('profit_margin_percentage', $savedMargin) }}" placeholder="e.g. 20">
                         @else<span class="ame-v">{{ $savedMargin !== '' ? number_format((float)$savedMargin, 2) : '0.00' }}%</span>@endif
                     </div>
                     <div class="ame-sumrow"><span class="ame-k">Margin Amount</span><span class="ame-v"><span id="ameMarginAmount">{{ number_format($initMarginAmount, 2) }}</span><small>AED</small></span></div>
                     <div class="ame-sumrow">
                         <span class="ame-k">VAT %</span>
                         @if($canEditEstimate)
-                            <input class="ame-margin-in" type="number" min="0" max="100" step=".01" name="vat_percentage" id="ameVat" value="{{ old('vat_percentage', $savedVat) }}" placeholder="e.g. 5">
+                            <input class="ame-margin-in" type="number" min="0" max="100" step="any" name="vat_percentage" id="ameVat" value="{{ old('vat_percentage', $savedVat) }}" placeholder="e.g. 5">
                         @else<span class="ame-v">{{ number_format($savedVat, 2) }}%</span>@endif
                     </div>
                     <div class="ame-sumrow"><span class="ame-k">VAT Amount</span><span class="ame-v"><span id="ameVatAmount">{{ number_format($initVatAmount, 2) }}</span><small>AED</small></span></div>
@@ -441,7 +441,7 @@
                                     <div class="ame-optrow" data-qty="{{ (int) $option->quantity }}">
                                         <span class="ame-opt-qty">{{ number_format($option->quantity) }} pcs</span>
                                         <span class="ame-opt-label">COST</span>
-                                        <input class="ame-opt-cost" type="number" min="0" step=".01" name="prices[{{ $option->id }}]"
+                                        <input class="ame-opt-cost" type="number" min="0" step="any" name="prices[{{ $option->id }}]"
                                             value="{{ $savedPrice !== null && !$isAuto ? $savedPrice : '' }}" placeholder="auto" data-auto="{{ $isAuto ? '1' : '0' }}">
                                         <span class="ame-opt-calc"><span class="ame-opt-final">—</span> AED &nbsp;<small>· <span class="ame-opt-unit">—</span>/pc</small></span>
                                     </div>
@@ -567,7 +567,7 @@
         row.className = 'ame-optrow';
         row.innerHTML = '<input class="ame-opt-qty-in" type="number" min="1" step="1" name="new_quantities[]" placeholder="Qty">'
             + '<span class="ame-opt-label">COST</span>'
-            + '<input class="ame-opt-cost" type="number" min="0" step=".01" name="new_prices[]" placeholder="auto" data-auto="1">'
+            + '<input class="ame-opt-cost" type="number" min="0" step="any" name="new_prices[]" placeholder="auto" data-auto="1">'
             + '<span class="ame-opt-calc"><span class="ame-opt-final">—</span> AED &nbsp;<small>· <span class="ame-opt-unit">—</span>/pc</small></span>'
             + '<button type="button" class="ame-x" style="color:#cbd5e1" onclick="this.closest(\'.ame-optrow\').remove();ameRecalc()" aria-label="Remove option">&times;</button>';
         list.appendChild(row);
@@ -585,7 +585,7 @@
         row.innerHTML = '<td><input class="ame-in ame-name" name="cost_names[]" value="" placeholder="Item name"><input type="hidden" name="cost_sections[]" value="variable"></td>'
             + '<td><input class="ame-in ame-desc" name="cost_details[]" value="" placeholder="—"></td>'
             + '<td class="ame-r"><input class="ame-in ame-num ame-unit" type="number" min="0" step=".0001" name="cost_unit_prices[]" placeholder="0.00"></td>'
-            + '<td class="ame-r"><input class="ame-in ame-num ame-qty" type="number" min="0" step=".01" name="cost_quantities[]" placeholder="0"></td>'
+            + '<td class="ame-r"><input class="ame-in ame-num ame-qty" type="number" min="0" step="any" name="cost_quantities[]" placeholder="0"></td>'
             + '<td class="ame-total-cell"><input class="ame-in ame-num ame-line-total" type="number" name="cost_prices[]" readonly tabindex="-1" placeholder="0.00"></td>'
             + '<td class="ame-c"><button type="button" class="ame-x" onclick="ameRemoveRow(this)" aria-label="Remove line">&times;</button></td>';
         tbody.appendChild(row);

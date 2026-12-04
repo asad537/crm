@@ -164,8 +164,8 @@
                 <div><label>Paper Size</label><input class="inv-control" name="paper_size"></div>
                 <div><label>GSM</label><input class="inv-control" name="gsm"></div>
                 <div class="full"><label>Stock Type</label><input class="inv-control" name="stock_type"></div>
-                <div><label>Reorder Level</label><input class="inv-control" name="reorder_level" type="number" step="0.001" min="0"></div>
-                <div><label>Average Unit Cost</label><input class="inv-control" name="unit_cost" type="number" step="0.0001" min="0"><div class="inv-hint" id="invEditCostHint" style="display:none;margin-top:.25rem">Set by the bills while stock is on hand.</div></div>
+                <div><label>Reorder Level</label><input class="inv-control" name="reorder_level" type="number" step="any" min="0"></div>
+                <div><label>Average Unit Cost</label><input class="inv-control" name="unit_cost" type="number" step="any" min="0"><div class="inv-hint" id="invEditCostHint" style="display:none;margin-top:.25rem">Set by the bills while stock is on hand.</div></div>
                 <div><label>Currency</label><input class="inv-control" name="currency"></div>
                 <div class="full"><label>Notes</label><textarea class="inv-control" name="notes" rows="2"></textarea></div>
                 <div class="full" style="font-size:.72rem;color:#64748b"><i class="fas fa-info-circle"></i> Quantity is not edited here — use <b>Stock in</b>, <b>Use stock</b> or <b>Adjust</b> so the stock ledger and the books stay correct.</div>
@@ -187,9 +187,9 @@
                 <div><label>Paper Size</label><input class="inv-control" name="paper_size" placeholder="20x30"></div>
                 <div><label>GSM</label><input class="inv-control" name="gsm" placeholder="300"></div>
                 <div class="full"><label>Stock Type</label><input class="inv-control" name="stock_type" placeholder="Art Card / Kraft / SBS..."></div>
-                <div><label>Opening Quantity *</label><input class="inv-control" name="quantity" type="number" step="0.001" min="0" value="0" required></div>
-                <div><label>Reorder Level</label><input class="inv-control" name="reorder_level" type="number" step="0.001" min="0" placeholder="Low-stock alert"></div>
-                <div><label>Unit Cost</label><input class="inv-control" name="unit_cost" type="number" step="0.0001" min="0"></div>
+                <div><label>Opening Quantity *</label><input class="inv-control" name="quantity" type="number" step="any" min="0" value="0" required></div>
+                <div><label>Reorder Level</label><input class="inv-control" name="reorder_level" type="number" step="any" min="0" placeholder="Low-stock alert"></div>
+                <div><label>Unit Cost</label><input class="inv-control" name="unit_cost" type="number" step="any" min="0"></div>
                 <div><label>Currency</label><input class="inv-control" name="currency" placeholder="PKR / USD / AED"></div>
                 <div class="full"><label>Notes</label><textarea class="inv-control" name="notes" rows="2"></textarea></div>
                 <div class="full inv-hint"><i class="fas fa-info-circle"></i> Opening quantity = stock you already have, taken onto the books as <b>opening stock</b>. Buying it now? Keep 0 and enter the bill as a <a href="{{ route('crm.purchase_invoices.create') }}">Purchase Invoice</a> with this stock item.</div>
@@ -205,8 +205,8 @@
         <div class="inv-modal-head"><h3><i class="fas fa-arrow-down" style="color:#047857"></i> Stock In — <span id="invInName"></span></h3><button class="inv-close" onclick="invClose('invInModal')"><i class="fas fa-times"></i></button></div>
         <form method="POST" id="invInForm">{{ csrf_field() }}
             <div class="inv-modal-body">
-                <div><label>Quantity In (<span class="invInUnit"></span>) *</label><input class="inv-control" name="quantity" type="number" step="0.001" min="0.001" placeholder="e.g. 1000" required></div>
-                <div><label>Unit Cost</label><input class="inv-control" name="unit_cost" type="number" step="0.0001" min="0"></div>
+                <div><label>Quantity In (<span class="invInUnit"></span>) *</label><input class="inv-control" name="quantity" type="number" step="any" min="0.001" placeholder="e.g. 1000" required></div>
+                <div><label>Unit Cost</label><input class="inv-control" name="unit_cost" type="number" step="any" min="0"></div>
                 @if($vendors->count())
                 <div class="full"><label>Vendor (optional)</label><select class="inv-control" name="vendor_purchase_id"><option value="">— none —</option>@foreach($vendors as $v)<option value="{{ $v->id }}">{{ $v->name }}</option>@endforeach</select></div>
                 @endif
@@ -227,7 +227,7 @@
         <form method="POST" id="invOutForm">{{ csrf_field() }}
             <div class="inv-modal-body">
                 <div class="full" style="background:var(--primary-soft);border-radius:9px;padding:.5rem .7rem;color:var(--primary-purple);font-weight:700;font-size:.78rem">Available: <span id="invOutAvail"></span> <span class="invOutUnit"></span></div>
-                <div><label>Quantity Used (<span class="invOutUnit"></span>) *</label><input class="inv-control" name="quantity" type="number" step="0.001" min="0.001" placeholder="e.g. 300" required></div>
+                <div><label>Quantity Used (<span class="invOutUnit"></span>) *</label><input class="inv-control" name="quantity" type="number" step="any" min="0.001" placeholder="e.g. 300" required></div>
                 <div class="full"><label>Against Job</label>
                     {{-- Searchable job picker: type any part of the job no., product or customer. --}}
                     <div class="inv-job-pick" id="invJobPick">
@@ -259,8 +259,8 @@
             <div class="inv-modal-body">
                 <div class="full" style="background:#fffbeb;border-radius:9px;padding:.5rem .7rem;color:#b45309;font-weight:700;font-size:.78rem">In stock: <span id="invAdjAvail"></span> <span class="invAdjUnit"></span></div>
                 <div class="full"><label>Reason *</label><select class="inv-control" name="reason" id="invAdjReason" onchange="invAdjMode()" required>@foreach($lossReasons as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
-                <div class="full" id="invAdjLostWrap"><label>Quantity Lost (<span class="invAdjUnit"></span>) *</label><input class="inv-control" name="quantity_lost" type="number" step="0.001" min="0.001" placeholder="e.g. 50"></div>
-                <div class="full" id="invAdjCountWrap" style="display:none"><label>Quantity Counted (<span class="invAdjUnit"></span>) *</label><input class="inv-control" name="new_quantity" type="number" step="0.001" min="0" placeholder="what is really on the shelf"></div>
+                <div class="full" id="invAdjLostWrap"><label>Quantity Lost (<span class="invAdjUnit"></span>) *</label><input class="inv-control" name="quantity_lost" type="number" step="any" min="0.001" placeholder="e.g. 50"></div>
+                <div class="full" id="invAdjCountWrap" style="display:none"><label>Quantity Counted (<span class="invAdjUnit"></span>) *</label><input class="inv-control" name="new_quantity" type="number" step="any" min="0" placeholder="what is really on the shelf"></div>
                 <div class="full"><label>Note</label><textarea class="inv-control" name="note" rows="2" placeholder="e.g. sheets spoiled during make-ready on AMS-0041"></textarea></div>
                 <div class="full inv-hint"><i class="fas fa-info-circle"></i> Goes to the books at average cost as <b>Stock Loss &amp; Wastage</b> (Profit &amp; Loss). A count that finds more stock is a gain.</div>
             </div>

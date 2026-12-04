@@ -130,12 +130,12 @@
         @endif
         <div class="pc-field">
             <label>Material Length</label>
-            <input class="es-input material-input material-length" form="professionalEstimateForm" name="calculator_state[{{ $calculator['key'] }}][length]" value="{{ $materialCalculatorState['length'] ?? '' }}" type="number" min="0" step=".01">
+            <input class="es-input material-input material-length" form="professionalEstimateForm" name="calculator_state[{{ $calculator['key'] }}][length]" value="{{ $materialCalculatorState['length'] ?? '' }}" type="number" min="0" step="any">
             <small>Centimetres (cm)</small>
         </div>
         <div class="pc-field">
             <label>Material Width</label>
-            <input class="es-input material-input material-width" form="professionalEstimateForm" name="calculator_state[{{ $calculator['key'] }}][width]" value="{{ $materialCalculatorState['width'] ?? '' }}" type="number" min="0" step=".01">
+            <input class="es-input material-input material-width" form="professionalEstimateForm" name="calculator_state[{{ $calculator['key'] }}][width]" value="{{ $materialCalculatorState['width'] ?? '' }}" type="number" min="0" step="any">
             <small>Centimetres (cm)</small>
         </div>
         <div class="pc-field">
@@ -162,11 +162,11 @@
         </div>
         <div class="pc-field">
             <label>Wastage %</label>
-            <input class="es-input material-input material-waste" form="professionalEstimateForm" name="calculator_state[{{ $calculator['key'] }}][waste]" value="{{ $materialCalculatorState['waste'] ?? '' }}" type="number" min="0" max="100" step=".01">
+            <input class="es-input material-input material-waste" form="professionalEstimateForm" name="calculator_state[{{ $calculator['key'] }}][waste]" value="{{ $materialCalculatorState['waste'] ?? '' }}" type="number" min="0" max="100" step="any">
         </div>
         <div class="pc-field">
             <label>VAT %</label>
-            <input class="es-input material-input material-vat" form="professionalEstimateForm" name="calculator_state[{{ $calculator['key'] }}][vat]" value="{{ $materialCalculatorState['vat'] ?? '' }}" type="number" min="0" max="100" step=".01">
+            <input class="es-input material-input material-vat" form="professionalEstimateForm" name="calculator_state[{{ $calculator['key'] }}][vat]" value="{{ $materialCalculatorState['vat'] ?? '' }}" type="number" min="0" max="100" step="any">
         </div>
         @endif
     </div>

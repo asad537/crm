@@ -215,7 +215,7 @@
             <form action="{{ route('crm.orders.payments.store', $order->id) }}" method="POST">
                 @csrf
                 <div class="payment-fields">
-                    <input type="number" name="amount" min="0.01" max="{{ number_format($balanceDue, 2, '.', '') }}" step="0.01" placeholder="Amount" required>
+                    <input type="number" name="amount" min="0.01" max="{{ number_format($balanceDue, 2, '.', '') }}" step="any" placeholder="Amount" required>
                     <input type="date" name="paid_at" value="{{ now()->format('Y-m-d') }}" max="{{ now()->format('Y-m-d') }}" required>
                     <input name="method" placeholder="Method">
                     @include('crm.bank_accounts._select', ['baPlain' => true])

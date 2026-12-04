@@ -756,11 +756,11 @@
                     @csrf @method('PATCH')
                     <div style="margin-bottom: 1rem;">
                         <label style="font-size: 0.7rem; font-weight: 800; color: #64748b; text-transform: uppercase;">Unit Price ($)</label>
-                        <input type="number" step="0.01" name="unit_price" value="{{ number_format((float) $project->sampleOrder->unit_price, 2) }}" class="form-control" style="width: 100%; height: 38px; border-radius: 6px; border: 1px solid #e2e8f0; font-weight: 700; padding: 0 10px;" required>
+                        <input type="number" step="any" name="unit_price" value="{{ number_format((float) $project->sampleOrder->unit_price, 2) }}" class="form-control" style="width: 100%; height: 38px; border-radius: 6px; border: 1px solid #e2e8f0; font-weight: 700; padding: 0 10px;" required>
                     </div>
                     <div style="margin-bottom: 1.5rem;">
                         <label style="font-size: 0.7rem; font-weight: 800; color: #64748b; text-transform: uppercase;">Shipping & Handling ($)</label>
-                        <input type="number" step="0.01" name="delivery_fee" value="{{ $project->sampleOrder->delivery_fee }}" class="form-control" style="width: 100%; height: 38px; border-radius: 6px; border: 1px solid #e2e8f0; font-weight: 700; padding: 0 10px;" required>
+                        <input type="number" step="any" name="delivery_fee" value="{{ $project->sampleOrder->delivery_fee }}" class="form-control" style="width: 100%; height: 38px; border-radius: 6px; border: 1px solid #e2e8f0; font-weight: 700; padding: 0 10px;" required>
                     </div>
 
                     <div style="background: #1e293b; color: white; padding: 1.25rem; border-radius: 12px; text-align: center; margin-bottom: 1.25rem;">
@@ -877,11 +877,11 @@
                                 @csrf @method('PATCH')
                                 <div style="margin-bottom: 1rem;">
                                     <label style="font-size: 0.7rem; font-weight: 800; color: #64748b; text-transform: uppercase;">Unit Price ($)</label>
-                                    <input type="number" step="0.001" name="unit_price" value="{{ number_format((float) $order->unit_price, 2) }}" class="form-control" style="width: 100%; height: 38px; border-radius: 6px; border: 1px solid #e2e8f0; font-weight: 700; padding: 0 10px;" required>
+                                    <input type="number" step="any" name="unit_price" value="{{ number_format((float) $order->unit_price, 2) }}" class="form-control" style="width: 100%; height: 38px; border-radius: 6px; border: 1px solid #e2e8f0; font-weight: 700; padding: 0 10px;" required>
                                 </div>
                                 <div style="margin-bottom: 1.5rem;">
                                     <label style="font-size: 0.7rem; font-weight: 800; color: #64748b; text-transform: uppercase;">Shipping & Handling ($)</label>
-                                    <input type="number" step="0.01" name="delivery_fee" value="{{ $order->delivery_fee }}" class="form-control" style="width: 100%; height: 38px; border-radius: 6px; border: 1px solid #e2e8f0; font-weight: 700; padding: 0 10px;" required>
+                                    <input type="number" step="any" name="delivery_fee" value="{{ $order->delivery_fee }}" class="form-control" style="width: 100%; height: 38px; border-radius: 6px; border: 1px solid #e2e8f0; font-weight: 700; padding: 0 10px;" required>
                                 </div>
 
                                 <div style="background: #1e293b; color: white; padding: 1.25rem; border-radius: 12px; text-align: center; margin-bottom: 1.25rem;">

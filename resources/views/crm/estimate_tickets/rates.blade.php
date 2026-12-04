@@ -681,7 +681,7 @@ if (!function_exists('rmCleanRate')) {
                 <!-- Rate Field -->
                 <div id="rm_add_rate_group" class="rm-modal-field">
                     <label id="rm_add_rate_label">Sheet Rate</label>
-                    <input type="number" step="0.0001" min="0" id="rm_add_rate" name="rate" class="rm-input" placeholder="0.45">
+                    <input type="number" step="any" min="0" id="rm_add_rate" name="rate" class="rm-input" placeholder="0.45">
                 </div>
                 <div id="rm_add_weight_divisor_group" class="rm-modal-field" style="display:none">
                     <label>Weight Divisor</label>
@@ -706,15 +706,15 @@ if (!function_exists('rmCleanRate')) {
                 </div>
                 <div id="rm_add_rate_large_group" class="rm-modal-field" style="display:none">
                     <label>Large Rate <span style="color:#94a3b8;font-weight:600;">(&gt; threshold)</span></label>
-                    <input type="number" step="0.01" min="0" id="rm_add_rate_large" name="rate_large" class="rm-input" placeholder="e.g. 1500">
+                    <input type="number" step="any" min="0" id="rm_add_rate_large" name="rate_large" class="rm-input" placeholder="e.g. 1500">
                 </div>
                 <div id="rm_add_threshold_short_group" class="rm-modal-field" style="display:none">
                     <label>Threshold Short (in)</label>
-                    <input type="number" step="0.01" min="0" id="rm_add_threshold_short" name="threshold_short" class="rm-input" placeholder="18">
+                    <input type="number" step="any" min="0" id="rm_add_threshold_short" name="threshold_short" class="rm-input" placeholder="18">
                 </div>
                 <div id="rm_add_threshold_long_group" class="rm-modal-field" style="display:none">
                     <label>Threshold Long (in)</label>
-                    <input type="number" step="0.01" min="0" id="rm_add_threshold_long" name="threshold_long" class="rm-input" placeholder="23">
+                    <input type="number" step="any" min="0" id="rm_add_threshold_long" name="threshold_long" class="rm-input" placeholder="23">
                 </div>
             </div>
 
@@ -782,7 +782,7 @@ if (!function_exists('rmCleanRate')) {
                 </div>
                 <div id="rm_edit_rate_group" class="rm-modal-field" style="display:none">
                     <label id="rm_edit_rate_label">Rate</label>
-                    <input type="number" step="0.0001" min="0" id="rm_edit_rate" name="rate" class="rm-input" placeholder="0.0000">
+                    <input type="number" step="any" min="0" id="rm_edit_rate" name="rate" class="rm-input" placeholder="0.0000">
                 </div>
                 <div id="rm_edit_weight_divisor_group" class="rm-modal-field" style="display:none">
                     <label>Weight Divisor</label>
@@ -794,15 +794,15 @@ if (!function_exists('rmCleanRate')) {
                 </div>
                 <div id="rm_edit_rate_large_group" class="rm-modal-field" style="display:none">
                     <label>Large Rate <span style="color:#94a3b8;font-weight:600;">(&gt; threshold)</span></label>
-                    <input type="number" step="0.01" min="0" id="rm_edit_rate_large" name="rate_large" class="rm-input" placeholder="e.g. 1500">
+                    <input type="number" step="any" min="0" id="rm_edit_rate_large" name="rate_large" class="rm-input" placeholder="e.g. 1500">
                 </div>
                 <div id="rm_edit_threshold_short_group" class="rm-modal-field" style="display:none">
                     <label>Threshold Short (in)</label>
-                    <input type="number" step="0.01" min="0" id="rm_edit_threshold_short" name="threshold_short" class="rm-input" placeholder="18">
+                    <input type="number" step="any" min="0" id="rm_edit_threshold_short" name="threshold_short" class="rm-input" placeholder="18">
                 </div>
                 <div id="rm_edit_threshold_long_group" class="rm-modal-field" style="display:none">
                     <label>Threshold Long (in)</label>
-                    <input type="number" step="0.01" min="0" id="rm_edit_threshold_long" name="threshold_long" class="rm-input" placeholder="23">
+                    <input type="number" step="any" min="0" id="rm_edit_threshold_long" name="threshold_long" class="rm-input" placeholder="23">
                 </div>
             </div>
             <div class="rm-modal-actions">

@@ -21,7 +21,7 @@
             <div class="ex-f full"><label>Description <span class="req">*</span></label><input name="name" id="exName" placeholder="e.g. Warehouse rent October, Delivery van diesel" required maxlength="255"></div>
             <div class="ex-f"><label>Amount <span class="req">*</span></label>
                 <div class="ex-amount">
-                    <input type="number" name="amount" id="exAmount" step="0.01" min="0.01" placeholder="0.00" required>
+                    <input type="number" name="amount" id="exAmount" step="any" min="0.01" placeholder="0.00" required>
                     <select name="currency" id="exCurrency">@foreach(['AED', 'USD', 'GBP', 'EUR'] as $cur)<option>{{ $cur }}</option>@endforeach</select>
                 </div>
             </div>

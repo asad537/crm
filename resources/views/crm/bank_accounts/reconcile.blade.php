@@ -79,7 +79,7 @@
                 <div class="br-line"><span>Add: money out not on statement</span><b id="brOut">0.00</b></div>
                 <div class="br-line total"><span>Should be on the statement</span><span id="brExpected">0.00</span></div>
                 <div style="margin-top:.8rem"><label style="font-size:.7rem;font-weight:800;color:var(--muted)">Balance on the bank statement *</label>
-                    <input type="number" step="0.01" name="statement_balance" id="brStatement" value="{{ $statementBalance }}" required oninput="brRecalc()" placeholder="0.00"></div>
+                    <input type="number" step="any" name="statement_balance" id="brStatement" value="{{ $statementBalance }}" required oninput="brRecalc()" placeholder="0.00"></div>
                 <div class="br-diff" id="brDiff"><span>Difference</span><span id="brDiffValue">—</span></div>
                 <div style="margin-top:.8rem"><label style="font-size:.7rem;font-weight:800;color:var(--muted)">Note</label>
                     <input name="note" maxlength="500" style="text-align:left" placeholder="optional"></div>

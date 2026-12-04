@@ -213,7 +213,7 @@
                     <tr>
                         @php($__pbPlan = ($it->pay_by ?? 'Company')==='Account' ? 'Account' : 'Company')
                         <td><div style="font-weight:700;color:#27364b">{{ $loop->iteration }}. {{ \Illuminate\Support\Str::limit($it->description ?: $it->category, 24) }}</div><div style="font-size:.67rem;color:#e11d48">{{ number_format($__rem,2) }} left</div><div style="font-size:.62rem;color:#94a3b8">Plan: <span style="font-weight:800;color:{{ $__pbPlan==='Company' ? '#15803d' : '#0369a1' }}">{{ $__pbPlan }}</span></div><input type="hidden" name="rows[{{ $i }}][item_id]" value="{{ $it->id }}"></td>
-                        <td><input class="dr-control" type="number" step="0.01" min="0" name="rows[{{ $i }}][amount]" placeholder="0.00"></td>
+                        <td><input class="dr-control" type="number" step="any" min="0" name="rows[{{ $i }}][amount]" placeholder="0.00"></td>
                         <td><select class="dr-control" name="rows[{{ $i }}][pay_type]"><option value="Account" {{ $__pbPlan==='Account' ? 'selected' : '' }}>By Accountant</option><option value="Direct" {{ $__pbPlan==='Company' ? 'selected' : '' }}>Direct Company</option></select></td>
                         <td><input class="dr-control" list="drPayers" name="rows[{{ $i }}][method]" placeholder="Cash / Bank"></td>
                         <td><input class="dr-control" list="drVendors" name="rows[{{ $i }}][paid_to]" placeholder="Vendor / person"></td>
@@ -252,7 +252,7 @@
             tr.innerHTML =
                 '<td><select class="dr-control" name="rows['+i+'][item_id]">'+opts+'</select>'+
                 '<button type="button" class="dr-btn dr-btn-light" onclick="this.closest(\'tr\').remove()" style="margin-top:.25rem;padding:.2rem .5rem;min-height:0;font-size:.66rem;color:#e11d48;background:#fff1f2"><i class="fas fa-trash"></i> Remove</button></td>'+
-                '<td><input class="dr-control" type="number" step="0.01" min="0" name="rows['+i+'][amount]" placeholder="0.00"></td>'+
+                '<td><input class="dr-control" type="number" step="any" min="0" name="rows['+i+'][amount]" placeholder="0.00"></td>'+
                 '<td><span style="display:inline-block;padding:.2rem .5rem;border-radius:7px;background:#fef3c7;color:#b45309;font-size:.62rem;font-weight:800">ADJUSTMENT</span></td>'+
                 '<td><select class="dr-control" name="rows['+i+'][adjust_from]" title="Paid from which category">'+catOpts+'</select></td>'+
                 '<td><input class="dr-control" list="drVendors" name="rows['+i+'][paid_to]" placeholder="Vendor / person"></td>'+
@@ -272,7 +272,7 @@
                 '<td><input class="dr-control" list="drCatsPay" name="rows['+i+'][category]" placeholder="Category (type or pick)" style="margin-bottom:.25rem">'+
                 '<select class="dr-control" name="rows['+i+'][item_id]">'+opts+'</select>'+
                 '<button type="button" class="dr-btn dr-btn-light" onclick="this.closest(\'tr\').remove()" style="margin-top:.25rem;padding:.2rem .5rem;min-height:0;font-size:.66rem;color:#e11d48;background:#fff1f2"><i class="fas fa-trash"></i> Remove</button></td>'+
-                '<td><input class="dr-control" type="number" step="0.01" min="0" name="rows['+i+'][amount]" placeholder="0.00"></td>'+
+                '<td><input class="dr-control" type="number" step="any" min="0" name="rows['+i+'][amount]" placeholder="0.00"></td>'+
                 '<td><select class="dr-control" name="rows['+i+'][pay_type]"><option value="Account">By Accountant</option><option value="Direct">Direct Company</option></select></td>'+
                 '<td><input class="dr-control" list="drPayers" name="rows['+i+'][method]" placeholder="Cash / Bank"></td>'+
                 '<td><input class="dr-control" list="drVendors" name="rows['+i+'][paid_to]" placeholder="Vendor / person"></td>'+
@@ -391,7 +391,7 @@
                 var lab='font-size:.68rem;font-weight:800;color:#64748b;text-transform:uppercase';
                 return '<div class="dr-att-row" style="display:flex;gap:.6rem;align-items:flex-end;flex-wrap:wrap;margin-bottom:.5rem">'
                     +'<div style="display:flex;flex-direction:column;gap:.25rem;flex:1;min-width:180px"><label style="'+lab+'">Note</label><input class="dr-control" name="entries['+i+'][note]" maxlength="255" placeholder="e.g. cash paid to vendor"></div>'
-                    +'<div style="display:flex;flex-direction:column;gap:.25rem"><label style="'+lab+'">Amount</label><input class="dr-control" type="number" step="0.01" min="0" name="entries['+i+'][amount]" placeholder="0.00" style="width:130px"></div>'
+                    +'<div style="display:flex;flex-direction:column;gap:.25rem"><label style="'+lab+'">Amount</label><input class="dr-control" type="number" step="any" min="0" name="entries['+i+'][amount]" placeholder="0.00" style="width:130px"></div>'
                     +'<div style="display:flex;flex-direction:column;gap:.25rem"><label style="'+lab+'">File</label><input class="dr-control" type="file" name="entries['+i+'][file]" accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.doc,.docx,.xls,.xlsx,.csv" style="max-width:300px"></div>'
                     +'<button type="button" class="dr-att-x" title="Remove row" onclick="drRemoveAttRow(this)"><i class="fas fa-times"></i></button>'
                     +'</div>';
@@ -467,7 +467,7 @@
                     @endif
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:.7rem;align-items:flex-end">
-                    <div><label style="font-size:.7rem;font-weight:780;color:#475569;display:block;margin-bottom:.25rem">Amount received by accountant</label><input class="dr-control" type="number" step="0.01" min="0.01" max="{{ number_format($__accLimit,2,'.','') }}" name="amount" value="{{ old('amount', $dr->account_funding_tracked ? '' : number_format($__accLimit,2,'.','')) }}" placeholder="0.00" required style="width:160px"></div>
+                    <div><label style="font-size:.7rem;font-weight:780;color:#475569;display:block;margin-bottom:.25rem">Amount received by accountant</label><input class="dr-control" type="number" step="any" min="0.01" max="{{ number_format($__accLimit,2,'.','') }}" name="amount" value="{{ old('amount', $dr->account_funding_tracked ? '' : number_format($__accLimit,2,'.','')) }}" placeholder="0.00" required style="width:160px"></div>
                     <div><label style="font-size:.7rem;font-weight:780;color:#475569;display:block;margin-bottom:.25rem">Method</label><select class="dr-control" name="method" style="width:150px">@foreach(['Cash','Bank','Company Account','Owner'] as $__m)<option {{ old('method')===$__m?'selected':'' }}>{{ $__m }}</option>@endforeach</select></div>
                     <div><label style="font-size:.7rem;font-weight:780;color:#475569;display:block;margin-bottom:.25rem">Date</label><input class="dr-control" type="date" name="paid_at" value="{{ old('paid_at', date('Y-m-d')) }}" style="width:160px"></div>
                     <div style="flex:1;min-width:200px"><label style="font-size:.7rem;font-weight:780;color:#475569;display:block;margin-bottom:.25rem">Note</label><input class="dr-control" name="note" maxlength="255" value="{{ old('note') }}" placeholder="e.g. cash handed to accountant"></div>
@@ -502,8 +502,8 @@
                 <div style="grid-column:span 4"><label class="dr-lbl">Specification</label><input class="dr-control" name="specification"></div>
                 <div style="grid-column:span 2"><label class="dr-lbl">GSM</label><input class="dr-control" name="gsm"></div>
                 <div style="grid-column:span 2"><label class="dr-lbl">Qty</label><input class="dr-control" name="qty" oninput="drRecalcItem()"></div>
-                <div style="grid-column:span 2"><label class="dr-lbl">Unit price</label><input class="dr-control" name="estimated_price" type="number" step="0.01" min="0" oninput="drRecalcItem()"></div>
-                <div style="grid-column:span 2"><label class="dr-lbl">VAT %</label><input class="dr-control" name="vat_percentage" type="number" step="0.01" min="0" max="100" oninput="drRecalcItem()"></div>
+                <div style="grid-column:span 2"><label class="dr-lbl">Unit price</label><input class="dr-control" name="estimated_price" type="number" step="any" min="0" oninput="drRecalcItem()"></div>
+                <div style="grid-column:span 2"><label class="dr-lbl">VAT %</label><input class="dr-control" name="vat_percentage" type="number" step="any" min="0" max="100" oninput="drRecalcItem()"></div>
                 <div style="grid-column:span 6;display:flex;justify-content:flex-end;gap:.5rem;align-items:baseline;padding:.4rem .7rem;border-radius:9px;background:#f7f9fc"><span style="color:#64748b;font-weight:700">Requested total (incl. VAT)</span><strong id="drItemTotal" style="font-size:1rem;color:var(--primary-purple)">0.00</strong></div>
                 <div style="grid-column:span 6"><label class="dr-lbl">Proforma invoice files</label><div id="drItemFiles" style="display:flex;flex-direction:column;gap:.35rem;margin-bottom:.5rem"></div><input class="dr-control" type="file" name="files[]" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.xls,.xlsx,.doc,.docx"><div style="font-size:.68rem;color:#94a3b8;margin-top:.25rem">Tick “delete” on a file to remove it; choose files to add more.</div></div>
             </div>
@@ -521,8 +521,8 @@
                 <div><label style="font-weight:800;color:#475569">Size / Specification</label><input class="dr-control" name="paper_size" style="width:100%"></div>
                 <div><label style="font-weight:800;color:#475569">GSM</label><input class="dr-control" name="gsm" style="width:100%"></div>
                 <div><label style="font-weight:800;color:#475569">Unit</label><input class="dr-control" name="unit" list="drUnits" style="width:100%"><datalist id="drUnits"><option value="pcs"><option value="sheets"><option value="rolls"><option value="kg"><option value="boxes"><option value="litre"></datalist></div>
-                <div><label style="font-weight:800;color:#475569">Quantity received *</label><input class="dr-control" name="qty" type="number" step="0.001" min="0.001" required style="width:100%"></div>
-                <div><label style="font-weight:800;color:#475569">Unit cost</label><input class="dr-control" name="unit_cost" type="number" step="0.01" min="0" style="width:100%"></div>
+                <div><label style="font-weight:800;color:#475569">Quantity received *</label><input class="dr-control" name="qty" type="number" step="any" min="0.001" required style="width:100%"></div>
+                <div><label style="font-weight:800;color:#475569">Unit cost</label><input class="dr-control" name="unit_cost" type="number" step="any" min="0" style="width:100%"></div>
                 <div style="grid-column:1/-1"><label style="font-weight:800;color:#475569">Note</label><input class="dr-control" name="note" style="width:100%"></div>
                 <div style="grid-column:1/-1;font-size:.7rem;color:#64748b">Same name + size + GSM as an existing inventory item adds to that item; otherwise a new item is created.</div>
             </div>

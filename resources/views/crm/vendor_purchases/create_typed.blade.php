@@ -78,8 +78,8 @@
 
         <div class="vt-sec"><i class="fas fa-money-bill-wave"></i> Payment</div>
         <div class="vt-grid">
-            <div class="vt-f"><label>Deduction <span class="vt-opt">(opt)</span></label><input class="vt-control" type="number" step="0.01" min="0" name="deduction" value="{{ old('deduction', 0) }}"></div>
-            <div class="vt-f"><label>Paid Amount <span class="vt-opt">(opt)</span></label><input class="vt-control" type="number" step="0.01" min="0" name="paid_amount" value="{{ old('paid_amount', 0) }}"></div>
+            <div class="vt-f"><label>Deduction <span class="vt-opt">(opt)</span></label><input class="vt-control" type="number" step="any" min="0" name="deduction" value="{{ old('deduction', 0) }}"></div>
+            <div class="vt-f"><label>Paid Amount <span class="vt-opt">(opt)</span></label><input class="vt-control" type="number" step="any" min="0" name="paid_amount" value="{{ old('paid_amount', 0) }}"></div>
             <div class="vt-f"><label>Method</label><select class="vt-control" name="payment_method"><option value="">—</option>@foreach(['Cash','Bank Transfer','Card','Cheque','Credit'] as $m)<option value="{{ $m }}" {{ old('payment_method')===$m?'selected':'' }}>{{ $m }}</option>@endforeach</select></div>
             <div class="vt-f"><label>Currency</label><select class="vt-control" name="currency">@foreach(['AED','USD','GBP','EUR','PKR'] as $c)<option value="{{ $c }}" {{ old('currency','AED')===$c?'selected':'' }}>{{ $c }}</option>@endforeach</select></div>
             <div class="vt-f s12">
@@ -114,9 +114,9 @@ function vtItemTemplate(i){
     +     '<div class="vt-f" data-vt="paper"><label>Unit</label><input class="vt-control" name="items['+i+'][unit]" placeholder="Sheet / Kg / Ream"></div>'
     +     '<div class="vt-f" data-vt="ctp_plate"><label>Up / Imposition</label><input class="vt-control" name="items['+i+'][up_imposition]" placeholder="e.g. 4-up"></div>'
     +     '<div class="vt-f" data-vt="die_making"><label>Colours</label><input class="vt-control" name="items['+i+'][colours]"></div>'
-    +     '<div class="vt-f" data-vt="paper ctp_plate die_making"><label class="vt-qtylabel">Qty</label><input class="vt-control vt-qty" type="number" step="0.01" min="0" name="items['+i+'][quantity]" value="1" oninput="vtCalc()"></div>'
-    +     '<div class="vt-f"><label class="vt-ratelabel">Rate</label><input class="vt-control vt-rate" type="number" step="0.0001" min="0" name="items['+i+'][rate]" oninput="vtCalc()"></div>'
-    +     '<div class="vt-f" data-vt="paper"><label>GST %</label><input class="vt-control vt-gst" type="number" step="0.01" min="0" max="100" name="items['+i+'][gst_percentage]" value="0" oninput="vtCalc()"></div>'
+    +     '<div class="vt-f" data-vt="paper ctp_plate die_making"><label class="vt-qtylabel">Qty</label><input class="vt-control vt-qty" type="number" step="any" min="0" name="items['+i+'][quantity]" value="1" oninput="vtCalc()"></div>'
+    +     '<div class="vt-f"><label class="vt-ratelabel">Rate</label><input class="vt-control vt-rate" type="number" step="any" min="0" name="items['+i+'][rate]" oninput="vtCalc()"></div>'
+    +     '<div class="vt-f" data-vt="paper"><label>GST %</label><input class="vt-control vt-gst" type="number" step="any" min="0" max="100" name="items['+i+'][gst_percentage]" value="0" oninput="vtCalc()"></div>'
     +   '</div>'
     + '</div>';
 }

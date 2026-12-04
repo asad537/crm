@@ -146,7 +146,7 @@
                     <div class="ex-errors" style="margin-bottom:.8rem"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
                 @endif
                 <div class="pi-grid">
-                    <div class="ex-f"><label>Amount <span class="req">*</span></label><input type="number" name="amount" step="0.01" min="0.01" value="{{ old('amount', $balance > 0.009 ? $balance : '') }}" required></div>
+                    <div class="ex-f"><label>Amount <span class="req">*</span></label><input type="number" name="amount" step="any" min="0.01" value="{{ old('amount', $balance > 0.009 ? $balance : '') }}" required></div>
                     <div class="ex-f"><label>Payment Date <span class="req">*</span></label><input type="date" name="paid_at" value="{{ old('paid_at', now()->toDateString()) }}" max="{{ now()->toDateString() }}" required></div>
                     <div class="ex-f"><label>Method</label>
                         <select name="method"><option value="">Select...</option>@foreach($paymentMethods as $method)<option {{ old('method') === $method ? 'selected' : '' }}>{{ $method }}</option>@endforeach</select>

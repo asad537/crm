@@ -290,7 +290,7 @@
                         <div class="pm-f full"><label>Card Number</label><input name="card_number" id="pmCardNumber" inputmode="numeric" autocomplete="cc-number" maxlength="23" placeholder="1234 5678 9012 3456" required></div>
                         <div class="pm-f"><label>Expiry (MM/YY)</label><input name="card_exp" id="pmCardExp" inputmode="numeric" autocomplete="cc-exp" maxlength="5" placeholder="MM/YY" required></div>
                         <div class="pm-f"><label>CVV</label><input name="card_cvv" inputmode="numeric" autocomplete="cc-csc" maxlength="4" placeholder="123" required></div>
-                        <div class="pm-f full"><label>Amount to charge <span class="pmCurLbl"></span></label><input type="number" name="amount" id="pmChargeAmount" step="0.01" min="0.01" required></div>
+                        <div class="pm-f full"><label>Amount to charge <span class="pmCurLbl"></span></label><input type="number" name="amount" id="pmChargeAmount" step="any" min="0.01" required></div>
                     </div>
                     <div class="pm-foot">
                         <button type="button" class="pm-btn" id="pmChargeFull">Charge full balance</button>
@@ -301,7 +301,7 @@
                 <form method="POST" id="pmForm" class="pm-pane" data-pane="manual" hidden>
                     {{ csrf_field() }}
                     <div class="pm-grid">
-                        <div class="pm-f"><label>Amount <span class="pmCurLbl"></span></label><input type="number" name="amount" id="pmAmount" step="0.01" min="0.01" required></div>
+                        <div class="pm-f"><label>Amount <span class="pmCurLbl"></span></label><input type="number" name="amount" id="pmAmount" step="any" min="0.01" required></div>
                         <div class="pm-f"><label>Date</label><input type="date" name="paid_at" value="{{ now()->format('Y-m-d') }}" max="{{ now()->format('Y-m-d') }}" required></div>
                         <div class="pm-f"><label>Method</label>
                             <select name="method">

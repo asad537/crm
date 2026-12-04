@@ -39,7 +39,7 @@
                     <select id="mrInvoice" required onchange="mrPickInvoice()"></select>
                     <div class="mr-due" id="mrDue"></div>
                 </div>
-                <div class="ex-f"><label>Amount Received <span class="req">*</span></label><input type="number" name="amount" id="mrInvAmount" step="0.01" min="0.01" required></div>
+                <div class="ex-f"><label>Amount Received <span class="req">*</span></label><input type="number" name="amount" id="mrInvAmount" step="any" min="0.01" required></div>
                 <div class="ex-f"><label>Date <span class="req">*</span></label><input type="date" name="paid_at" value="{{ now()->toDateString() }}" max="{{ now()->toDateString() }}" required></div>
                 <div class="ex-f"><label>Method</label><select name="method">@foreach($receiptMethods as $m)<option value="{{ $m }}" {{ $m === 'Bank Transfer' ? 'selected' : '' }}>{{ $m }}</option>@endforeach</select></div>
                 @include('crm.bank_accounts._select', ['baId' => 'mrInvAccount', 'baDirection' => 'in'])
@@ -69,7 +69,7 @@
                 <div class="ex-f full"><label>Description <span class="req">*</span></label><input name="description" id="mrDescription" required maxlength="255" placeholder="e.g. Sold waste paper and board cuttings"></div>
                 <div class="ex-f"><label>Amount <span class="req">*</span></label>
                     <div class="ex-amount">
-                        <input type="number" name="amount" id="mrAmount" step="0.01" min="0.01" required placeholder="0.00">
+                        <input type="number" name="amount" id="mrAmount" step="any" min="0.01" required placeholder="0.00">
                         <select name="currency" id="mrCurrency">@foreach(['AED', 'USD', 'GBP', 'EUR'] as $cur)<option>{{ $cur }}</option>@endforeach</select>
                     </div>
                 </div>

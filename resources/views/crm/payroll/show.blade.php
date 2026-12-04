@@ -101,10 +101,10 @@
                                     @endif
                                 </td>
                                 <td><input type="number" name="lines[{{ $line->id }}][overtime_hours]" value="{{ $num($line->overtime_hours) }}" step="0.5" min="0" data-f="ot"></td>
-                                <td><input type="number" name="lines[{{ $line->id }}][overtime_rate]" value="{{ $num($line->overtime_rate) }}" step="0.01" min="0" data-f="otrate"></td>
-                                <td><input type="number" name="lines[{{ $line->id }}][bonus]" value="{{ $num($line->bonus) }}" step="0.01" min="0" data-f="bonus"></td>
-                                <td><input type="number" name="lines[{{ $line->id }}][advance_deduction]" value="{{ $num($line->advance_deduction) }}" step="0.01" min="0" data-f="advance"></td>
-                                <td><input type="number" name="lines[{{ $line->id }}][other_deductions]" value="{{ $num($line->other_deductions) }}" step="0.01" min="0" data-f="other"></td>
+                                <td><input type="number" name="lines[{{ $line->id }}][overtime_rate]" value="{{ $num($line->overtime_rate) }}" step="any" min="0" data-f="otrate"></td>
+                                <td><input type="number" name="lines[{{ $line->id }}][bonus]" value="{{ $num($line->bonus) }}" step="any" min="0" data-f="bonus"></td>
+                                <td><input type="number" name="lines[{{ $line->id }}][advance_deduction]" value="{{ $num($line->advance_deduction) }}" step="any" min="0" data-f="advance"></td>
+                                <td><input type="number" name="lines[{{ $line->id }}][other_deductions]" value="{{ $num($line->other_deductions) }}" step="any" min="0" data-f="other"></td>
                                 <td class="gl-r"><span class="py-net">{{ $fmt($line->net) }}</span></td>
                                 <td><input class="py-note" name="lines[{{ $line->id }}][note]" value="{{ $line->note }}" maxlength="500"></td>
                                 <td><button type="submit" form="pyRemove{{ $line->id }}" class="ex-icon danger" title="Remove from this sheet" onclick="return confirm('Remove this employee from this month\'s sheet?')"><i class="fas fa-times"></i></button></td>

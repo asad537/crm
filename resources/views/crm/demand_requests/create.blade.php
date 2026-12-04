@@ -128,9 +128,9 @@
                     <td><input class="dr-control" list="drVendorNames" autocomplete="off" name="items[{{ $i }}][vendor_name]" value="{{ $it['vendor_name'] ?? '' }}" placeholder="Vendor"></td>
                     <td><input class="dr-control" autocomplete="off" name="items[{{ $i }}][vendor_invoice_no]" value="{{ $it['vendor_invoice_no'] ?? '' }}" placeholder="Invoice #"></td>
                     <td><input class="dr-control dr-qty" autocomplete="off" name="items[{{ $i }}][qty]" value="{{ $it['qty'] ?? '' }}" oninput="drCalcRow(this)"></td>
-                    <td><input class="dr-control dr-price" type="number" step="0.01" min="0" name="items[{{ $i }}][estimated_price]" value="{{ $it['estimated_price'] ?? '' }}" oninput="drCalcRow(this)"></td>
-                    <td><input class="dr-control dr-vat" type="number" step="0.01" min="0" max="100" name="items[{{ $i }}][vat_percentage]" value="{{ $it['vat_percentage'] ?? '' }}" placeholder="0" oninput="drCalcRow(this)"></td>
-                    <td><input class="dr-control dr-total dr-total-input" type="number" step="0.01" min="0" name="items[{{ $i }}][estimated_total]" value="{{ $it['estimated_total'] ?? '' }}" oninput="drCalcGrand()"></td>
+                    <td><input class="dr-control dr-price" type="number" step="any" min="0" name="items[{{ $i }}][estimated_price]" value="{{ $it['estimated_price'] ?? '' }}" oninput="drCalcRow(this)"></td>
+                    <td><input class="dr-control dr-vat" type="number" step="any" min="0" max="100" name="items[{{ $i }}][vat_percentage]" value="{{ $it['vat_percentage'] ?? '' }}" placeholder="0" oninput="drCalcRow(this)"></td>
+                    <td><input class="dr-control dr-total dr-total-input" type="number" step="any" min="0" name="items[{{ $i }}][estimated_total]" value="{{ $it['estimated_total'] ?? '' }}" oninput="drCalcGrand()"></td>
                     <td>
                         <select class="dr-control dr-payby" name="items[{{ $i }}][pay_by]" title="Company = company pays directly · Account = accountant pays" onchange="drCalcRemaining()">
                             <option value="Company" {{ ($it['pay_by'] ?? 'Company')==='Company' ? 'selected' : '' }}>Company</option>
@@ -187,7 +187,7 @@
                     <div class="dr-cih-fields">
                         <div class="dr-cih-field">
                             <label>Adjust from cash</label>
-                            <input class="dr-control" type="number" step="0.01" min="0" max="{{ $__avail }}" name="cash_in_hand_used" id="drCih"
+                            <input class="dr-control" type="number" step="any" min="0" max="{{ $__avail }}" name="cash_in_hand_used" id="drCih"
                                    value="{{ old('cash_in_hand_used', $__ownUsed > 0 ? number_format($__ownUsed,2,'.','') : '') }}"
                                    placeholder="0.00" title="Max {{ number_format($__avail,2) }}" oninput="drCalcRemaining()" autocomplete="off">
                         </div>

@@ -84,7 +84,7 @@
                                     <td><input name="items[{{ $i }}][category]" value="{{ $item['category'] ?? '' }}" list="piCategoryList" placeholder="e.g. Raw Material" required maxlength="80"></td>
                                 @endif
                                 <td><input class="r" type="number" name="items[{{ $i }}][quantity]" value="{{ $item['quantity'] ?? '' }}" step="any" min="0.001" required oninput="piRecalc()"></td>
-                                <td><input class="r" type="number" name="items[{{ $i }}][unit_price]" value="{{ $item['unit_price'] ?? '' }}" step="0.01" min="0" required oninput="piRecalc()"></td>
+                                <td><input class="r" type="number" name="items[{{ $i }}][unit_price]" value="{{ $item['unit_price'] ?? '' }}" step="any" min="0" required oninput="piRecalc()"></td>
                                 <td class="r pi-line-total">0.00</td>
                                 <td><button type="button" class="ex-icon danger" title="Remove item" onclick="piRemoveRow(this)"><i class="fas fa-times"></i></button></td>
                             </tr>
@@ -171,7 +171,7 @@
             + '<td><input name="items[' + i + '][name]" placeholder="Item / material name" required maxlength="255"></td>'
             + '<td><input name="items[' + i + '][category]" list="piCategoryList" placeholder="e.g. Raw Material" required maxlength="80"></td>'
             + '<td><input class="r" type="number" name="items[' + i + '][quantity]" value="1" step="any" min="0.001" required oninput="piRecalc()"></td>'
-            + '<td><input class="r" type="number" name="items[' + i + '][unit_price]" step="0.01" min="0" required oninput="piRecalc()"></td>'
+            + '<td><input class="r" type="number" name="items[' + i + '][unit_price]" step="any" min="0" required oninput="piRecalc()"></td>'
             + '<td class="r pi-line-total">0.00</td>'
             + '<td><button type="button" class="ex-icon danger" title="Remove item" onclick="piRemoveRow(this)"><i class="fas fa-times"></i></button></td>';
         document.getElementById('piRows').appendChild(tr);
@@ -212,7 +212,7 @@
             + '<div class="pi-asset-name"><span class="pi-asset-chip"><i class="fas fa-boxes"></i> ' + piEsc(a.number) + '</span><input name="items[' + i + '][name]" value="' + piEsc(a.name) + '" readonly></div></td>'
             + '<td><input name="items[' + i + '][category]" value="{{ \App\CrmPurchaseInvoiceItem::ASSET_CATEGORY }}" readonly title="Fixed assets go to the balance sheet, not Profit & Loss"></td>'
             + '<td><input class="r" type="number" name="items[' + i + '][quantity]" value="' + (a.quantity || 1) + '" step="any" min="0.001" required oninput="piRecalc()"></td>'
-            + '<td><input class="r" type="number" name="items[' + i + '][unit_price]" value="' + (a.unit_price == null ? '' : a.unit_price) + '" step="0.01" min="0.01" placeholder="Price" required oninput="piRecalc()"></td>'
+            + '<td><input class="r" type="number" name="items[' + i + '][unit_price]" value="' + (a.unit_price == null ? '' : a.unit_price) + '" step="any" min="0.01" placeholder="Price" required oninput="piRecalc()"></td>'
             + '<td class="r pi-line-total">0.00</td>'
             + '<td><button type="button" class="ex-icon danger" title="Remove asset from this invoice" onclick="piRemoveRow(this)"><i class="fas fa-times"></i></button></td>';
         document.getElementById('piRows').appendChild(tr);
@@ -244,7 +244,7 @@
             + '<div class="pi-stock-note">Qty in ' + piEsc(s.unit) + ' · on hand ' + onHand + '</div></td>'
             + '<td><input name="items[' + i + '][category]" value="{{ \App\CrmPurchaseInvoiceItem::STOCK_CATEGORY }}" readonly title="Stock goes to Inventory (balance sheet); it becomes Cost of Sales when used on a job"></td>'
             + '<td><input class="r" type="number" name="items[' + i + '][quantity]" step="any" min="0.001" placeholder="' + piEsc(s.unit) + '" required oninput="piRecalc()"></td>'
-            + '<td><input class="r" type="number" name="items[' + i + '][unit_price]" value="' + (s.unit_cost == null ? '' : s.unit_cost) + '" step="0.01" min="0" placeholder="Price / ' + piEsc(s.unit) + '" required oninput="piRecalc()"></td>'
+            + '<td><input class="r" type="number" name="items[' + i + '][unit_price]" value="' + (s.unit_cost == null ? '' : s.unit_cost) + '" step="any" min="0" placeholder="Price / ' + piEsc(s.unit) + '" required oninput="piRecalc()"></td>'
             + '<td class="r pi-line-total">0.00</td>'
             + '<td><button type="button" class="ex-icon danger" title="Remove stock line" onclick="piRemoveRow(this)"><i class="fas fa-times"></i></button></td>';
         document.getElementById('piRows').appendChild(tr);

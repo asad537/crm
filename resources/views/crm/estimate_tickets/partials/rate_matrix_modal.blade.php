@@ -103,7 +103,7 @@
                         </div>
                         <div class="rm-field">
                             <label>Rate Per Color ({{ $currency }})</label>
-                            <input class="rm-input" type="number" step=".01" min="0" name="rate" placeholder="100.00" required>
+                            <input class="rm-input" type="number" step="any" min="0" name="rate" placeholder="100.00" required>
                         </div>
                         <button class="rm-submit-btn" type="submit"><i class="fas fa-plus"></i> Add Color Rate</button>
                     </form>
