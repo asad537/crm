@@ -96,27 +96,27 @@ class ReceiptController extends Controller
             if ($o->orderBalanceDue() <= 0.009) continue;
             $open->push(['type' => 'order', 'id' => $o->id, 'customer' => trim($o->client_name) ?: 'Unknown customer',
                 'ref' => $o->order_invoice_number ? 'INV-' . $o->order_invoice_number : '#' . $o->id, 'kind' => 'Invoice',
-                'date' => optional($o->created_at)->format('d M Y'), 'total' => round($o->orderInvoiceTotal(), 2), 'due' => round($o->orderBalanceDue(), 2),
+                'date' => optional($o->created_at)->format('d M Y'), 'total' => round($o->orderInvoiceTotal(), 8), 'due' => round($o->orderBalanceDue(), 8),
                 'currency' => $o->invoice_currency ?: 'AED']);
         }
         // Customer sales not linked to an invoice.
         foreach (CustomerSale::with('customer')->whereNull('crm_email_id')->where('balance_amount', '>', 0.009)->get() as $s) {
             $open->push(['type' => 'sale', 'id' => $s->id, 'customer' => trim(optional($s->customer)->name) ?: 'Unknown customer',
                 'ref' => $s->order_number, 'kind' => 'Sale', 'date' => optional($s->order_date)->format('d M Y'),
-                'total' => round((float) $s->total_amount, 2), 'due' => round((float) $s->balance_amount, 2), 'currency' => $s->currency ?: 'AED']);
+                'total' => round((float) $s->total_amount, 8), 'due' => round((float) $s->balance_amount, 8), 'currency' => $s->currency ?: 'AED']);
         }
         // Rent / other income dues.
         foreach (CrmIncomeEntry::with('customer')->get() as $e) {
             if ($e->balance <= 0.009) continue;
             $open->push(['type' => 'income', 'id' => $e->id, 'customer' => trim(optional($e->customer)->name) ?: 'Unknown customer',
                 'ref' => ($e->income_head ?: 'Income') . ' ' . $e->period_label, 'kind' => $e->income_head ?: 'Income',
-                'date' => optional($e->due_date)->format('d M Y'), 'total' => round((float) $e->amount_due, 2), 'due' => $e->balance,
+                'date' => optional($e->due_date)->format('d M Y'), 'total' => round((float) $e->amount_due, 8), 'due' => $e->balance,
                 'currency' => optional($e->customer)->currency ?: 'AED']);
         }
         $open = $open->sortBy(fn ($i) => [mb_strtolower($i['customer']), $i['date']])->values();
 
         // Every customer, those who owe money first, with what they owe.
-        $owed = $open->groupBy('customer')->map(fn ($g) => round((float) $g->sum('due'), 2));
+        $owed = $open->groupBy('customer')->map(fn ($g) => round((float) $g->sum('due'), 8));
         $customers = \App\CrmCustomer::orderBy('name')->pluck('name')->map(fn ($n) => trim($n))->concat($owed->keys())->filter()->unique()
             ->map(fn ($name) => ['name' => $name, 'due' => (float) ($owed[$name] ?? 0)])
             ->sortBy(fn ($c) => [$c['due'] > 0 ? 0 : 1, mb_strtolower($c['name'])])->values();
@@ -153,7 +153,7 @@ class ReceiptController extends Controller
             'reference' => 'nullable|string|max:120',
             'note' => 'nullable|string|max:500',
         ]);
-        $amount = round((float) $data['amount'], 2);
+        $amount = round((float) $data['amount'], 8);
         $account = \App\CrmBankAccount::fromRequest($request);
 
         if ($data['doc_type'] === 'account') {
@@ -176,8 +176,8 @@ class ReceiptController extends Controller
             \Illuminate\Support\Facades\DB::transaction(function () use ($sale, $amount, $data, $account, $user) {
                 \App\CustomerSalePayment::create(array_merge(['customer_sale_id' => $sale->id, 'amount' => $amount, 'paid_at' => $data['paid_at'],
                     'method' => $data['method'] ?? null, 'reference' => $data['reference'] ?? null, 'note' => $data['note'] ?? null, 'created_by' => $user->id], $account));
-                $paid = round((float) $sale->paid_amount + $amount, 2);
-                $balance = max(0, round((float) $sale->total_amount - $paid, 2));
+                $paid = round((float) $sale->paid_amount + $amount, 8);
+                $balance = max(0, round((float) $sale->total_amount - $paid, 8));
                 $sale->update(['paid_amount' => $paid, 'balance_amount' => $balance, 'payment_status' => $balance > 0 ? 'Partial' : 'Paid']);
             });
             $label = $sale->order_number;
@@ -187,7 +187,7 @@ class ReceiptController extends Controller
                 return back()->withInput()->withErrors(['amount' => 'Only ' . number_format($entry->balance, 2) . ' is due for ' . $entry->period_label . '.']);
             }
             $entry->update(array_merge([
-                'amount_paid' => round((float) $entry->amount_paid + $amount, 2), 'paid_at' => $data['paid_at'],
+                'amount_paid' => round((float) $entry->amount_paid + $amount, 8), 'paid_at' => $data['paid_at'],
                 'payment_method' => $data['method'] ?? $entry->payment_method, 'reference' => $data['reference'] ?? $entry->reference,
                 'paid_recorded_by' => $user->id,
             ], $account));
@@ -262,7 +262,7 @@ class ReceiptController extends Controller
                     'link_type' => 'sale_payment', 'link_id' => $payment->id, 'bank_account_id' => $payment->bank_account_id,
                 ]));
             }
-            $onSaleDate = round((float) $sale->paid_amount - (float) $sale->payments->sum('amount'), 2);
+            $onSaleDate = round((float) $sale->paid_amount - (float) $sale->payments->sum('amount'), 8);
             if ($onSaleDate <= 0.009) continue;
             $rows->push($this->row([
                 'date' => $sale->order_date,
@@ -336,7 +336,7 @@ class ReceiptController extends Controller
             'customer' => $data['customer'] ?: '—',
             // Other income received without an invoice is not on a customer's account.
             'party_url' => $data['source'] === 'direct' ? \App\Support\PartyLinks::payer($data['customer']) : \App\Support\PartyLinks::customer($data['customer']),
-            'amount' => round((float) $data['amount'], 2),
+            'amount' => round((float) $data['amount'], 8),
             'currency' => ($data['currency'] ?? null) ?: 'AED',
         ]);
     }

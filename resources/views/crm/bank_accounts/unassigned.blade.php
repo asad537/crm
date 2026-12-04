@@ -1,7 +1,7 @@
 @extends('crm.layout')
 @section('title', 'Unassigned Receipts & Payments')
 @section('content')
-@php $fmt = fn ($v) => number_format((float) $v, 2); @endphp
+@php $fmt = fn ($v) => cmoney((float) $v); @endphp
 
 @include('crm.general_ledger._styles')
 @include('crm.purchase_invoices._styles')

@@ -2,7 +2,7 @@
 @section('title', 'Payments')
 @section('content')
 @php
-    $fmt = function ($value) { return number_format((float) $value, 2); };
+    $fmt = function ($value) { return cmoney((float) $value); };
     $isFiltered = $filters['search'] !== '' || $filters['date_from'] || $filters['date_to'] || $filters['source'] || $filters['method'] || $filters['party'];
     $sourceTone = ['vendor' => 't-pay', 'direct' => 'due', 'account' => 'part', 'expense' => 'ok', 'purchase' => 't-rec', 'salary' => 'ok', 'advance' => 'due'];
     $canDelete = Auth::guard('crm')->user()->isAdmin() || Auth::guard('crm')->user()->isAccounts();

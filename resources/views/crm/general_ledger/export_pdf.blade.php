@@ -12,9 +12,9 @@
     <div class="report-head-meta">Generated {{ $meta['generatedAt'] }}<br>{{ $entries->count() }} entr{{ $entries->count() === 1 ? 'y' : 'ies' }}</div>
 </div>
 <table class="summary"><tr>
-    <td><span class="label">Total</span><span class="value">AED {{ number_format($meta['totals']['amount'], 2) }}</span></td>
-    <td class="paid"><span class="label">Paid / Received</span><span class="value">AED {{ number_format($meta['totals']['paid'], 2) }}</span></td>
-    <td class="balance"><span class="label">Balance</span><span class="value">AED {{ number_format($meta['totals']['balance'], 2) }}</span></td>
+    <td><span class="label">Total</span><span class="value">AED {{ cmoney($meta['totals']['amount']) }}</span></td>
+    <td class="paid"><span class="label">Paid / Received</span><span class="value">AED {{ cmoney($meta['totals']['paid']) }}</span></td>
+    <td class="balance"><span class="label">Balance</span><span class="value">AED {{ cmoney($meta['totals']['balance']) }}</span></td>
 </tr></table>
 <table class="data">
     {{-- dompdf ignores <colgroup> widths, so widths sit on the header cells. --}}
@@ -32,17 +32,17 @@
             <td>{{ $entry->ref }}</td>
             <td>{{ $entry->detail }}</td>
             <td>{{ $entry->term ?: '-' }}</td>
-            <td class="num">{{ number_format($entry->total, 2) }}@if($entry->currency !== 'AED') <span style="color:#6f7d90">{{ $entry->currency }}</span>@endif</td>
-            <td class="num credit">{{ number_format($entry->paid, 2) }}</td>
-            <td class="num {{ $entry->balance > 0.009 ? 'due' : '' }}">{{ number_format($entry->balance, 2) }}</td>
+            <td class="num">{{ cmoney($entry->total) }}@if($entry->currency !== 'AED') <span style="color:#6f7d90">{{ $entry->currency }}</span>@endif</td>
+            <td class="num credit">{{ cmoney($entry->paid) }}</td>
+            <td class="num {{ $entry->balance > 0.009 ? 'due' : '' }}">{{ cmoney($entry->balance) }}</td>
             <td class="center">{{ $entry->status_label }}@if($entry->settled_at)<br><span style="color:#6f7d90">{{ \Carbon\Carbon::parse($entry->settled_at)->format('d M Y') }}</span>@endif</td>
         </tr>
     @endforeach
     <tr class="tot">
         <td colspan="6">TOTAL</td>
-        <td class="num">{{ number_format($meta['totals']['amount'], 2) }}</td>
-        <td class="num">{{ number_format($meta['totals']['paid'], 2) }}</td>
-        <td class="num">{{ number_format($meta['totals']['balance'], 2) }}</td>
+        <td class="num">{{ cmoney($meta['totals']['amount']) }}</td>
+        <td class="num">{{ cmoney($meta['totals']['paid']) }}</td>
+        <td class="num">{{ cmoney($meta['totals']['balance']) }}</td>
         <td></td>
     </tr>
     </tbody>

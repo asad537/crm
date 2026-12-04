@@ -92,7 +92,7 @@ class PayrollController extends Controller
             $input = $data['lines'][$line->id] ?? null;
             if (!$input) continue;
             foreach (['days_worked', 'absent_days', 'overtime_hours', 'overtime_rate', 'bonus', 'other_deductions', 'advance_deduction'] as $field) {
-                $line->$field = round((float) ($input[$field] ?? 0), 2);
+                $line->$field = round((float) ($input[$field] ?? 0), 8);
             }
             $line->note = $input['note'] ?? null;
             $line->recalculate();
@@ -261,7 +261,7 @@ class PayrollController extends Controller
         $money = fn ($v) => number_format((float) $v, 2, '.', '');
         $out = [];
         foreach ($lines as $l) {
-            $variable = min((float) $l->net, round((float) $l->overtime_hours * (float) $l->overtime_rate + (float) $l->bonus, 2));
+            $variable = min((float) $l->net, round((float) $l->overtime_hours * (float) $l->overtime_rate + (float) $l->bonus, 8));
             $out[] = implode(',', ['EDR', $clean($l->employee->mol_person_id), $clean($l->employee->bank_routing_code), strtoupper($clean($l->employee->iban)),
                 $start->toDateString(), $end->toDateString(), $start->daysInMonth, $money((float) $l->net - $variable), $money($variable), (int) round((float) $l->absent_days)]);
         }
@@ -311,7 +311,7 @@ class PayrollController extends Controller
             $line->recalculate();
             if ((float) $line->net < 0) {
                 // Never pre-fill a negative salary: cap the advance cut at what the salary can cover.
-                $line->advance_deduction = max(0, round((float) $line->advance_deduction + (float) $line->net, 2));
+                $line->advance_deduction = max(0, round((float) $line->advance_deduction + (float) $line->net, 8));
                 $line->recalculate();
             }
             $line->save();

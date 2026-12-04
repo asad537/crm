@@ -95,7 +95,7 @@
                             <select class="rm-input" name="ctp_plate_name">
                                 <option value="">-- Select Linked CTP Plate --</option>
                                 @forelse($ctpPlateRates as $plate)
-                                    <option value="{{ $plate->name }}">{{ $plate->name }} ({{ $currency }} {{ number_format($plate->rate, 2) }})</option>
+                                    <option value="{{ $plate->name }}">{{ $plate->name }} ({{ $currency }} {{ cmoney($plate->rate) }})</option>
                                 @empty
                                     <option value="" disabled>No CTP plates added yet. Add plate sizes in CTP Plate Rates tab first.</option>
                                 @endforelse
@@ -125,7 +125,7 @@
                                             <span style="color:#94a3b8;font-size:.8rem;">— Standard Plate</span>
                                         @endif
                                     </td>
-                                    <td><strong style="color:var(--primary-purple);font-size:.95rem;">{{ $currency }} {{ number_format($rate->rate, 2) }}</strong></td>
+                                    <td><strong style="color:var(--primary-purple);font-size:.95rem;">{{ $currency }} {{ cmoney($rate->rate) }}</strong></td>
                                     <td style="text-align:right">
                                         <button class="rm-edit-btn" type="button" onclick="openRmEditModal({{ $rate->id }}, 'printing_color', '', '', '{{ addslashes($rate->name ?? '') }}', '{{ addslashes($rate->ctp_plate_name ?? '') }}', '{{ $rate->rate }}')"><i class="fas fa-pen"></i> Edit</button>
                                         <form method="POST" action="{{ route('crm.estimation_rates.destroy', $rate->id) }}" onsubmit="return confirm('Delete this rate?');" style="display:inline-block">

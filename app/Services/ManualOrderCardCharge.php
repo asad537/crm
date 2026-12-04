@@ -17,7 +17,7 @@ class ManualOrderCardCharge
      */
     public function charge(CrmManualOrder $order, float $amount, array $card, ?int $createdBy, string $source): array
     {
-        $amount = round($amount, 2);
+        $amount = round($amount, 2); // card charge must stay 2dp (gateway)
         $balance = $order->balanceDue();
         if ($amount <= 0) {
             throw new RuntimeException('Amount must be greater than zero.');

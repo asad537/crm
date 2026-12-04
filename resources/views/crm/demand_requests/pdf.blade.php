@@ -2,7 +2,7 @@
     $primary = $brand['primary'];
     $accent  = $brand['accent'];
     $rowCol  = $brand['row'];
-    $money = fn ($a) => number_format((float) $a, 2, '.', ',');
+    $money = fn ($a) => cmoney((float) $a);
     $sign = function ($v) use ($money) {
         if ($v < -0.009) return ['&minus; ' . $money(abs($v)), '#b91c1c'];
         if ($v > 0.009)  return ['+ ' . $money($v), '#15803d'];

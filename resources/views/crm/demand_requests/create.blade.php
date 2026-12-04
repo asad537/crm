@@ -182,14 +182,14 @@
                 <div class="dr-cih">
                     <div class="dr-cih-head">
                         <span class="dr-cih-badge"><i class="fas fa-wallet"></i> Cash in Hand</span>
-                        <span class="dr-cih-avail">{{ number_format($__avail, 2) }} <small>available</small></span>
+                        <span class="dr-cih-avail">{{ cmoney($__avail) }} <small>available</small></span>
                     </div>
                     <div class="dr-cih-fields">
                         <div class="dr-cih-field">
                             <label>Adjust from cash</label>
                             <input class="dr-control" type="number" step="any" min="0" max="{{ $__avail }}" name="cash_in_hand_used" id="drCih"
                                    value="{{ old('cash_in_hand_used', $__ownUsed > 0 ? number_format($__ownUsed,2,'.','') : '') }}"
-                                   placeholder="0.00" title="Max {{ number_format($__avail,2) }}" oninput="drCalcRemaining()" autocomplete="off">
+                                   placeholder="0.00" title="Max {{ cmoney($__avail) }}" oninput="drCalcRemaining()" autocomplete="off">
                         </div>
                         <div class="dr-cih-field grow">
                             <label>Note <span>(optional)</span></label>

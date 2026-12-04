@@ -48,8 +48,8 @@
                 <tr>
                     <td style="background:{{ $soft }}; padding:18px 22px; border-bottom:1px solid {{ $border }};">
                         <div style="font-size:12px; letter-spacing:1px; text-transform:uppercase; color:{{ $muted }}; font-weight:700;">Approximate price</div>
-                        <div style="margin-top:6px; font-size:28px; font-weight:900; color:{{ $navy }};">${{ number_format($quoteUnit, 2) }} <span style="font-size:14px; font-weight:600; color:{{ $muted }};">per box</span></div>
-                        <div style="margin-top:2px; font-size:14px; color:{{ $ink }};">about <strong>${{ number_format($quoteTotal, 2) }}</strong> for {{ number_format($quoteQty) }} boxes (USD)</div>
+                        <div style="margin-top:6px; font-size:28px; font-weight:900; color:{{ $navy }};">${{ cmoney($quoteUnit) }} <span style="font-size:14px; font-weight:600; color:{{ $muted }};">per box</span></div>
+                        <div style="margin-top:2px; font-size:14px; color:{{ $ink }};">about <strong>${{ cmoney($quoteTotal) }}</strong> for {{ number_format($quoteQty) }} boxes (USD)</div>
                     </td>
                 </tr>
                 @foreach($specs as $label => $value)

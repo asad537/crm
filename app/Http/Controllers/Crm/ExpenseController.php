@@ -114,7 +114,7 @@ class ExpenseController extends Controller
         ]);
         unset($data['proof']);
         $data['category'] = trim($data['category']);
-        $data['amount'] = round((float) $data['amount'], 2);
+        $data['amount'] = round((float) $data['amount'], 8);
 
         return $data;
     }

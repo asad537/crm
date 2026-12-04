@@ -69,8 +69,8 @@ tr.invm-undone td{color:#94a3b8}tr.invm-undone td:nth-child(3){text-decoration:l
 
     <div class="invm-cards">
         <div class="invm-card blue"><div class="k">In Stock</div><div class="v">{{ $qty($item->quantity) }} <small>{{ $item->unit }}</small></div><div class="s">{{ $item->reorder_level > 0 ? 'Reorder at ' . $qty($item->reorder_level) . ' ' . $item->unit : 'No reorder level set' }}</div></div>
-        <div class="invm-card"><div class="k">Average Cost</div><div class="v"><small>{{ $cur }}</small> {{ $item->unit_cost !== null ? number_format((float) $item->unit_cost, 2) : '—' }}</div><div class="s">per {{ \Illuminate\Support\Str::singular($item->unit) }} · average of what was paid</div></div>
-        <div class="invm-card teal"><div class="k">Value in the Books</div><div class="v"><small>{{ $cur }}</small> {{ number_format($value['value'] ?? 0, 2) }}</div><div class="s">Balance Sheet → Inventory (since {{ $stockFrom->format('d M Y') }})</div></div>
+        <div class="invm-card"><div class="k">Average Cost</div><div class="v"><small>{{ $cur }}</small> {{ $item->unit_cost !== null ? cmoney((float) $item->unit_cost) : '—' }}</div><div class="s">per {{ \Illuminate\Support\Str::singular($item->unit) }} · average of what was paid</div></div>
+        <div class="invm-card teal"><div class="k">Value in the Books</div><div class="v"><small>{{ $cur }}</small> {{ cmoney($value['value'] ?? 0) }}</div><div class="s">Balance Sheet → Inventory (since {{ $stockFrom->format('d M Y') }})</div></div>
         <div class="invm-card red"><div class="k">Used on Jobs</div><div class="v">{{ $qty($totals['used']) }} <small>{{ $item->unit }}</small></div><div class="s">In {{ $qty($totals['in']) }} · wastage / adjusted {{ $qty($totals['loss']) }}</div></div>
     </div>
 
@@ -104,8 +104,8 @@ tr.invm-undone td{color:#94a3b8}tr.invm-undone td:nth-child(3){text-decoration:l
                             <td style="white-space:nowrap">{{ $line->invoice->issue_date->format('d M Y') }}</td>
                             <td>{{ $line->invoice->vendor_name }}</td>
                             <td class="r">{{ $qty($line->quantity) }}</td>
-                            <td class="r">{{ number_format((float) $line->unit_price, 2) }}</td>
-                            <td class="r" style="font-weight:800">{{ number_format((float) $line->line_total, 2) }}</td>
+                            <td class="r">{{ cmoney((float) $line->unit_price) }}</td>
+                            <td class="r" style="font-weight:800">{{ cmoney((float) $line->line_total) }}</td>
                         </tr>
                     @endforeach
                     </tbody>
@@ -125,7 +125,7 @@ tr.invm-undone td{color:#94a3b8}tr.invm-undone td:nth-child(3){text-decoration:l
                             <td style="font-weight:800">{{ $job }}</td>
                             <td style="white-space:nowrap">{{ $j['date']->format('d M Y') }}</td>
                             <td class="r">{{ $qty($j['qty']) }} {{ $item->unit }}</td>
-                            <td class="r" style="font-weight:800">{{ number_format($j['cost'], 2) }}</td>
+                            <td class="r" style="font-weight:800">{{ cmoney($j['cost']) }}</td>
                         </tr>
                     @endforeach
                     </tbody>
@@ -154,7 +154,7 @@ tr.invm-undone td{color:#94a3b8}tr.invm-undone td:nth-child(3){text-decoration:l
                         <td><span class="invm-tag {{ $m->type }}">{{ $m->type === 'in' ? 'Stock In' : ($m->type === 'out' ? 'Used' : 'Adjust') }}</span></td>
                         @php($__d = $deltas[$m->id] ?? ($m->type === 'out' ? -$m->quantity : $m->quantity))
                         <td style="font-weight:800;color:{{ $__d < 0 ? '#be123c' : '#047857' }}">{{ $__d < 0 ? '−' : '+' }}{{ $qty(abs($__d)) }}</td>
-                        <td>{{ $m->unit_cost !== null ? number_format($m->unit_cost,2) : '—' }}</td>
+                        <td>{{ $m->unit_cost !== null ? cmoney($m->unit_cost) : '—' }}</td>
                         <td>{{ $qty($m->balance_after) }}</td>
                         <td>{{ $m->job_number ?: '—' }}</td>
                         <td>{{ $m->reference ?: '—' }}@if($m->note)<div style="color:#94a3b8;font-size:.68rem">{{ $m->note }}</div>@endif</td>

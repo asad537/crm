@@ -104,10 +104,10 @@ class VendorPurchaseController extends Controller
         foreach ($data['items'] as $it) {
             $qty = (float) ($it['quantity'] ?? 1);
             if ($qty <= 0) { $qty = 1; }
-            $rate = round((float) ($it['rate'] ?? 0), 2);
-            $line = round($qty * $rate, 2);
-            $gstPct = round((float) ($it['gst_percentage'] ?? 0), 2);
-            $tax = round($line * $gstPct / 100, 2);
+            $rate = round((float) ($it['rate'] ?? 0), 8);
+            $line = round($qty * $rate, 8);
+            $gstPct = round((float) ($it['gst_percentage'] ?? 0), 8);
+            $tax = round($line * $gstPct / 100, 8);
             // Skip completely empty rows.
             if ($line <= 0 && empty($it['description']) && empty($it['paper_type'])) { continue; }
             $subtotalSum += $line;
@@ -130,11 +130,11 @@ class VendorPurchaseController extends Controller
             return back()->withInput()->withErrors(['items' => 'Add at least one item with a rate.']);
         }
 
-        $subtotalSum = round($subtotalSum, 2);
-        $taxSum = round($taxSum, 2);
-        $total = round($subtotalSum + $taxSum, 2);
-        $deduction = round((float) ($data['deduction'] ?? 0), 2);
-        $paid = min(round((float) ($data['paid_amount'] ?? 0), 2), $total);
+        $subtotalSum = round($subtotalSum, 8);
+        $taxSum = round($taxSum, 8);
+        $total = round($subtotalSum + $taxSum, 8);
+        $deduction = round((float) ($data['deduction'] ?? 0), 8);
+        $paid = min(round((float) ($data['paid_amount'] ?? 0), 8), $total);
 
         $demandNo = null;
         if (!empty($data['demand_id'])) {
@@ -412,8 +412,8 @@ class VendorPurchaseController extends Controller
         $ledgerBalance = 0.0;
         if ($selectedVendor) {
             [$ledger, $ledgerBalance] = $this->buildVendorLedger($selectedVendor->id, $request);
-            $summary['total'] = round($ledger->sum('debit'), 2);
-            $summary['paid'] = round($ledger->where('kind', 'payment')->sum('credit'), 2);
+            $summary['total'] = round($ledger->sum('debit'), 8);
+            $summary['paid'] = round($ledger->where('kind', 'payment')->sum('credit'), 8);
             $summary['balance'] = $ledgerBalance;
             $summary['unpaid_count'] += \App\CrmPurchaseInvoice::where('vendor_id', $selectedVendor->id)->with('payments')->get()
                 ->filter(fn ($inv) => $inv->balanceDue() > 0.009)->count();
@@ -487,11 +487,11 @@ class VendorPurchaseController extends Controller
         $run = 0.0;
         $ledger = $entries->sortBy([['ts', 'asc'], ['seq', 'asc']])->values()->map(function ($e) use (&$run) {
             $run += $e->debit - $e->credit;
-            $e->balance = round($run, 2);
+            $e->balance = round($run, 8);
             return $e;
         });
 
-        return [$ledger->reverse()->values(), round($run, 2)];
+        return [$ledger->reverse()->values(), round($run, 8)];
     }
 
     /** The vendor page's filters and search applied to its ledger (each row keeps its true running balance). */
@@ -583,7 +583,7 @@ class VendorPurchaseController extends Controller
                 $jobId = trim((string) (data_get($it->extra, 'job_id') ?: $p->job_id));
                 if (!$isJobId($jobId)) continue;
                 $ratio = $sumGross > 0 ? (float) $grosses[$i] / $sumGross : ($count ? 1 / $count : 0);
-                $jobItemRows->push((object) ['job_id' => $jobId, 'purchase_id' => $p->id, 'vendor_name' => $p->vendor_name, 'total' => round((float) $p->total_amount * $ratio, 2), 'paid' => round((float) $p->paid_amount * $ratio, 2), 'balance' => round((float) $p->balance_amount * $ratio, 2), 'purchase_date' => $p->purchase_date, 'currency' => $p->currency]);
+                $jobItemRows->push((object) ['job_id' => $jobId, 'purchase_id' => $p->id, 'vendor_name' => $p->vendor_name, 'total' => round((float) $p->total_amount * $ratio, 8), 'paid' => round((float) $p->paid_amount * $ratio, 8), 'balance' => round((float) $p->balance_amount * $ratio, 8), 'purchase_date' => $p->purchase_date, 'currency' => $p->currency]);
             }
         });
 
@@ -592,7 +592,7 @@ class VendorPurchaseController extends Controller
         $stockMoves = \App\CrmInventoryMovement::with('item')->whereIn('type', ['out', 'in'])->whereNotNull('job_number')->where('job_number', '!=', '')->get();
         foreach ($stockMoves as $mv) {
             if (!$isJobId($mv->job_number)) continue;
-            $cost = round((float) $mv->quantity * (float) ($mv->unit_cost ?? optional($mv->item)->unit_cost ?? 0), 2);
+            $cost = round((float) $mv->quantity * (float) ($mv->unit_cost ?? optional($mv->item)->unit_cost ?? 0), 8);
             if ($mv->type === 'in') $cost = -$cost; // returned to stock → credit back to the job
             $jobItemRows->push((object) ['job_id' => trim($mv->job_number), 'purchase_id' => 'stock-' . $mv->id, 'vendor_name' => 'Inventory (stock)', 'total' => $cost, 'paid' => $cost, 'balance' => 0.0, 'purchase_date' => $mv->created_at, 'currency' => optional($mv->item)->currency ?: 'AED']);
         }
@@ -605,9 +605,9 @@ class VendorPurchaseController extends Controller
                 'job_id' => $selectedJob,
                 'count' => $rows->pluck('purchase_id')->unique()->count(),
                 'vendors' => $rows->pluck('vendor_name')->filter()->unique()->count(),
-                'total' => round($rows->sum('total'), 2),
-                'paid' => round($rows->sum('paid'), 2),
-                'balance' => round($rows->sum('balance'), 2),
+                'total' => round($rows->sum('total'), 8),
+                'paid' => round($rows->sum('paid'), 8),
+                'balance' => round($rows->sum('balance'), 8),
                 'currency' => optional($rows->first())->currency ?: 'AED',
             ];
             $purchases = VendorPurchase::with(['vendor', 'items'])
@@ -635,9 +635,9 @@ class VendorPurchaseController extends Controller
                     'job_id' => $jobId,
                     'count' => $rows->pluck('purchase_id')->unique()->count(),
                     'vendors' => $rows->pluck('vendor_name')->filter()->unique()->count(),
-                    'total' => round($rows->sum('total'), 2),
-                    'paid' => round($rows->sum('paid'), 2),
-                    'balance' => round($rows->sum('balance'), 2),
+                    'total' => round($rows->sum('total'), 8),
+                    'paid' => round($rows->sum('paid'), 8),
+                    'balance' => round($rows->sum('balance'), 8),
                     'currency' => optional($rows->first())->currency ?: 'AED',
                     'last_date' => $rows->max('purchase_date'),
                 ];
@@ -762,10 +762,10 @@ class VendorPurchaseController extends Controller
         $validated['shipping_cost'] = $shipping;
         $validated['total_amount'] = $total;
         // Deduction reduces the balance alongside payments.
-        $deduction = round((float) ($validated['deduction'] ?? 0), 2);
+        $deduction = round((float) ($validated['deduction'] ?? 0), 8);
         $validated['deduction'] = $deduction;
         $validated['paid_amount'] = $payment['paid'];
-        $validated['balance_amount'] = max(0, round($total - $payment['paid'] - $deduction, 2));
+        $validated['balance_amount'] = max(0, round($total - $payment['paid'] - $deduction, 8));
         $validated['payment_status'] = ($payment['paid'] + $deduction) <= 0.009
             ? 'Unpaid'
             : ($validated['balance_amount'] > 0.009 ? 'Partial' : 'Paid');
@@ -784,7 +784,7 @@ class VendorPurchaseController extends Controller
             // Any initial paid amount becomes the first payment record so payments stay the source of truth.
             if (($payment['paid'] ?? 0) > 0.009) {
                 $purchase->payments()->create([
-                    'amount' => round((float) $payment['paid'], 2),
+                    'amount' => round((float) $payment['paid'], 8),
                     'method' => $validated['payment_method'] ?? null,
                     'paid_at' => $validated['purchase_date'] ?? now()->toDateString(),
                     'note' => 'Initial payment',
@@ -832,8 +832,8 @@ class VendorPurchaseController extends Controller
             'payment_method' => 'nullable|in:Cash,Bank Transfer,Card,Cheque,Credit',
         ]);
 
-        $paid = round((float) $validated['paid_amount'], 2);
-        $balance = round((float) $purchase->total_amount - $paid, 2);
+        $paid = round((float) $validated['paid_amount'], 8);
+        $balance = round((float) $purchase->total_amount - $paid, 8);
         $purchase->update([
             'paid_amount' => $paid,
             'balance_amount' => $balance,
@@ -867,7 +867,7 @@ class VendorPurchaseController extends Controller
         $payload = [
             'demand_id' => $validated['demand_id'] ?? null,
             'demand_no' => $demandNo,
-            'amount' => round((float) $validated['amount'], 2),
+            'amount' => round((float) $validated['amount'], 8),
             'method' => $validated['method'] ?? null,
             'paid_at' => $validated['paid_at'] ?? now()->toDateString(),
             'note' => $validated['note'] ?? null,
@@ -912,7 +912,7 @@ class VendorPurchaseController extends Controller
         ]);
         $payload = [
             'vendor_id' => $vendor->id,
-            'amount' => round((float) $validated['amount'], 2),
+            'amount' => round((float) $validated['amount'], 8),
             'method' => $validated['method'] ?? null,
             'paid_at' => $validated['paid_at'] ?? now()->toDateString(),
             'note' => $validated['note'] ?? null,
@@ -1053,7 +1053,7 @@ class VendorPurchaseController extends Controller
         $payment = $this->resolvePaymentAmounts($validated, $total);
         if ($payment instanceof \Illuminate\Http\RedirectResponse) return $payment;
         $validated['subtotal'] = $subtotal; $validated['total_amount'] = $total;
-        $validated['deduction'] = round((float) ($validated['deduction'] ?? 0), 2);
+        $validated['deduction'] = round((float) ($validated['deduction'] ?? 0), 8);
         // Link demand.
         $validated['demand_id'] = $validated['demand_id'] ?? null;
         if (!empty($validated['demand_id'])) {
@@ -1074,7 +1074,7 @@ class VendorPurchaseController extends Controller
             // First-time paid amount (no prior payment records) becomes an initial payment record.
             if (!$purchase->payments()->exists() && ($payment['paid'] ?? 0) > 0.009) {
                 $purchase->payments()->create([
-                    'amount' => round((float) $payment['paid'], 2),
+                    'amount' => round((float) $payment['paid'], 8),
                     'method' => $validated['payment_method'] ?? null,
                     'paid_at' => $validated['purchase_date'] ?? now()->toDateString(),
                     'note' => 'Initial payment',
@@ -1179,10 +1179,10 @@ class VendorPurchaseController extends Controller
         return collect($items)->values()->map(function ($item, $index) {
             // Total is now driven by Qty × Price/Unit (Price/Unit is entered directly),
             // and VAT % is captured per item; Gross (Total + VAT) is derived on display.
-            $quantity = round((float) $item['quantity'], 2);
-            $unitPrice = round((float) ($item['unit_price'] ?? 0), 4);
-            $lineTotal = round($quantity * $unitPrice, 2);
-            $vat = round((float) ($item['vat_percentage'] ?? 0), 2);
+            $quantity = round((float) $item['quantity'], 8);
+            $unitPrice = round((float) ($item['unit_price'] ?? 0), 8);
+            $lineTotal = round($quantity * $unitPrice, 8);
+            $vat = round((float) ($item['vat_percentage'] ?? 0), 8);
 
             return [
                 'position' => $index + 1,
@@ -1207,7 +1207,7 @@ class VendorPurchaseController extends Controller
     private function resolvePaymentAmounts(array $validated, $total)
     {
         $status = $validated['payment_status'];
-        $paid = round((float) ($validated['paid_amount'] ?? 0), 2);
+        $paid = round((float) ($validated['paid_amount'] ?? 0), 8);
         if ($status === 'Unpaid') $paid = 0;
         if ($status === 'Paid') $paid = $total;
 
@@ -1222,7 +1222,7 @@ class VendorPurchaseController extends Controller
             ]);
         }
 
-        return ['paid' => $paid, 'balance' => round($total - $paid, 2), 'status' => $status];
+        return ['paid' => $paid, 'balance' => round($total - $paid, 8), 'status' => $status];
     }
 
     /**
@@ -1248,15 +1248,15 @@ class VendorPurchaseController extends Controller
 
     private function calculatePurchaseTotals(array $items, array $validated)
     {
-        $subtotal = round(collect($items)->sum('line_total'), 2);
+        $subtotal = round(collect($items)->sum('line_total'), 8);
         // VAT is per item now: sum of each line's (Total × its VAT%).
         $tax = round(collect($items)->sum(function ($it) {
             return (float) $it['line_total'] * (float) ($it['vat_percentage'] ?? 0) / 100;
-        }), 2);
-        $shipping = round((float) ($validated['shipping_cost'] ?? 0), 2);
-        $total = round($subtotal + $tax + $shipping, 2);
+        }), 8);
+        $shipping = round((float) ($validated['shipping_cost'] ?? 0), 8);
+        $total = round($subtotal + $tax + $shipping, 8);
         // Store an effective header VAT% for display/back-compat.
-        $vatPercentage = $subtotal > 0 ? round($tax / $subtotal * 100, 2) : 0;
+        $vatPercentage = $subtotal > 0 ? round($tax / $subtotal * 100, 8) : 0;
 
         return [
             'subtotal' => $subtotal,
@@ -1323,8 +1323,8 @@ class VendorPurchaseController extends Controller
                 'ledger' => $ledger,
                 'ledgerBalance' => $ledgerBalance,
                 'vendor' => $vendor,
-                'totalDebit' => round($ledger->sum('debit'), 2),
-                'totalCredit' => round($ledger->sum('credit'), 2),
+                'totalDebit' => round($ledger->sum('debit'), 8),
+                'totalCredit' => round($ledger->sum('credit'), 8),
             ];
             $lname = 'vendor-ledger-'.\Illuminate\Support\Str::slug(optional($vendor)->name ?: 'vendor').'-'.now()->format('Y-m-d');
             if ($request->format === 'pdf') {

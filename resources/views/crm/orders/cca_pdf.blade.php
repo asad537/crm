@@ -7,7 +7,7 @@
     $cur = strtoupper($order->currency ?: 'USD');
     $b = $order->billing ?? [];
     $label = $order->invoice_number ? 'TCB-' . $order->invoice_number : '#' . $order->id;
-    $amount = $cur . ' ' . number_format((float) $order->total, 2);
+    $amount = $cur . ' ' . cmoney((float) $order->total);
     $img = function ($rel) {
         $p = public_path($rel);
         if (!is_file($p)) return null;

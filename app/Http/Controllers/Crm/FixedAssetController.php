@@ -110,7 +110,7 @@ class FixedAssetController extends Controller
             'depreciation_rate.max' => 'Depreciation rate is a yearly percentage (0–100).',
         ]);
         $data['name'] = trim($data['name']);
-        $data['depreciation_rate'] = round((float) $data['depreciation_rate'], 2);
+        $data['depreciation_rate'] = round((float) $data['depreciation_rate'], 8);
 
         return $data;
     }

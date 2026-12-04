@@ -1,6 +1,6 @@
 {{-- Al Massa dashboard: business summary built by FinancialReportService::dashboardSummary(). Needs $s. --}}
 @php
-    $money = fn ($v) => ($v < -0.004 ? '(' . number_format(abs($v), 2) . ')' : number_format($v, 2));
+    $money = fn ($v) => ($v < -0.004 ? '(' . cmoney(abs($v)) . ')' : cmoney($v));
     $monthQuery = ['period' => 'this_month'];
     $salaryLabel = ['draft' => 'Draft — not approved', 'approved' => 'Approved', 'paid' => 'Paid'];
 @endphp
@@ -201,7 +201,7 @@
     @php
         $bs = $s['balance_sheet'];
         $pl = $s['pl_year'];
-        $signed = fn ($v) => ($v < -0.004 ? '- ' . number_format(abs($v), 2) : (abs($v) < 0.005 ? '-' : number_format($v, 2)));
+        $signed = fn ($v) => ($v < -0.004 ? '- ' . cmoney(abs($v)) : (abs($v) < 0.005 ? '-' : cmoney($v)));
         // Totals and individual lines each get their own scale so small lines are still visible.
         $absMax = fn (array $values) => max(1, ...array_map(fn ($v) => abs((float) $v), $values ?: [0]));
         $bsTotalMax = $absMax([$bs['assets_total'], $bs['liabilities_total'], $bs['equity_total']]);

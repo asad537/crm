@@ -77,15 +77,15 @@ class OrdersController extends Controller
                 'product_name' => trim((string) ($p['name'] ?? '')),
                 'quantity' => $qty,
                 'unit_price' => $unit,
-                'line_total' => round($qty * $unit, 2),
+                'line_total' => round($qty * $unit, 8),
             ];
         }, $validated['products']));
         $subtotal = array_sum(array_column($products, 'line_total'));
         $totalQty = array_sum(array_column($products, 'quantity'));
         $firstName = $products[0]['product_name'];
-        $legacyUnitPrice = $totalQty > 0 ? round($subtotal / $totalQty, 4) : 0;
-        $invoiceTotal = round($subtotal * (1 + (float) $validated['vat_percentage'] / 100), 2);
-        $initialAmount = round((float) ($validated['initial_payment_amount'] ?? 0), 2);
+        $legacyUnitPrice = $totalQty > 0 ? round($subtotal / $totalQty, 8) : 0;
+        $invoiceTotal = round($subtotal * (1 + (float) $validated['vat_percentage'] / 100), 8);
+        $initialAmount = round((float) ($validated['initial_payment_amount'] ?? 0), 8);
         if (!$isAlMassa) {
             $initialAmount = 0;
         } elseif ($validated['payment_status'] === 'Paid') {
@@ -563,17 +563,17 @@ class OrdersController extends Controller
                 'product_name' => trim((string) ($p['name'] ?? '')),
                 'quantity' => $qty,
                 'unit_price' => $unit,
-                'line_total' => round($qty * $unit, 2),
+                'line_total' => round($qty * $unit, 8),
             ];
         }, $validated['products']));
         $subtotal = array_sum(array_column($products, 'line_total'));
         $totalQty = array_sum(array_column($products, 'quantity'));
         $firstName = $products[0]['product_name'];
-        $legacyUnitPrice = $totalQty > 0 ? round($subtotal / $totalQty, 4) : 0;
+        $legacyUnitPrice = $totalQty > 0 ? round($subtotal / $totalQty, 8) : 0;
 
         DB::transaction(function () use ($order, $request, $products, $subtotal, $totalQty, $firstName, $legacyUnitPrice, $isAlMassa) {
             $order = CrmEmail::whereKey($order->id)->lockForUpdate()->firstOrFail();
-            $newTotal = round($subtotal * (1 + (float) $request->vat_percentage / 100), 2);
+            $newTotal = round($subtotal * (1 + (float) $request->vat_percentage / 100), 8);
             if ($isAlMassa && $newTotal + 0.009 < $order->orderReceivedTotal()) {
                 throw ValidationException::withMessages(['products' => 'Invoice total cannot be less than the amount already received.']);
             }
@@ -660,7 +660,7 @@ class OrdersController extends Controller
                 || ($order->status !== 'Order Done' && !$order->salesOrder)) {
                 abort(404);
             }
-            $amount = round((float) $validated['amount'], 2);
+            $amount = round((float) $validated['amount'], 8);
             if ($amount < 0.01 || $amount > $order->orderBalanceDue() + 0.009) {
                 throw ValidationException::withMessages(['amount' => 'Payment must be above zero and cannot exceed the remaining balance.']);
             }

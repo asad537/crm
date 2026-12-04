@@ -2,7 +2,7 @@
 @section('title', 'Chart of Accounts')
 @section('content')
 @php
-    $fmt = fn ($v) => ((float) $v < -0.004 ? '(' . number_format(abs((float) $v), 2) . ')' : number_format((float) $v, 2));
+    $fmt = fn ($v) => ((float) $v < -0.004 ? '(' . cmoney(abs((float) $v)) . ')' : cmoney((float) $v));
     $groups = collect($chart['groups'])->keyBy('key');
     $expenses = $groups['cos']['total'] + $groups['opex']['total'];
     $tones = ['assets' => '#2563eb', 'liabilities' => '#d97706', 'equity' => '#06265e', 'income' => '#16a34a', 'cos' => '#f45a24', 'opex' => '#dc2626'];

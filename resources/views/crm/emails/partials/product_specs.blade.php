@@ -341,14 +341,14 @@
                                             <input type="number" min="0" step="any" name="waste_material_percentage" form="estimateForm" value="{{ $calcWastePct }}" oninput="calculateTotal()" style="width: 70px; border: none; font-size: 0.9rem; outline: none; text-align: right; background: transparent; color: #0f766e; font-weight: bold; margin-right: 4px;">
                                             <span style="color: #94a3b8; font-size: 0.85rem;">%</span>
                                         </div>
-                                        <div style="margin-top: 4px; color: #64748b; font-size: 0.75rem;">+$<span id="wasteAmountDisplay">{{ number_format((float)($email->waste_material_amount ?: 0), 2) }}</span></div>
+                                        <div style="margin-top: 4px; color: #64748b; font-size: 0.75rem;">+$<span id="wasteAmountDisplay">{{ cmoney((float)($email->waste_material_amount ?: 0)) }}</span></div>
                                     </td>
                                 </tr>
                                 <tr style="background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 100%); border-top: 1px dashed #cbd5e1;">
                                     <td style="padding: 1.1rem 1.5rem; text-align: right; font-weight: 700; color: #334155; font-size: 0.9rem; letter-spacing: 0.01em;">Total Estimated Price:</td>
                                     <td style="padding: 1.1rem 1.5rem; text-align: right; color: var(--primary-color); font-size: 1.3rem; font-weight: 900;">
                                         <span style="display:inline-flex; align-items:center; gap:0.35rem; background:#ffffff; border:1px solid #c7d2fe; padding:0.45rem 0.85rem; border-radius:999px; box-shadow:0 6px 14px rgba(var(--primary-rgb), 0.08);">
-                                            <span style="font-size:0.9rem; color:var(--primary-purple);">$</span><span id="totalDisplay">{{ number_format((float)$email->estimated_price, 2) }}</span>
+                                            <span style="font-size:0.9rem; color:var(--primary-purple);">$</span><span id="totalDisplay">{{ cmoney((float)$email->estimated_price) }}</span>
                                         </span>
                                     </td>
                                 </tr>
@@ -372,8 +372,8 @@
                                                 <tbody>
                                                     <tr style="background:#ffffff; border-bottom:1px solid #e5e7eb;">
                                                         <td style="padding:0.75rem; font-weight:800; color:#334155;">{{ (int)($email->quantity ?: 1) }}</td>
-                                                        <td style="padding:0.75rem; font-weight:900; color:#111827;">$<span id="tierOption1UnitDisplay">{{ (int)($email->quantity ?: 1) > 0 ? number_format((float)$email->estimated_price / (int)($email->quantity ?: 1), 2) : '0.00' }}</span></td>
-                                                        <td style="padding:0.75rem; font-weight:900; color:#111827;">$<span id="tierOption1Display">{{ number_format((float)$email->estimated_price, 2) }}</span></td>
+                                                        <td style="padding:0.75rem; font-weight:900; color:#111827;">$<span id="tierOption1UnitDisplay">{{ (int)($email->quantity ?: 1) > 0 ? cmoney((float)$email->estimated_price / (int)($email->quantity ?: 1)) : '0.00' }}</span></td>
+                                                        <td style="padding:0.75rem; font-weight:900; color:#111827;">$<span id="tierOption1Display">{{ cmoney((float)$email->estimated_price) }}</span></td>
                                                     </tr>
                                                     @for($i = 1; $i < 3; $i++)
                                                         <tr style="background:{{ $i % 2 ? '#f9fafb' : '#ffffff' }}; border-bottom:1px solid #e5e7eb;">
@@ -387,7 +387,7 @@
                                                                 </div>
                                                             </td>
                                                             <td style="padding:0.6rem; font-weight:900; color:#111827;">
-                                                                $<span class="tier-total-price">{{ number_format((float)$defaultOptionPrices[$i]['price'], 2) }}</span>
+                                                                $<span class="tier-total-price">{{ cmoney((float)$defaultOptionPrices[$i]['price']) }}</span>
                                                                 <input type="hidden" name="tier_prices[]" form="estimateForm" value="{{ $defaultOptionPrices[$i]['price'] }}">
                                                             </td>
                                                         </tr>

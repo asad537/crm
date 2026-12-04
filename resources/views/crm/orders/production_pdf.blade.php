@@ -40,7 +40,7 @@
         <tr><td class="k">Date</td><td class="v">{{ $d($brief->brief_date) }}</td><td class="k">Production Type</td><td class="v">{{ $brief->productionTypeLabel() }}</td></tr>
         <tr><td class="k">Job Number</td><td class="v">{{ $brief->job_number }}</td><td class="k">Job Type</td><td class="v">{{ $brief->job_type }}</td></tr>
         <tr><td class="k">Client Name</td><td class="v">{{ $brief->client_name }}</td><td class="k">Enquiry #</td><td class="v">{{ $order->enquiry_number ?: '—' }}</td></tr>
-        <tr><td class="k">Sales Person</td><td class="v">{{ $order->sales_person ?: ($order->user_name ?: '—') }}</td><td class="k">Invoice / Amount</td><td class="v">{{ $label }} &middot; {{ strtoupper($order->currency ?: 'USD') }} {{ number_format((float) $order->total, 2) }} ({{ strtoupper($order->invoice_status) }})</td></tr>
+        <tr><td class="k">Sales Person</td><td class="v">{{ $order->sales_person ?: ($order->user_name ?: '—') }}</td><td class="k">Invoice / Amount</td><td class="v">{{ $label }} &middot; {{ strtoupper($order->currency ?: 'USD') }} {{ cmoney((float) $order->total) }} ({{ strtoupper($order->invoice_status) }})</td></tr>
     </table>
 
     <div class="bar">Product Description</div>

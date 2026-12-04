@@ -148,9 +148,9 @@ class BankAccountController extends Controller
             $unclearedIn = (float) $pending->sum('in');
             $unclearedOut = (float) $pending->sum('out');
             \App\CrmBankReconciliation::create([
-                'bank_account_id' => $account->id, 'statement_date' => $date->toDateString(), 'statement_balance' => round((float) $data['statement_balance'], 2),
-                'book_balance' => round($book, 2), 'uncleared_in' => round($unclearedIn, 2), 'uncleared_out' => round($unclearedOut, 2),
-                'difference' => round((float) $data['statement_balance'] - ($book - $unclearedIn + $unclearedOut), 2),
+                'bank_account_id' => $account->id, 'statement_date' => $date->toDateString(), 'statement_balance' => round((float) $data['statement_balance'], 8),
+                'book_balance' => round($book, 8), 'uncleared_in' => round($unclearedIn, 8), 'uncleared_out' => round($unclearedOut, 8),
+                'difference' => round((float) $data['statement_balance'] - ($book - $unclearedIn + $unclearedOut), 8),
                 'note' => $data['note'] ?? null, 'created_by' => Auth::guard('crm')->id(),
             ]);
         });
@@ -203,7 +203,7 @@ class BankAccountController extends Controller
             'note' => 'nullable|string|max:500',
         ], ['from_account_id.different' => 'Pick two different accounts.']);
         abort_unless(CrmBankAccount::validIdOrNull($data['from_account_id']) && CrmBankAccount::validIdOrNull($data['to_account_id']), 422, 'Unknown account.');
-        $transfer = CrmBankTransfer::create(array_merge($data, ['amount' => round((float) $data['amount'], 2), 'created_by' => Auth::guard('crm')->id()]));
+        $transfer = CrmBankTransfer::create(array_merge($data, ['amount' => round((float) $data['amount'], 8), 'created_by' => Auth::guard('crm')->id()]));
         $transfer->load(['from', 'to']);
 
         return back()->with('success', number_format((float) $transfer->amount, 2) . ' moved from ' . $transfer->from->name . ' to ' . $transfer->to->name . '.');
@@ -237,7 +237,7 @@ class BankAccountController extends Controller
         ]);
         $data['auto_methods'] = array_values(array_unique($data['auto_methods'] ?? []));
         $data['is_active'] = $request->boolean('is_active');
-        $data['opening_balance'] = round((float) $data['opening_balance'], 2);
+        $data['opening_balance'] = round((float) $data['opening_balance'], 8);
 
         return $data;
     }

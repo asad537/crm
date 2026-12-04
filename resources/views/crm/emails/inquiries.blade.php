@@ -154,11 +154,11 @@
                 @if(count($offerOptions))
                     <div class="iq-offers">
                         @foreach($offerOptions as $offer)
-                            <span class="iq-offer"><em>{{ number_format((float)($offer['quantity'] ?? 0)) }} pcs</em><span>{{ $offerCurrency }} {{ number_format((float)($offer['price'] ?? 0),2) }}</span></span>
+                            <span class="iq-offer"><em>{{ number_format((float)($offer['quantity'] ?? 0)) }} pcs</em><span>{{ $offerCurrency }} {{ cmoney((float)($offer['price'] ?? 0)) }}</span></span>
                         @endforeach
                     </div>
                 @elseif($inquiry->price_offered !== null)
-                    <strong>{{ $offerCurrency }} {{ number_format($inquiry->price_offered,2) }}</strong>
+                    <strong>{{ $offerCurrency }} {{ cmoney($inquiry->price_offered) }}</strong>
                 @elseif($__iqMulti)
                     <div class="iq-offers">@foreach($__iqProducts as $__ip)@foreach(($__ip->quantities ?: []) as $qty)<span class="iq-offer"><em>{{ \Illuminate\Support\Str::limit($__ip->product_name, 10) }} · {{ number_format($qty) }} pcs</em><span>Price pending</span></span>@endforeach @endforeach</div>
                 @else
@@ -297,11 +297,11 @@
                             @if(count($offerOptions))
                                 <div class="iq-offers">
                                     @foreach($offerOptions as $offer)
-                                        <span class="iq-offer"><em>{{ number_format((float)($offer['quantity'] ?? 0)) }} pcs</em><span>{{ $offerCurrency }} {{ number_format((float)($offer['price'] ?? 0),2) }}<small>{{ $offerCurrency }} {{ number_format((float)($offer['unit_price'] ?? 0),4) }} per pc</small></span></span>
+                                        <span class="iq-offer"><em>{{ number_format((float)($offer['quantity'] ?? 0)) }} pcs</em><span>{{ $offerCurrency }} {{ cmoney((float)($offer['price'] ?? 0)) }}<small>{{ $offerCurrency }} {{ number_format((float)($offer['unit_price'] ?? 0),4) }} per pc</small></span></span>
                                     @endforeach
                                 </div>
                             @elseif($inquiry->price_offered !== null)
-                                <strong>{{ $offerCurrency }} {{ number_format($inquiry->price_offered,2) }}</strong>
+                                <strong>{{ $offerCurrency }} {{ cmoney($inquiry->price_offered) }}</strong>
                             @else
                                 <span class="iq-muted">Not provided</span>
                             @endif

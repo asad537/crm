@@ -123,7 +123,7 @@ class GoogleDocumentAiInvoiceService
             $invoice['items'][] = ['category' => 'Other', 'item_name' => 'Invoice total', 'quantity' => 1, 'unit' => 'Pieces', 'line_total' => $invoice['document_total']];
         }
         if (!empty($invoice['subtotal']) && !empty($invoice['tax_amount'])) {
-            $invoice['vat_percentage'] = round($invoice['tax_amount'] * 100 / $invoice['subtotal'], 2);
+            $invoice['vat_percentage'] = round($invoice['tax_amount'] * 100 / $invoice['subtotal'], 8);
         }
         return $invoice;
     }
@@ -140,7 +140,7 @@ class GoogleDocumentAiInvoiceService
             if ($type === 'unit_price') $item['unit_price'] = $this->moneyValue($property, $value);
             if (in_array($type, ['amount', 'total_price'])) $item['line_total'] = $this->moneyValue($property, $value);
         }
-        if (!$item['line_total'] && !empty($item['unit_price'])) $item['line_total'] = round($item['quantity'] * $item['unit_price'], 2);
+        if (!$item['line_total'] && !empty($item['unit_price'])) $item['line_total'] = round($item['quantity'] * $item['unit_price'], 8);
         return $item;
     }
 

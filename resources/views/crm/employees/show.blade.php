@@ -2,7 +2,7 @@
 @section('title', $employee->name . ' - Ledger')
 @section('content')
 @php
-    $fmt = fn ($v) => ((float) $v < -0.004 ? '- ' . number_format(abs((float) $v), 2) : number_format((float) $v, 2));
+    $fmt = fn ($v) => ((float) $v < -0.004 ? '- ' . cmoney(abs((float) $v)) : cmoney((float) $v));
 @endphp
 
 @include('crm.general_ledger._styles')
@@ -23,7 +23,7 @@
         <div class="gl-stat red"><div class="gl-stat-top"><span class="gl-ico red"><i class="fas fa-arrow-up"></i></span><span class="gl-k">Advances Given</span></div>
             <div class="gl-v">{{ $fmt($advanced) }} <small>AED</small></div><div class="gl-note">open advance {{ $fmt($employee->advanceBalance()) }}</div></div>
         <div class="gl-stat {{ $balance < -0.004 ? 'red' : '' }}"><div class="gl-stat-top"><span class="gl-ico brand"><i class="fas fa-wallet"></i></span><span class="gl-k">Balance</span></div>
-            <div class="gl-v">{{ number_format(abs($balance), 2) }} <small>AED</small></div>
+            <div class="gl-v">{{ cmoney(abs($balance)) }} <small>AED</small></div>
             <div class="gl-note">{{ abs($balance) <= 0.004 ? 'settled' : ($balance > 0 ? 'company owes the employee' : 'employee owes the company') }}</div></div>
     </div>
 

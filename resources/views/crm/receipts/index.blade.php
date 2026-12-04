@@ -2,7 +2,7 @@
 @section('title', 'Receipts')
 @section('content')
 @php
-    $fmt = function ($value) { return number_format((float) $value, 2); };
+    $fmt = function ($value) { return cmoney((float) $value); };
     $isFiltered = $filters['search'] !== '' || $filters['date_from'] || $filters['date_to'] || $filters['source'] || $filters['method'] || $filters['customer'];
     $sourceTone = ['invoice' => 't-rec', 'opening' => 'part', 'sale' => 'ok', 'income' => 't-pay', 'direct' => 'ok', 'account' => 't-rec'];
 @endphp

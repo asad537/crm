@@ -1651,7 +1651,7 @@
                                     style="font-size:0.7rem;font-weight:700;color:#6ee7b7;text-transform:uppercase;letter-spacing:0.05em;">
                                     Unit Price</div>
                                 <div style="font-size:1.2rem;font-weight:800;color:#065f46;">
-                                    ${{ number_format($email->order_price ?? 0, 2) }}</div>
+                                    ${{ cmoney($email->order_price ?? 0) }}</div>
                             </div>
                             <div style="background:white;border-radius:10px;padding:0.75rem;border:1px solid #a7f3d0;">
                                 <div
@@ -1666,7 +1666,7 @@
                                     style="font-size:0.7rem;font-weight:700;color:#6ee7b7;text-transform:uppercase;letter-spacing:0.05em;">
                                     Total Value</div>
                                 <div style="font-size:1.2rem;font-weight:800;color:#065f46;">
-                                    ${{ number_format(($email->order_price ?? 0) * ($email->order_quantity ?? 0), 2) }}</div>
+                                    ${{ cmoney(($email->order_price ?? 0) * ($email->order_quantity ?? 0)) }}</div>
                             </div>
                             <div style="background:white;border-radius:10px;padding:0.75rem;border:1px solid #a7f3d0;">
                                 <div
@@ -2060,7 +2060,7 @@
                                     <label style="display:block;font-size:0.85rem;font-weight:600;color:#1e293b;margin-bottom:0.5rem;">Selected Quantity Option</label>
                                     <select class="sales-order-select" id="sales_order_option_bottom" name="estimate_option_index" style="width:100%;padding:0.75rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.95rem;outline:none;">
                                         @foreach($salesOrderQuantityOptions as $idx => $option)
-                                            <option value="{{ $idx }}" data-floor="{{ (float)($option['team_lead_price'] ?? $option['price'] ?? 0) }}" data-offer="{{ (float)($option['price'] ?? 0) }}" data-qty="{{ (int)($option['quantity'] ?? 0) }}">{{ number_format((int)($option['quantity'] ?? 0)) }} pcs — {{ $salesOrderCurrency }} {{ number_format((float)($option['price'] ?? 0), 2) }}</option>
+                                            <option value="{{ $idx }}" data-floor="{{ (float)($option['team_lead_price'] ?? $option['price'] ?? 0) }}" data-offer="{{ (float)($option['price'] ?? 0) }}" data-qty="{{ (int)($option['quantity'] ?? 0) }}">{{ number_format((int)($option['quantity'] ?? 0)) }} pcs — {{ $salesOrderCurrency }} {{ cmoney((float)($option['price'] ?? 0)) }}</option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -2410,7 +2410,7 @@
                                         <div style="background: linear-gradient(180deg, #1e293b 0%, #111827 100%); color: white; padding: 16px; flex: 1; display: flex; flex-direction: column; justify-content: center; position: relative; text-align: center;">
                                             <div style="color: #8dc63f; font-size: 1rem; margin-bottom: 4px;"><i class="fas fa-star"></i></div>
                                             <div style="font-size: 0.82rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; opacity: 0.95;">Special Discount</div>
-                                            <div style="font-size: 1.25rem; font-weight: 800; color: #8dc63f;">-${{ number_format($email->discount, 2) }}</div>
+                                            <div style="font-size: 1.25rem; font-weight: 800; color: #8dc63f;">-${{ cmoney($email->discount) }}</div>
                                         </div>
                                     </div>
                                 @endif
@@ -2421,7 +2421,7 @@
                                 <div class="summary-box" style="display: flex; flex-direction: column; gap: 14px; margin-top: 14px; padding: 18px; text-align: center;">
                                     <div>
                                         <div class="section-title">Final Estimated Price</div>
-                                        <div class="value">${{ number_format((float)$email->estimated_price, 2) }}</div>
+                                        <div class="value">${{ cmoney((float)$email->estimated_price) }}</div>
                                     </div>
                                     @if(count($quantityOptions) > 0)
                                         <div style="display:grid; grid-template-columns:1fr; gap:8px; text-align:left;">
@@ -2433,8 +2433,8 @@
                                                 @endphp
                                                 <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; padding:10px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px;">
                                                     <span style="font-size:0.82rem; font-weight:800; color:#475569;">{{ number_format((int)($option['quantity'] ?? 0)) }} pcs</span>
-                                                    <span style="font-size:0.88rem; font-weight:900; color:#334155;">${{ number_format((float)$optionUnitPrice, 2) }}/unit</span>
-                                                    <span style="font-size:0.98rem; font-weight:900; color:#0f172a;">${{ number_format((float)($option['price'] ?? 0), 2) }}</span>
+                                                    <span style="font-size:0.88rem; font-weight:900; color:#334155;">${{ cmoney((float)$optionUnitPrice) }}/unit</span>
+                                                    <span style="font-size:0.98rem; font-weight:900; color:#0f172a;">${{ cmoney((float)($option['price'] ?? 0)) }}</span>
                                                 </div>
                                             @endforeach
                                         </div>
@@ -2466,13 +2466,13 @@
                                                     @foreach($email->estimate_breakdown as $item)
                                                     <div style="background: #f8fafc; padding: 14px 15px; border-radius: 12px; border: 1px solid #e2e8f0; border-left: 4px solid #8dc63f; flex: 1 1 calc(50% - 15px); min-width: 200px; box-sizing: border-box;">
                                                         <div style="font-size: 0.8rem; color: #64748b; text-transform: uppercase; font-weight: bold; margin-bottom: 4px;">{{ $item['name'] }}</div>
-                                                        <div style="font-size: 1.1rem; font-weight: 800; color: #0f172a;">${{ number_format((float)$item['price'], 2) }}</div>
+                                                        <div style="font-size: 1.1rem; font-weight: 800; color: #0f172a;">${{ cmoney((float)$item['price']) }}</div>
                                                     </div>
                                                     @endforeach
                                                 @else
                                                     <div style="background: #f8fafc; padding: 14px 15px; border-radius: 12px; border: 1px solid #e2e8f0; border-left: 4px solid #8dc63f; width: 100%;">
                                                         <div style="font-size: 0.8rem; color: #64748b; text-transform: uppercase; font-weight: bold; margin-bottom: 4px;">General Estimate</div>
-                                                        <div style="font-size: 1.1rem; font-weight: 800; color: #0f172a;">${{ number_format((float)$email->estimated_price, 2) }}</div>
+                                                        <div style="font-size: 1.1rem; font-weight: 800; color: #0f172a;">${{ cmoney((float)$email->estimated_price) }}</div>
                                                     </div>
                                                 @endif
                                             </div>
@@ -2495,7 +2495,7 @@
                                             <div style="background: #f1f5f9; padding: 22px; border-radius: 16px; margin-bottom: 18px; border: 1px solid #e2e8f0;">
                                                 <div style="display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 1.1rem;">
                                                     <span style="color: #475569; font-weight: 600;">Unit Price (Subtotal)</span>
-                                                    <strong style="color: #1e293b;">${{ number_format($subtotal, 2) }}</strong>
+                                                    <strong style="color: #1e293b;">${{ cmoney($subtotal) }}</strong>
                                                 </div>
                                                 <div style="display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 1.1rem; {{ $discount == 0 ? 'border-bottom: 1px solid #cbd5e1; padding-bottom: 15px;' : '' }}">
                                                     <span style="color: #475569; font-weight: 600;">Order Quantity</span>
@@ -2504,8 +2504,8 @@
 
                                                 @if($wasteMaterialAmount > 0)
                                                 <div style="display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 1.1rem; color: #0f766e;">
-                                                    <span style="font-weight: 600;">Waste Material ({{ rtrim(rtrim(number_format($wasteMaterialPct, 2), '0'), '.') }}%)</span>
-                                                    <strong>+${{ number_format($wasteMaterialAmount, 2) }}</strong>
+                                                    <span style="font-weight: 600;">Waste Material ({{ rtrim(rtrim(cmoney($wasteMaterialPct), '0'), '.') }}%)</span>
+                                                    <strong>+${{ cmoney($wasteMaterialAmount) }}</strong>
                                                 </div>
                                                 @endif
 
@@ -2523,14 +2523,14 @@
                                                     <div style="background: linear-gradient(180deg, #1e293b 0%, #111827 100%); color: white; padding: 16px; flex: 1; display: flex; flex-direction: column; justify-content: center; position: relative; text-align: center;">
                                                         <div style="color: #8dc63f; font-size: 1rem; margin-bottom: 4px;"><i class="fas fa-star"></i></div>
                                                         <div style="font-size: 0.82rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; opacity: 0.95;">Special Discount</div>
-                                                        <div style="font-size: 1.25rem; font-weight: 800; color: #8dc63f;">-${{ number_format($discount, 2) }}</div>
+                                                        <div style="font-size: 1.25rem; font-weight: 800; color: #8dc63f;">-${{ cmoney($discount) }}</div>
                                                     </div>
                                                 </div>
                                                 @endif
                                                 
                                                 <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed #cbd5e1; padding-top: 15px;">
                                                     <span style="color: #0f172a; font-size: 1.2rem; font-weight: 800;">Gross Total</span>
-                                                    <strong style="color: #0f172a; font-size: 1.4rem;">${{ number_format($grossTotal + $wasteMaterialAmount - $discount, 2) }}</strong>
+                                                    <strong style="color: #0f172a; font-size: 1.4rem;">${{ cmoney($grossTotal + $wasteMaterialAmount - $discount) }}</strong>
                                                 </div>
                                             </div>
                                             @php
@@ -2550,8 +2550,8 @@
                                                     @endphp
                                                     <div style="display:grid; grid-template-columns:1fr 1fr 1fr; padding:9px 0; border-top:1px solid #f1f5f9;">
                                                         <span style="font-weight:700; color:#475569;">{{ number_format((int)($option['quantity'] ?? 0)) }} pcs</span>
-                                                        <strong style="color:#334155;">${{ number_format((float)$optionUnitPrice, 2) }}</strong>
-                                                        <strong style="color:#0f172a; text-align:right;">${{ number_format((float)($option['price'] ?? 0), 2) }}</strong>
+                                                        <strong style="color:#334155;">${{ cmoney((float)$optionUnitPrice) }}</strong>
+                                                        <strong style="color:#0f172a; text-align:right;">${{ cmoney((float)($option['price'] ?? 0)) }}</strong>
                                                     </div>
                                                 @endforeach
                                             </div>
@@ -2624,7 +2624,7 @@
                                                             <td width="50%" valign="top" style="width: 50%; padding: 7px;">
                                                                 <div style="background: #f8fafc; padding: 15px; border-radius: 8px; border-left: 3px solid #8dc63f; box-sizing: border-box;">
                                                                     <div style="font-size: 0.8rem; color: #64748b; text-transform: uppercase; font-weight: bold; margin-bottom: 4px;">{{ $item['name'] }}</div>
-                                                                    <div style="font-size: 1.1rem; font-weight: 800; color: #0f172a;">${{ number_format((float)$item['price'], 2) }}</div>
+                                                                    <div style="font-size: 1.1rem; font-weight: 800; color: #0f172a;">${{ cmoney((float)$item['price']) }}</div>
                                                                 </div>
                                                             </td>
                                                             @php $breakdownCount++; @endphp
@@ -2640,7 +2640,7 @@
                                                             <td width="100%" style="padding: 7px;">
                                                                 <div style="background: #f8fafc; padding: 15px; border-radius: 8px; border-left: 3px solid #8dc63f; width: 100%;">
                                                                     <div style="font-size: 0.8rem; color: #64748b; text-transform: uppercase; font-weight: bold; margin-bottom: 4px;">General Estimate</div>
-                                                                    <div style="font-size: 1.1rem; font-weight: 800; color: #0f172a;">${{ number_format((float)$email->estimated_price, 2) }}</div>
+                                                                    <div style="font-size: 1.1rem; font-weight: 800; color: #0f172a;">${{ cmoney((float)$email->estimated_price) }}</div>
                                                                 </div>
                                                             </td>
                                                         </tr>
@@ -2664,7 +2664,7 @@
                                         html += `
                                                     <table width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; min-width: 100%; margin-bottom: 15px;">
                                                         <tr>
-                                                            <td width="50%" align="left" style="color: #0f766e; font-weight: 700; font-size: 1.05rem; width: 50%;">Waste Material ({{ rtrim(rtrim(number_format($jsWasteMaterialPct, 2), '0'), '.') }}%)</td>
+                                                            <td width="50%" align="left" style="color: #0f766e; font-weight: 700; font-size: 1.05rem; width: 50%;">Waste Material ({{ rtrim(rtrim(cmoney($jsWasteMaterialPct), '0'), '.') }}%)</td>
                                                             <td width="50%" align="right" style="color: #0f766e; font-weight: bold; font-size: 1.05rem; width: 50%; text-align: right;">+$${({{ $jsWasteMaterialAmount }}).toFixed(2)}</td>
                                                         </tr>
                                                     </table>`;
@@ -2719,8 +2719,8 @@
                                                             @endphp
                                                             <tr>
                                                                 <td width="33%" align="left" style="padding:8px 0; color:#475569; font-weight:700; border-top:1px solid #f1f5f9;">{{ number_format((int)($option['quantity'] ?? 0)) }}</td>
-                                                                <td width="33%" align="left" style="padding:8px 0; color:#334155; font-weight:900; border-top:1px solid #f1f5f9;">${{ number_format((float)$optionUnitPrice, 2) }}</td>
-                                                                <td width="34%" align="right" style="padding:8px 0; color:#0f172a; font-weight:900; text-align:right; border-top:1px solid #f1f5f9;">${{ number_format((float)($option['price'] ?? 0), 2) }}</td>
+                                                                <td width="33%" align="left" style="padding:8px 0; color:#334155; font-weight:900; border-top:1px solid #f1f5f9;">${{ cmoney((float)$optionUnitPrice) }}</td>
+                                                                <td width="34%" align="right" style="padding:8px 0; color:#0f172a; font-weight:900; text-align:right; border-top:1px solid #f1f5f9;">${{ cmoney((float)($option['price'] ?? 0)) }}</td>
                                                             </tr>
                                                             @endforeach
                                                         </table>
@@ -2804,7 +2804,7 @@
                                                     <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #1e293b; margin-bottom: 0.5rem;">Selected Quantity Option</label>
                                                     <select class="sales-order-select" id="sales_order_option" name="estimate_option_index" style="width: 100%; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; outline: none;">
                                                         @foreach($salesOrderQuantityOptions as $idx => $option)
-                                                            <option value="{{ $idx }}" data-floor="{{ (float)($option['team_lead_price'] ?? $option['price'] ?? 0) }}" data-offer="{{ (float)($option['price'] ?? 0) }}" data-qty="{{ (int)($option['quantity'] ?? 0) }}">{{ number_format((int)($option['quantity'] ?? 0)) }} pcs — {{ $salesOrderCurrency }} {{ number_format((float)($option['price'] ?? 0), 2) }}</option>
+                                                            <option value="{{ $idx }}" data-floor="{{ (float)($option['team_lead_price'] ?? $option['price'] ?? 0) }}" data-offer="{{ (float)($option['price'] ?? 0) }}" data-qty="{{ (int)($option['quantity'] ?? 0) }}">{{ number_format((int)($option['quantity'] ?? 0)) }} pcs — {{ $salesOrderCurrency }} {{ cmoney((float)($option['price'] ?? 0)) }}</option>
                                                         @endforeach
                                                     </select>
                                                 </div>

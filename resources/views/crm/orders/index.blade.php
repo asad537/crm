@@ -450,9 +450,9 @@
                 <div style="font-size:.7rem;color:#64748b;margin-top:4px;">{{ $sale->payment_status }}</div>
             </td>
             <td><span class="qty-badge">{{ $sale->quantity === null ? '—' : number_format((float) $sale->quantity, 0) }}</span></td>
-            <td><span class="total-val">{{ $sale->currency ?: $__wsCur }} {{ number_format((float) $sale->total_amount, 2) }}</span></td>
-            <td>{{ number_format((float) $sale->paid_amount, 2) }}</td>
-            <td>{{ number_format((float) $sale->balance_amount, 2) }}</td>
+            <td><span class="total-val">{{ $sale->currency ?: $__wsCur }} {{ cmoney((float) $sale->total_amount) }}</span></td>
+            <td>{{ cmoney((float) $sale->paid_amount) }}</td>
+            <td>{{ cmoney((float) $sale->balance_amount) }}</td>
             <td><span class="date-val">{{ optional($sale->order_date)->format('M d, Y') ?: '—' }}</span></td>
             <td style="white-space:nowrap;">
                 <a href="{{ route('crm.customer_sales.index', ['customer_id' => $sale->customer_id, 'search' => $sale->order_number]) }}" class="btn-invoice">View</a>
@@ -549,9 +549,9 @@
                 </td>
                 <td>
                     <span class="total-val">
-                        {{ $order->invoice_currency ?: $__wsCur }} {{ number_format($order->orderInvoiceTotal(), 2) }}
+                        {{ $order->invoice_currency ?: $__wsCur }} {{ cmoney($order->orderInvoiceTotal()) }}
                     </span>
-                    <div style="font-size:.7rem;color:#64748b">Received {{ number_format($order->orderReceivedTotal(), 2) }} · Balance {{ number_format($order->orderBalanceDue(), 2) }}</div>
+                    <div style="font-size:.7rem;color:#64748b">Received {{ cmoney($order->orderReceivedTotal()) }} · Balance {{ cmoney($order->orderBalanceDue()) }}</div>
                 </td>
                 <td>
                     <span class="agent-pill">
@@ -603,7 +603,7 @@
                 </td>
                 <td>
                     <span class="tfoot-total">
-                        {{ $__wsCur }} {{ number_format($orders->sum(fn($o) => ($o->order_price ?? 0) * ($o->order_quantity ?? 0)), 2) }}
+                        {{ $__wsCur }} {{ cmoney($orders->sum(fn($o) => ($o->order_price ?? 0) * ($o->order_quantity ?? 0))) }}
                     </span>
                 </td>
                 <td colspan="3"></td>

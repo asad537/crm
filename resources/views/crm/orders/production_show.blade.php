@@ -40,7 +40,7 @@
         </div>
     </div>
     <div class="ps-hero">
-        <div><h2><i class="fas fa-industry"></i> Production Job {{ $brief->job_number }}</h2><div class="sub">Sent {{ optional($brief->sent_at)->format('d M Y H:i') }} by {{ optional($brief->sender)->name ?: '—' }} · Order {{ $label }} · {{ strtoupper($order->currency ?: 'USD') }} {{ number_format((float) $order->total, 2) }} · {{ strtoupper($order->invoice_status) }}</div></div>
+        <div><h2><i class="fas fa-industry"></i> Production Job {{ $brief->job_number }}</h2><div class="sub">Sent {{ optional($brief->sent_at)->format('d M Y H:i') }} by {{ optional($brief->sender)->name ?: '—' }} · Order {{ $label }} · {{ strtoupper($order->currency ?: 'USD') }} {{ cmoney((float) $order->total) }} · {{ strtoupper($order->invoice_status) }}</div></div>
         <div style="display:flex;gap:.4rem;flex-wrap:wrap"><span class="chip"><i class="fas fa-print"></i> {{ $brief->productionTypeLabel() ?: '—' }}</span><span class="chip"><i class="fas fa-bolt"></i> {{ $brief->job_type ?: '—' }}</span><span class="chip"><i class="fas fa-lock"></i> Locked</span></div>
     </div>
 

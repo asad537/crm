@@ -17,12 +17,12 @@
     $logoWhite = $img('thecustomboxes-logo-white.png');
     $paid = strtolower($order->invoice_status ?: '') === 'paid';
     $pays = ['paypal.png', 'master-card.png', 'visa.png', 'american-express.png', 'discover.png', 'ebank-transfer.png'];
-    $money = fn ($v) => $cur . ' ' . number_format((float) $v, 2);
+    $money = fn ($v) => $cur . ' ' . cmoney((float) $v);
     $unit = function ($v) {
         $s = number_format((float) $v, 4, '.', ',');
         if (strpos($s, '.') !== false) {
             $s = rtrim($s, '0');
-            if (strlen(substr($s, strrpos($s, '.') + 1)) < 2) { $s = number_format((float) $v, 2, '.', ','); }
+            if (strlen(substr($s, strrpos($s, '.') + 1)) < 2) { $s = cmoney((float) $v); }
         }
         return $s;
     };

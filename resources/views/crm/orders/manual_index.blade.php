@@ -163,9 +163,9 @@
                 <td>{{ optional($order->invoice_date)->format('d-F-Y') ?: $order->created_at->format('d-F-Y') }}</td>
                 <td>{{ $order->user_name ?: optional($order->creator)->name }}</td>
                 <td>
-                    <strong>{{ $order->currency }} {{ number_format($order->total,2) }}</strong>
+                    <strong>{{ $order->currency }} {{ cmoney($order->total) }}</strong>
                     @if($order->payments->count())
-                        <div class="or-paysum">Paid {{ number_format($order->paidAmount(),2) }} · Due {{ number_format($order->balanceDue(),2) }}</div>
+                        <div class="or-paysum">Paid {{ cmoney($order->paidAmount()) }} · Due {{ cmoney($order->balanceDue()) }}</div>
                     @endif
                 </td>
                 <td>
@@ -183,7 +183,7 @@
                                 <input type="hidden" name="email" value="">
                                 <button type="submit"><i class="fas fa-paper-plane"></i> {{ $order->invoice_sent_at ? 'Resend Invoice' : 'Send Invoice' }}</button>
                             </form>
-                            @php $ppEmail = $order->customerEmail(); $ppAmount = strtoupper($order->currency ?: 'USD').' '.number_format((float)$order->total, 2); $isPaidOrder = $order->invoice_status === 'paid'; @endphp
+                            @php $ppEmail = $order->customerEmail(); $ppAmount = strtoupper($order->currency ?: 'USD').' '.cmoney((float)$order->total); $isPaidOrder = $order->invoice_status === 'paid'; @endphp
                             @if(!$isPaidOrder)
                             <form method="POST" action="{{ route('crm.orders.manual.paypal_request',$order->id) }}" class="or-paypal-form"
                                   data-email="{{ $ppEmail }}" data-amount="{{ $ppAmount }}" data-resend="{{ $order->paypal_sent_at ? 1 : 0 }}">

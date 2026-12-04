@@ -3,7 +3,7 @@
     $brand = 'Al Massa Al Malakiya';
     $company = 'AL MASSA AL MALAKIYA BOXES AND PACKING IND. LLC';
     $address = 'Al Diyar Building 33, 4th Industrial Street, Industrial Area 12, Sharjah, United Arab Emirates';
-    $money = fn ($value) => number_format((float) $value, 2, '.', ',');
+    $money = fn ($value) => cmoney((float) $value);
 @endphp
 <!DOCTYPE html>
 <html lang="en">

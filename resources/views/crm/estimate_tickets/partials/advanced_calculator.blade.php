@@ -1020,7 +1020,7 @@ if (!function_exists('acFormatDualPaperSize')) {
                 $rvTd = 'padding:.45rem .6rem;border-bottom:1px solid #f1f5f9;color:#334155;font-weight:600;';
                 $rvBox = 'border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;flex-shrink:0;background:#fff;';
                 $rvHead = 'padding:.6rem .75rem;font-weight:800;font-size:.82rem;color:var(--primary-purple);background:var(--primary-soft);border-bottom:1px solid var(--primary-soft);';
-                $rvNum = function ($v) { $s = number_format((float)$v, 2, '.', ','); return rtrim(rtrim($s, '0'), '.'); };
+                $rvNum = function ($v) { $s = cmoney((float)$v); return rtrim(rtrim($s, '0'), '.'); };
             @endphp
 
             <div style="{{ $rvBox }}">

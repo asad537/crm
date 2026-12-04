@@ -281,12 +281,12 @@
         </div>
         <div class="summary-cell">
             <div class="sc-label">Total Sale</div>
-            <div class="sc-value v-green">${{ number_format($totalRevenue, 2) }}</div>
+            <div class="sc-value v-green">${{ cmoney($totalRevenue) }}</div>
             <div class="sc-sub">Combined order value</div>
         </div>
         <div class="summary-cell">
             <div class="sc-label">Avg. Order Value</div>
-            <div class="sc-value">${{ $orders->count() > 0 ? number_format($totalRevenue / $orders->count(), 2) : '0.00' }}</div>
+            <div class="sc-value">${{ $orders->count() > 0 ? cmoney($totalRevenue / $orders->count()) : '0.00' }}</div>
             <div class="sc-sub">Per confirmed order</div>
         </div>
     </div>
@@ -319,7 +319,7 @@
                     </td>
                     <td><span class="ptag">{{ $order->product_name ?: 'General' }}</span></td>
                     <td><span class="qchip">{{ number_format($order->order_quantity ?? 0) }}</span></td>
-                    <td class="price-col">${{ number_format($order->order_price ?? 0, 2) }}</td>
+                    <td class="price-col">${{ cmoney($order->order_price ?? 0) }}</td>
                     <td>
                         <span class="agent-col">
                             <span class="ag-dot"></span>
@@ -332,7 +332,7 @@
                             : $order->created_at->format('M d, Y') }}
                     </td>
                     <td class="total-col">
-                        ${{ number_format(($order->order_price ?? 0) * ($order->order_quantity ?? 0), 2) }}
+                        ${{ cmoney(($order->order_price ?? 0) * ($order->order_quantity ?? 0)) }}
                     </td>
                 </tr>
                 @endforeach
@@ -342,7 +342,7 @@
                     <td colspan="7">
                         Grand Total &mdash; {{ $orders->count() }} {{ Str::plural('order', $orders->count()) }}
                     </td>
-                    <td class="grand-val">${{ number_format($totalRevenue, 2) }}</td>
+                    <td class="grand-val">${{ cmoney($totalRevenue) }}</td>
                 </tr>
             </tfoot>
         </table>

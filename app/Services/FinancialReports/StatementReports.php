@@ -50,11 +50,11 @@ trait StatementReports
         $credits = $this->customerCredits($end);
         // Not floored per invoice: what a customer paid beyond one sale (or before its date) is netted against their other sales.
         $owedBy = $this->allIncome()->groupBy(fn ($l) => trim((string) $l->party))
-            ->map(fn ($g) => (float) $g->sum(fn ($l) => round(($l->date->lte($end) ? $l->gross : 0) - $this->paidAsOf($l, $end), 2)));
+            ->map(fn ($g) => (float) $g->sum(fn ($l) => round(($l->date->lte($end) ? $l->gross : 0) - $this->paidAsOf($l, $end), 8)));
         $receivable = 0.0;
         $customerAdvances = 0.0;
         foreach ($owedBy->keys()->merge($credits->keys())->unique() as $customer) {
-            $net = round((float) ($owedBy[$customer] ?? 0) - (float) ($credits[$customer] ?? 0), 2);
+            $net = round((float) ($owedBy[$customer] ?? 0) - (float) ($credits[$customer] ?? 0), 8);
             $net >= 0 ? $receivable += $net : $customerAdvances -= $net;
         }
 
@@ -66,7 +66,7 @@ trait StatementReports
             $given = (float) $employee->advances->filter(fn ($a) => $onOrBefore($a->given_date))->sum('amount');
             $recovered = (float) $employee->payrollLines->filter(fn ($l) => $l->run && in_array($l->run->status, ['approved', 'paid'], true)
                 && $l->run->periodStart()->lte($end))->sum('advance_deduction');
-            $advances += round($given - $recovered, 2);
+            $advances += round($given - $recovered, 8);
         }
 
         $fixedAssets = (float) CrmFixedAsset::get()->filter(fn ($a) => !$a->isAwaitingInvoice() && $onOrBefore($a->purchase_date))->sum(fn ($a) => $a->cost());
@@ -74,7 +74,7 @@ trait StatementReports
         // Vendors: each purchase less its payments by then, less payments made on a vendor's account.
         $vendorOwed = (float) VendorPurchase::with('payments')->get()->filter(fn ($p) => $onOrBefore($p->purchase_date ?: $p->created_at))
             ->sum(fn ($p) => max(0, round((float) $p->total_amount - (float) $p->deduction
-                - (float) $p->payments->filter(fn ($pay) => $onOrBefore($pay->paid_at ?: $pay->created_at))->sum('amount'), 2)));
+                - (float) $p->payments->filter(fn ($pay) => $onOrBefore($pay->paid_at ?: $pay->created_at))->sum('amount'), 8)));
         $onAccount = (float) VendorPurchasePayment::where('workspace_id', CrmWorkspaceContext::id())->whereNull('vendor_purchase_id')->get()
             ->filter(fn ($p) => $onOrBefore($p->paid_at ?: $p->created_at))->sum('amount');
         $vendorPayable = max(0, $vendorOwed - $onAccount);
@@ -83,7 +83,7 @@ trait StatementReports
         // (an overpaid bill, or paid before the bill's date) has an advance: an asset that the next bill uses up.
         $invoiceNet = CrmPurchaseInvoice::with('payments')->get()->groupBy(fn ($i) => $i->vendorKey())
             ->map(fn ($bills) => round((float) $bills->sum(fn ($i) => ($onOrBefore($i->issue_date) ? (float) $i->total : 0)
-                - (float) $i->payments->filter(fn ($p) => $onOrBefore($p->paid_at))->sum('amount')), 2));
+                - (float) $i->payments->filter(fn ($p) => $onOrBefore($p->paid_at))->sum('amount')), 8));
         $invoicePayable = (float) $invoiceNet->filter(fn ($net) => $net > 0)->sum();
         $vendorAdvances = -(float) $invoiceNet->filter(fn ($net) => $net < 0)->sum();
         $salariesPayable = (float) CrmPayrollLine::with('run')
@@ -257,7 +257,7 @@ trait StatementReports
             'cards' => [
                 ['label' => 'Total Debit', 'value' => $debit, 'tone' => 'brand', 'icon' => 'fa-arrow-left'],
                 ['label' => 'Total Credit', 'value' => $credit, 'tone' => 'brand', 'icon' => 'fa-arrow-right'],
-                ['label' => 'Difference', 'value' => round($debit - $credit, 2), 'tone' => abs($debit - $credit) < 0.01 ? 'green' : 'red', 'icon' => 'fa-balance-scale', 'note' => 'should be 0'],
+                ['label' => 'Difference', 'value' => round($debit - $credit, 8), 'tone' => abs($debit - $credit) < 0.01 ? 'green' : 'red', 'icon' => 'fa-balance-scale', 'note' => 'should be 0'],
             ],
             'chart' => null,
             'tables' => [

@@ -122,7 +122,7 @@
                 <tr>
                     <td><strong>{{ ($item['name'] ?? '') === 'Paper Dimensions' ? 'Paper Cost' : ($item['name'] ?? 'Cost Item') }}</strong></td>
                     <td>{{ $item['detail'] ?? '—' }}</td>
-                    <td class="right"><strong>{{ $currency }} {{ number_format((float)($item['price'] ?? 0), 2) }}</strong></td>
+                    <td class="right"><strong>{{ $currency }} {{ cmoney((float)($item['price'] ?? 0)) }}</strong></td>
                 </tr>
             @empty
                 <tr><td colspan="3">No costing data saved yet.</td></tr>
@@ -135,14 +135,14 @@
         <h2>Cost Summary</h2>
         <table class="summary">
             <tr>
-                <td><span class="label">Professional Cost</span><strong>{{ $currency }} {{ number_format($variableCost,2) }}</strong></td>
-                <td><span class="label">Fixed Cost</span><strong>{{ $currency }} {{ number_format($fixedCost,2) }}</strong></td>
-                <td><span class="label">Base Cost</span><strong>{{ $currency }} {{ number_format($baseCost,2) }}</strong></td>
-                <td><span class="label">Waste ({{ number_format((float)$ticket->waste_material_percentage,2) }}%)</span><strong>{{ $currency }} {{ number_format($wasteAmount,2) }}</strong></td>
-                <td><span class="label">Production: Machine, Rent &amp; Power ({{ number_format($productionPercentage,2) }}%)</span><strong>{{ $currency }} {{ number_format($productionAmount,2) }}</strong></td>
-                <td><span class="label">Before VAT</span><strong>{{ $currency }} {{ number_format($productionCost,2) }}</strong></td>
-                <td><span class="label">VAT ({{ number_format($vatPercentage,2) }}%)</span><strong>{{ $currency }} {{ number_format($vatAmount,2) }}</strong></td>
-                <td class="total"><span class="label">Final Price</span><strong>{{ $currency }} {{ number_format($finalCost,2) }}</strong></td>
+                <td><span class="label">Professional Cost</span><strong>{{ $currency }} {{ cmoney($variableCost) }}</strong></td>
+                <td><span class="label">Fixed Cost</span><strong>{{ $currency }} {{ cmoney($fixedCost) }}</strong></td>
+                <td><span class="label">Base Cost</span><strong>{{ $currency }} {{ cmoney($baseCost) }}</strong></td>
+                <td><span class="label">Waste ({{ cmoney((float)$ticket->waste_material_percentage) }}%)</span><strong>{{ $currency }} {{ cmoney($wasteAmount) }}</strong></td>
+                <td><span class="label">Production: Machine, Rent &amp; Power ({{ cmoney($productionPercentage) }}%)</span><strong>{{ $currency }} {{ cmoney($productionAmount) }}</strong></td>
+                <td><span class="label">Before VAT</span><strong>{{ $currency }} {{ cmoney($productionCost) }}</strong></td>
+                <td><span class="label">VAT ({{ cmoney($vatPercentage) }}%)</span><strong>{{ $currency }} {{ cmoney($vatAmount) }}</strong></td>
+                <td class="total"><span class="label">Final Price</span><strong>{{ $currency }} {{ cmoney($finalCost) }}</strong></td>
             </tr>
         </table>
     </div>
@@ -159,11 +159,11 @@
                 @endphp
                 <tr>
                     <td><strong>{{ number_format($option->quantity) }}</strong></td>
-                    <td class="right">{{ $currency }} {{ number_format($selling,2) }}</td>
+                    <td class="right">{{ $currency }} {{ cmoney($selling) }}</td>
                     <td class="right">{{ $currency }} {{ number_format($option->quantity > 0 ? $selling/$option->quantity : 0,4) }}</td>
-                    <td class="right">{{ number_format((float)$option->discount_percentage,2) }}%</td>
-                    <td class="right">{{ $currency }} {{ number_format($discounted,2) }}</td>
-                    <td class="right">{{ $option->offer_price !== null ? $currency.' '.number_format($option->offer_price,2) : '—' }}</td>
+                    <td class="right">{{ cmoney((float)$option->discount_percentage) }}%</td>
+                    <td class="right">{{ $currency }} {{ cmoney($discounted) }}</td>
+                    <td class="right">{{ $option->offer_price !== null ? $currency.' '.cmoney($option->offer_price) : '—' }}</td>
                 </tr>
             @endforeach
             </tbody>

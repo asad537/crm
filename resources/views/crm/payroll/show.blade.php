@@ -2,7 +2,7 @@
 @section('title', $run->periodLabel() . ' Salaries')
 @section('content')
 @php
-    $fmt = function ($value) { return number_format((float) $value, 2); };
+    $fmt = function ($value) { return cmoney((float) $value); };
     $num = function ($value) { $v = (float) $value; return $v == 0 ? '' : rtrim(rtrim(number_format($v, 2, '.', ''), '0'), '.'); };
     $lines = $run->lines;
     $unpaid = $lines->whereNull('paid_at');

@@ -48,7 +48,7 @@ a.dr-card.active{border:2px solid var(--primary-purple);box-shadow:0 0 0 3px var
     @php
         // Each card opens the requests behind its figure below; clicking the open card again shows them all.
         $__cardUrl = fn ($key) => route('crm.demand_requests.index', array_merge(request()->except(['card', 'page']), $key && $key !== $card ? ['card' => $key] : []));
-        $__signed = fn ($v) => $v < -0.009 ? '&minus; ' . number_format(abs($v), 2) : ($v > 0.009 ? '+ ' . number_format($v, 2) : number_format(0, 2));
+        $__signed = fn ($v) => $v < -0.009 ? '&minus; ' . cmoney(abs($v)) : ($v > 0.009 ? '+ ' . cmoney($v) : cmoney(0));
         $__tone = fn ($v) => $v < -0.009 ? '#e11d48' : '#159447';
         $__ao = $summary['account_out'] ?? 0;
         $__co = $summary['company_out'] ?? 0;
@@ -56,8 +56,8 @@ a.dr-card.active{border:2px solid var(--primary-purple);box-shadow:0 0 0 3px var
     @endphp
     <div class="dr-cards">
         <a class="dr-card {{ $card ? '' : 'active' }}" href="{{ $__cardUrl(null) }}" title="Show every request"><span>Total Requests</span><strong>{{ number_format($summary['total']) }}</strong></a>
-        <a class="dr-card {{ $card === 'estimated' ? 'active' : '' }}" href="{{ $__cardUrl('estimated') }}" title="Show the requests with an estimate"><span>Estimated Value</span><strong>{{ number_format($summary['estimated'], 2) }}</strong></a>
-        <a class="dr-card {{ $card === 'paid' ? 'active' : '' }}" href="{{ $__cardUrl('paid') }}" title="Show the requests with payments"><span>Total Paid</span><strong style="color:#159447">{{ number_format($summary['paid'], 2) }}</strong></a>
+        <a class="dr-card {{ $card === 'estimated' ? 'active' : '' }}" href="{{ $__cardUrl('estimated') }}" title="Show the requests with an estimate"><span>Estimated Value</span><strong>{{ cmoney($summary['estimated']) }}</strong></a>
+        <a class="dr-card {{ $card === 'paid' ? 'active' : '' }}" href="{{ $__cardUrl('paid') }}" title="Show the requests with payments"><span>Total Paid</span><strong style="color:#159447">{{ cmoney($summary['paid']) }}</strong></a>
         <a class="dr-card {{ $card === 'account' ? 'active' : '' }}" href="{{ $__cardUrl('account') }}" title="Show the requests with an account balance"><span>Account Balance</span><strong style="color:{{ $__tone($__ao) }}">{!! $__signed($__ao) !!}</strong></a>
         <a class="dr-card {{ $card === 'company' ? 'active' : '' }}" href="{{ $__cardUrl('company') }}" title="Show the completed requests the company still owes on, or overpaid"><span>Company Outstanding</span><strong style="color:{{ $__tone($__co) }}">{!! $__signed($__co) !!}</strong></a>
         <a class="dr-card {{ $card === 'cash' ? 'active' : '' }}" href="{{ $__cardUrl('cash') }}" title="Account outstanding of completed demands, and cash in hand used"><span>Cash in Hand Accounts</span><strong style="color:{{ $__tone($__cih) }}">{!! $__signed($__cih) !!}</strong></a>
@@ -100,20 +100,20 @@ a.dr-card.active{border:2px solid var(--primary-purple);box-shadow:0 0 0 3px var
                     <td>{{ $dr->requested_by ?: ($dr->creator->name ?? '—') }}</td>
                     <td><span class="dr-badge dr-pri-{{ $dr->priority }}">{{ $dr->priority }}</span></td>
                     <td>{{ $dr->items->count() }}</td>
-                    <td class="dr-num2"><strong>{{ number_format($dr->estimated_total, 2) }}</strong></td>
-                    <td class="dr-num2" style="color:#159447;font-weight:750">{{ number_format($dr->paidTotal(), 2) }}</td>
+                    <td class="dr-num2"><strong>{{ cmoney($dr->estimated_total) }}</strong></td>
+                    <td class="dr-num2" style="color:#159447;font-weight:750">{{ cmoney($dr->paidTotal()) }}</td>
                     @php($__ao = $dr->accountOutstanding())
                     @php($__co = $dr->companyOutstanding())
                     <td class="dr-num2" style="font-weight:800;color:{{ $__ao < -0.009 ? '#e11d48' : '#159447' }}" title="Account balance">
-                        @if($__ao < -0.009)&minus; {{ number_format(abs($__ao),2) }}
-                        @elseif($__ao > 0.009)+ {{ number_format($__ao,2) }}
+                        @if($__ao < -0.009)&minus; {{ cmoney(abs($__ao)) }}
+                        @elseif($__ao > 0.009)+ {{ cmoney($__ao) }}
                         @else&#10004;
                         @endif
                         @if($dr->account_funding_tracked && in_array($dr->status, ['Approved', 'Partially Paid', 'Completed']))
-                            <small style="display:block;color:#64748b;font-weight:650">Received {{ number_format($dr->settledTotal(),2) }}</small>
+                            <small style="display:block;color:#64748b;font-weight:650">Received {{ cmoney($dr->settledTotal()) }}</small>
                         @endif
                     </td>
-                    <td class="dr-num2" style="font-weight:800;color:{{ $__co < -0.009 ? '#e11d48' : '#159447' }}" title="Company balance">@if($__co < -0.009)&minus; {{ number_format(abs($__co),2) }}@elseif($__co > 0.009)+ {{ number_format($__co,2) }}@else&#10004;@endif</td>
+                    <td class="dr-num2" style="font-weight:800;color:{{ $__co < -0.009 ? '#e11d48' : '#159447' }}" title="Company balance">@if($__co < -0.009)&minus; {{ cmoney(abs($__co)) }}@elseif($__co > 0.009)+ {{ cmoney($__co) }}@else&#10004;@endif</td>
                     <td>
                         <span class="dr-badge dr-st-{{ str_replace([' ','/'],['-','-'],$dr->status) }}">{{ $dr->status }}</span>
                         @php($__pay = $dr->paymentStatus())

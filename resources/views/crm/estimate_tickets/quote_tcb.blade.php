@@ -103,7 +103,7 @@
                     <td class="spec">{{ $spec[1] }}</td>
                     <td class="num">{{ $price ? number_format($price['quantity']) : '' }}</td>
                     <td class="num">{{ $price ? $symbol.number_format($price['unit'], 3) : '' }}</td>
-                    <td class="num">{{ $price ? $symbol.number_format($price['total'], 2) : '' }}</td>
+                    <td class="num">{{ $price ? $symbol.cmoney($price['total']) : '' }}</td>
                 </tr>
             @endfor
         </tbody>

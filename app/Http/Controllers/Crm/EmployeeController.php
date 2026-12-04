@@ -86,7 +86,7 @@ class EmployeeController extends Controller
 
         $balance = 0.0;
         $rows = $events->sortBy(fn ($e) => [$e->date->timestamp, $e->order])->values()->map(function ($e) use (&$balance) {
-            $balance = round($balance + $e->earned - $e->paid, 2);
+            $balance = round($balance + $e->earned - $e->paid, 8);
             $e->balance = $balance;
 
             return $e;
@@ -195,7 +195,7 @@ class EmployeeController extends Controller
             'notes' => 'nullable|string|max:500',
         ]);
         foreach (self::ALLOWANCE_FIELDS as $field) {
-            $data[$field] = round((float) ($data[$field] ?? 0), 2);
+            $data[$field] = round((float) ($data[$field] ?? 0), 8);
         }
         if ($data['status'] === 'active') $data['left_date'] = null;
 

@@ -2,7 +2,7 @@
 @section('title', 'Bank & Cash Accounts')
 @section('content')
 @php
-    $fmt = fn ($v) => ((float) $v < -0.004 ? '- ' . number_format(abs((float) $v), 2) : number_format((float) $v, 2));
+    $fmt = fn ($v) => ((float) $v < -0.004 ? '- ' . cmoney(abs((float) $v)) : cmoney((float) $v));
     $rows = $balances['accounts'];
     $unassigned = $balances['unassigned'];
 @endphp

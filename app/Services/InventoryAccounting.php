@@ -221,13 +221,13 @@ class InventoryAccounting
     /** Inventory at cost on a date (nothing before the cut-off: stock was a cost when it was bought). */
     public function valueAsOf(Carbon $end): float
     {
-        return round((float) $this->events()->filter(fn ($e) => $e->date->lte($end))->sum('value'), 2);
+        return round((float) $this->events()->filter(fn ($e) => $e->date->lte($end))->sum('value'), 8);
     }
 
     /** Stock taken onto the books without a bill by a date: on hand at the cut-off, plus opening stock added since. */
     public function openingStockAsOf(Carbon $end): float
     {
-        return round((float) $this->events()->whereIn('kind', ['start', 'opening'])->filter(fn ($e) => $e->date->lte($end))->sum('value'), 2);
+        return round((float) $this->events()->whereIn('kind', ['start', 'opening'])->filter(fn ($e) => $e->date->lte($end))->sum('value'), 8);
     }
 
     /** Profit & Loss lines: (object) [date, category, item, movement, kind, amount] (amount = cost; negative = a credit). */
@@ -295,10 +295,10 @@ class InventoryAccounting
                 'note' => trim($invoice->vendor_name . ($invoice->reference ? ' · Inv ' . $invoice->reference : ''))];
             // New quantity in first, then the old one out at its own price: stock never dips below zero on the way.
             if ($qty > 0.0005) {
-                $service->move($item, 'in', $qty, $extra + ['unit_cost' => round($value / $qty, 4), 'reference' => ($hadQty > 0.0005 ? 'Corrected on ' : 'Bought on ') . $invoice->number], $userId);
+                $service->move($item, 'in', $qty, $extra + ['unit_cost' => round($value / $qty, 8), 'reference' => ($hadQty > 0.0005 ? 'Corrected on ' : 'Bought on ') . $invoice->number], $userId);
             }
             if ($hadQty > 0.0005) {
-                $service->move($item, 'out', $hadQty, $extra + ['unit_cost' => round($hadValue / $hadQty, 4), '_revalue' => true,
+                $service->move($item, 'out', $hadQty, $extra + ['unit_cost' => round($hadValue / $hadQty, 8), '_revalue' => true,
                     'reference' => ($qty > 0.0005 ? 'Replaced (bill edited) ' : 'Bill removed ') . $invoice->number], $userId);
             }
         }

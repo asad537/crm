@@ -18,11 +18,11 @@
     <td>{{ $p ? $p->demand_no : '' }}</td>
     <td>{{ $p ? ($p->items->pluck('item_name')->filter()->implode(', ') ?: $p->item_name) : $e->desc }}</td>
     <td>{{ $p ? rtrim(rtrim(number_format($p->quantity,2,'.',''),'0'),'.') : '' }}</td>
-    <td class="money">{{ $e->debit > 0.009 ? number_format($e->debit,2) : '' }}</td>
-    <td class="money credit">{{ $e->credit > 0.009 ? number_format($e->credit,2) : '' }}</td>
-    <td class="money">{{ number_format($e->balance,2) }}</td>
+    <td class="money">{{ $e->debit > 0.009 ? cmoney($e->debit) : '' }}</td>
+    <td class="money credit">{{ $e->credit > 0.009 ? cmoney($e->credit) : '' }}</td>
+    <td class="money">{{ cmoney($e->balance) }}</td>
 </tr>
 @endforeach
-<tr class="tot"><td colspan="7">TOTAL</td><td class="money">{{ number_format($totalDebit,2) }}</td><td class="money">{{ number_format($totalCredit,2) }}</td><td class="money">{{ number_format($ledgerBalance,2) }}</td></tr>
+<tr class="tot"><td colspan="7">TOTAL</td><td class="money">{{ cmoney($totalDebit) }}</td><td class="money">{{ cmoney($totalCredit) }}</td><td class="money">{{ cmoney($ledgerBalance) }}</td></tr>
 </table>
 </body></html>

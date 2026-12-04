@@ -243,7 +243,7 @@
                                 <div class="od-f"><span class="od-l">Qty</span><input class="od-i it-qty" type="number" step="any" name="items[{{ $i }}][qty]" value="{{ $it['qty'] ?? '' }}" oninput="odCalc()"></div>
                                 <div class="od-f"><span class="od-l">Unit Price</span><input class="od-i it-price" type="number" step="any" name="items[{{ $i }}][unit_price]" value="{{ $it['unit_price'] ?? '' }}" oninput="odCalc()"></div>
                                 <div class="od-f"><span class="od-l">Other Charges</span><input class="od-i it-other" type="number" step="any" name="items[{{ $i }}][other_charges]" value="{{ $it['other_charges'] ?? '' }}" oninput="odCalc()"></div>
-                                <div class="od-f"><span class="od-l">Line Total (<span class="od-cur">{{ $cur }}</span>)</span><input class="od-i it-total" type="text" readonly value="{{ isset($it['line_total']) ? number_format($it['line_total'],2) : '0.00' }}"></div>
+                                <div class="od-f"><span class="od-l">Line Total (<span class="od-cur">{{ $cur }}</span>)</span><input class="od-i it-total" type="text" readonly value="{{ isset($it['line_total']) ? cmoney($it['line_total']) : '0.00' }}"></div>
                                 <div class="od-f s2"><span class="od-l">Additional Info</span><input class="od-i" name="items[{{ $i }}][additional_info]" value="{{ $it['additional_info'] ?? '' }}"></div>
                             </div>
                         </div>
@@ -258,14 +258,14 @@
             <div class="od-body">
                 <div class="od-pay">
                     <div class="od-g4">
-                        <div class="od-f"><span class="od-l">Sub Total</span><input class="od-i" id="subTotal" name="_sub_total_display" type="text" readonly value="{{ $o ? number_format($o->sub_total,2) : '0.00' }}"></div>
+                        <div class="od-f"><span class="od-l">Sub Total</span><input class="od-i" id="subTotal" name="_sub_total_display" type="text" readonly value="{{ $o ? cmoney($o->sub_total) : '0.00' }}"></div>
                         <div class="od-f"><span class="od-l">Package Price</span><input class="od-i" id="packagePrice" type="number" step="any" name="package_price" value="{{ $o ? $o->package_price : old('package_price',0) }}" oninput="odCalc()"></div>
                         <div class="od-f"><span class="od-l">Rush Charges</span><input class="od-i" id="rushCharges" type="number" step="any" name="rush_charges" value="{{ $o ? $o->rush_charges : old('rush_charges',0) }}" oninput="odCalc()"></div>
                         <div class="od-f"><span class="od-l">Discount</span><input class="od-i" id="discount" type="number" step="any" name="discount" value="{{ $o ? $o->discount : old('discount',0) }}" oninput="odCalc()"></div>
                     </div>
                     <div class="od-total">
                         <span class="od-l">Grand Total</span>
-                        <div class="od-total-val" id="grandTotal">{{ $o ? number_format($o->total,2) : '0.00' }}</div>
+                        <div class="od-total-val" id="grandTotal">{{ $o ? cmoney($o->total) : '0.00' }}</div>
                         <div class="od-total-cur od-cur">{{ $cur }}</div>
                     </div>
                 </div>

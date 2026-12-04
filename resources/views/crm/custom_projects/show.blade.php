@@ -756,7 +756,7 @@
                     @csrf @method('PATCH')
                     <div style="margin-bottom: 1rem;">
                         <label style="font-size: 0.7rem; font-weight: 800; color: #64748b; text-transform: uppercase;">Unit Price ($)</label>
-                        <input type="number" step="any" name="unit_price" value="{{ number_format((float) $project->sampleOrder->unit_price, 2) }}" class="form-control" style="width: 100%; height: 38px; border-radius: 6px; border: 1px solid #e2e8f0; font-weight: 700; padding: 0 10px;" required>
+                        <input type="number" step="any" name="unit_price" value="{{ cnum($project->sampleOrder->unit_price) }}" class="form-control" style="width: 100%; height: 38px; border-radius: 6px; border: 1px solid #e2e8f0; font-weight: 700; padding: 0 10px;" required>
                     </div>
                     <div style="margin-bottom: 1.5rem;">
                         <label style="font-size: 0.7rem; font-weight: 800; color: #64748b; text-transform: uppercase;">Shipping & Handling ($)</label>
@@ -765,7 +765,7 @@
 
                     <div style="background: #1e293b; color: white; padding: 1.25rem; border-radius: 12px; text-align: center; margin-bottom: 1.25rem;">
                         <div style="font-size: 0.65rem; color: #94a3b8; font-weight: 600; margin-bottom: 2px;">TOTAL AMOUNT</div>
-                        <div style="font-size: 1.5rem; font-weight: 900;">${{ number_format($project->sampleOrder->unit_price * $project->sampleOrder->quantity + $project->sampleOrder->delivery_fee, 2) }}</div>
+                        <div style="font-size: 1.5rem; font-weight: 900;">${{ cmoney($project->sampleOrder->unit_price * $project->sampleOrder->quantity + $project->sampleOrder->delivery_fee) }}</div>
                     </div>
 
                     <button type="submit" style="width: 100%; background: {{ $project->sampleOrder->is_price_provided ? '#10b981' : 'var(--primary-purple)' }}; color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 800; font-size: 0.9rem; cursor: pointer;">
@@ -877,7 +877,7 @@
                                 @csrf @method('PATCH')
                                 <div style="margin-bottom: 1rem;">
                                     <label style="font-size: 0.7rem; font-weight: 800; color: #64748b; text-transform: uppercase;">Unit Price ($)</label>
-                                    <input type="number" step="any" name="unit_price" value="{{ number_format((float) $order->unit_price, 2) }}" class="form-control" style="width: 100%; height: 38px; border-radius: 6px; border: 1px solid #e2e8f0; font-weight: 700; padding: 0 10px;" required>
+                                    <input type="number" step="any" name="unit_price" value="{{ cnum($order->unit_price) }}" class="form-control" style="width: 100%; height: 38px; border-radius: 6px; border: 1px solid #e2e8f0; font-weight: 700; padding: 0 10px;" required>
                                 </div>
                                 <div style="margin-bottom: 1.5rem;">
                                     <label style="font-size: 0.7rem; font-weight: 800; color: #64748b; text-transform: uppercase;">Shipping & Handling ($)</label>
@@ -886,7 +886,7 @@
 
                                 <div style="background: #1e293b; color: white; padding: 1.25rem; border-radius: 12px; text-align: center; margin-bottom: 1.25rem;">
                                     <div style="font-size: 0.65rem; color: #94a3b8; font-weight: 600; margin-bottom: 2px;">TOTAL CONTRACT VALUE</div>
-                                    <div style="font-size: 1.5rem; font-weight: 900;">${{ number_format($order->unit_price * $order->quantity + $order->delivery_fee, 2) }}</div>
+                                    <div style="font-size: 1.5rem; font-weight: 900;">${{ cmoney($order->unit_price * $order->quantity + $order->delivery_fee) }}</div>
                                 </div>
 
                                 <button type="submit" style="width: 100%; background: {{ $order->is_price_provided ? '#10b981' : 'var(--primary-purple)' }}; color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 800; font-size: 0.9rem; cursor: pointer;">

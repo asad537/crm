@@ -108,7 +108,7 @@ class LocalInvoiceOcrService
 
         $tax = $this->lastMoneyMatch('/(?:vat|tax)\s*(?:amount)?\s*[:\-]?\s*(?:AED|USD|EUR|GBP|PKR)?\s*([0-9][0-9,]*(?:\.\d{1,2})?)/i', $text);
         $subtotal = $this->lastMoneyMatch('/(?:sub\s*total|subtotal)\s*[:\-]?\s*(?:AED|USD|EUR|GBP|PKR)?\s*([0-9][0-9,]*(?:\.\d{1,2})?)/i', $text);
-        if ($subtotal !== null && $tax !== null && $subtotal > 0) $invoice['vat_percentage'] = round(($tax * 100) / $subtotal, 2);
+        if ($subtotal !== null && $tax !== null && $subtotal > 0) $invoice['vat_percentage'] = round(($tax * 100) / $subtotal, 8);
 
         return $invoice;
     }

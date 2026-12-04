@@ -1,7 +1,7 @@
 @extends('crm.layout')
 @section('title', 'Reconcile ' . $account->name)
 @section('content')
-@php $fmt = fn ($v) => ((float) $v < -0.004 ? '- ' . number_format(abs((float) $v), 2) : number_format((float) $v, 2)); @endphp
+@php $fmt = fn ($v) => ((float) $v < -0.004 ? '- ' . cmoney(abs((float) $v)) : cmoney((float) $v)); @endphp
 
 @include('crm.general_ledger._styles')
 @include('crm.purchase_invoices._styles')

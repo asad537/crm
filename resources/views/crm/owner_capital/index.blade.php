@@ -2,7 +2,7 @@
 @section('title', "Owner's Capital")
 @section('content')
 @php
-    $fmt = fn ($v) => ((float) $v < -0.004 ? '- ' . number_format(abs((float) $v), 2) : number_format((float) $v, 2));
+    $fmt = fn ($v) => ((float) $v < -0.004 ? '- ' . cmoney(abs((float) $v)) : cmoney((float) $v));
 @endphp
 
 @include('crm.general_ledger._styles')
@@ -50,7 +50,7 @@
                     <button type="button" class="ex-icon oc-edit" title="Edit owner" data-owner="{{ json_encode($owner->formData()) }}" onclick="event.preventDefault(); ocOwnerOpen(JSON.parse(this.dataset.owner))"><i class="fas fa-pen"></i></button>
                     <div class="oc-owner-top">
                         <span class="oc-avatar">{{ strtoupper(mb_substr($owner->name, 0, 1)) }}</span>
-                        <div><h4>{{ $owner->name }}</h4><small>{{ $owner->share_percent !== null ? rtrim(rtrim(number_format((float) $owner->share_percent, 2), '0'), '.') . '% share' : 'Owner' }}{{ $owner->is_active ? '' : ' · inactive' }}</small></div>
+                        <div><h4>{{ $owner->name }}</h4><small>{{ $owner->share_percent !== null ? rtrim(rtrim(cmoney((float) $owner->share_percent), '0'), '.') . '% share' : 'Owner' }}{{ $owner->is_active ? '' : ' · inactive' }}</small></div>
                     </div>
                     <div class="oc-owner-figs">
                         <div><span>Capital In</span><b style="color:#15803d">{{ $fmt($owner->capitalTotal()) }}</b></div>

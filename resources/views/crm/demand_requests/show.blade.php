@@ -100,31 +100,31 @@
         @if($dr->status==='Rejected' && $dr->rejection_reason)<div class="dr-reason"><i class="fas fa-times-circle"></i> {{ $dr->rejection_reason }}</div>@endif
 
         <div class="dr-money">
-            <div class="dr-m dr-m1"><span>Requested</span><strong>{{ number_format($estimated,2) }}</strong></div>
-            <div class="dr-m dr-m2"><span>Vendor Paid</span><strong>{{ number_format($paid,2) }}</strong></div>
+            <div class="dr-m dr-m1"><span>Requested</span><strong>{{ cmoney($estimated) }}</strong></div>
+            <div class="dr-m dr-m2"><span>Vendor Paid</span><strong>{{ cmoney($paid) }}</strong></div>
             @php($__net = $dr->netBalance())
             @php($__ao = $dr->accountOutstanding())
             @php($__co = $dr->companyOutstanding())
-            <div class="dr-m dr-m2"><span>{{ $dr->account_funding_tracked ? 'Account Cash Balance' : 'Account Outstanding' }}</span><strong style="color:{{ $__ao < -0.009 ? '#e11d48' : '#159447' }}">{{ $__ao < -0.009 ? '− '.number_format(abs($__ao),2) : ($__ao > 0.009 ? '+ '.number_format($__ao,2) : '✔ 0.00') }}</strong></div>
-            <div class="dr-m dr-m2"><span>Company Outstanding</span><strong style="color:{{ $__co < -0.009 ? '#e11d48' : '#159447' }}">{{ $__co < -0.009 ? '− '.number_format(abs($__co),2) : ($__co > 0.009 ? '+ '.number_format($__co,2) : '✔ 0.00') }}</strong></div>
-            <div class="dr-m dr-m2"><span>Total Outstanding</span><strong>{{ $outstanding > 0.009 ? '+ '.number_format($outstanding,2) : '✔ 0.00' }}</strong></div>
+            <div class="dr-m dr-m2"><span>{{ $dr->account_funding_tracked ? 'Account Cash Balance' : 'Account Outstanding' }}</span><strong style="color:{{ $__ao < -0.009 ? '#e11d48' : '#159447' }}">{{ $__ao < -0.009 ? '− '.cmoney(abs($__ao)) : ($__ao > 0.009 ? '+ '.cmoney($__ao) : '✔ 0.00') }}</strong></div>
+            <div class="dr-m dr-m2"><span>Company Outstanding</span><strong style="color:{{ $__co < -0.009 ? '#e11d48' : '#159447' }}">{{ $__co < -0.009 ? '− '.cmoney(abs($__co)) : ($__co > 0.009 ? '+ '.cmoney($__co) : '✔ 0.00') }}</strong></div>
+            <div class="dr-m dr-m2"><span>Total Outstanding</span><strong>{{ $outstanding > 0.009 ? '+ '.cmoney($outstanding) : '✔ 0.00' }}</strong></div>
         </div>
         @if($dr->account_funding_tracked && in_array($dr->status,['Approved','Partially Paid','Completed']))
         <div class="dr-account-flow">
-            <div><span>Approved Account Budget</span><strong>{{ number_format($dr->accountBudget(),2) }}</strong></div>
-            <div><span>Received by Accountant</span><strong>{{ number_format($dr->settledTotal(),2) }}</strong></div>
-            <div><span>Accountant Expenses</span><strong>{{ number_format($dr->accountTotal(),2) }}</strong></div>
-            <div><span>Transfer Available</span><strong>{{ number_format($dr->accountTransferLimit(),2) }}</strong></div>
+            <div><span>Approved Account Budget</span><strong>{{ cmoney($dr->accountBudget()) }}</strong></div>
+            <div><span>Received by Accountant</span><strong>{{ cmoney($dr->settledTotal()) }}</strong></div>
+            <div><span>Accountant Expenses</span><strong>{{ cmoney($dr->accountTotal()) }}</strong></div>
+            <div><span>Transfer Available</span><strong>{{ cmoney($dr->accountTransferLimit()) }}</strong></div>
         </div>
         @endif
         <div class="dr-prog"><i style="width:{{ $pct }}%"></i></div>
-        <div class="dr-prog-txt">{{ $pct }}% covered @if($outstanding>0)· {{ number_format($outstanding,2) }} remaining @else· fully settled ✔@endif @if($writeOff>0)· <span style="color:#15803d">{{ number_format($writeOff,2) }} settled directly by company</span>@endif</div>
+        <div class="dr-prog-txt">{{ $pct }}% covered @if($outstanding>0)· {{ cmoney($outstanding) }} remaining @else· fully settled ✔@endif @if($writeOff>0)· <span style="color:#15803d">{{ cmoney($writeOff) }} settled directly by company</span>@endif</div>
         @if($dr->vatAmount() > 0.009)
-        <div style="margin-top:.6rem;font-size:.78rem;color:#475569">Subtotal <strong>{{ number_format($dr->subtotalExVat(),2) }}</strong> &nbsp;·&nbsp; VAT <strong>{{ number_format($dr->vatAmount(),2) }}</strong> &nbsp;·&nbsp; Grand Total <strong style="color:var(--primary-purple)">{{ number_format($dr->grandTotal(),2) }}</strong></div>
+        <div style="margin-top:.6rem;font-size:.78rem;color:#475569">Subtotal <strong>{{ cmoney($dr->subtotalExVat()) }}</strong> &nbsp;·&nbsp; VAT <strong>{{ cmoney($dr->vatAmount()) }}</strong> &nbsp;·&nbsp; Grand Total <strong style="color:var(--primary-purple)">{{ cmoney($dr->grandTotal()) }}</strong></div>
         @endif
         @if((float) $dr->cash_in_hand_used > 0.009)
         <div style="margin-top:.6rem;display:inline-flex;align-items:center;gap:.5rem;padding:.4rem .8rem;border-radius:9px;background:#ecfdf3;border:1px solid #bbf7d0;font-size:.78rem;color:#166534">
-            <i class="fas fa-wallet"></i> Adjusted from Cash in Hand: <strong>{{ number_format((float) $dr->cash_in_hand_used, 2) }}</strong>{{ $dr->cash_in_hand_note ? ' — '.$dr->cash_in_hand_note : '' }}
+            <i class="fas fa-wallet"></i> Adjusted from Cash in Hand: <strong>{{ cmoney((float) $dr->cash_in_hand_used) }}</strong>{{ $dr->cash_in_hand_note ? ' — '.$dr->cash_in_hand_note : '' }}
         </div>
         @endif
     </div>
@@ -164,11 +164,11 @@
                     <td data-f="description">{{ $it->description ?: '—' }}</td>
                     <td data-f="specification">{{ $it->specification ?: '—' }}</td>
                     <td data-f="qty">{{ $it->qty ?: '—' }}</td>
-                    <td class="dr-num" data-f="estimated_price">{{ $it->estimated_price !== null ? number_format($it->estimated_price,2) : '—' }}</td>
+                    <td class="dr-num" data-f="estimated_price">{{ $it->estimated_price !== null ? cmoney($it->estimated_price) : '—' }}</td>
                     <td class="dr-num" data-f="vat_percentage">{{ (float)$it->vat_percentage > 0 ? rtrim(rtrim(number_format($it->vat_percentage,2,'.',''),'0'),'.').'%' : '—' }}</td>
-                    <td class="dr-num">{{ number_format($it->estimated_total,2) }}</td>
-                    <td class="dr-num" style="color:#159447;font-weight:700">{{ $ip ? number_format($ip,2) : '—' }}@if($__adjOut > 0.009)<div style="font-size:.6rem;color:#b45309;font-weight:800">−{{ number_format($__adjOut,2) }} adj out</div>@endif</td>
-                    <td class="dr-num" style="font-weight:800;color:{{ $inet < -0.009 ? '#e11d48' : '#159447' }}">{{ $inet < -0.009 ? '− '.number_format(abs($inet),2) : ($inet > 0.009 ? '+ '.number_format($inet,2) : '✔') }}</td>
+                    <td class="dr-num">{{ cmoney($it->estimated_total) }}</td>
+                    <td class="dr-num" style="color:#159447;font-weight:700">{{ $ip ? cmoney($ip) : '—' }}@if($__adjOut > 0.009)<div style="font-size:.6rem;color:#b45309;font-weight:800">−{{ cmoney($__adjOut) }} adj out</div>@endif</td>
+                    <td class="dr-num" style="font-weight:800;color:{{ $inet < -0.009 ? '#e11d48' : '#159447' }}">{{ $inet < -0.009 ? '− '.cmoney(abs($inet)) : ($inet > 0.009 ? '+ '.cmoney($inet) : '✔') }}</td>
                     @php($__pb = ($it->pay_by ?? 'Company')==='Account' ? 'Account' : 'Company')
                     <td data-f="pay_by"><span class="dr-badge" style="{{ $__pb==='Company' ? 'background:#dcfce7;color:#15803d' : 'background:#e0f2fe;color:#0369a1' }}">{{ $__pb }}</span></td>
                     <td style="vertical-align:middle;white-space:nowrap">@if($it->files->count())@foreach($it->files as $__k => $f)<a href="{{ $f->url }}" target="_blank" title="{{ $f->name }}" style="color:var(--primary-purple);text-decoration:none;margin-right:.4rem"><i class="fas fa-paperclip"></i>{{ $it->files->count()>1 ? ($__k+1) : '' }}</a>@endforeach@else<span style="color:#cbd5e1">—</span>@endif</td>
@@ -185,12 +185,12 @@
         <div class="dr-secttl"><i class="fas fa-plus-circle"></i> Record Payments
             @php($__pay = $dr->paymentStatus())
             @if($__pay)<span style="text-transform:none;margin-left:.4rem;padding:.2rem .55rem;border-radius:999px;font-size:.66rem;font-weight:850;{{ $__pay === 'Paid' ? 'background:#dcfce7;color:#166534' : ($__pay === 'Partial' ? 'background:#fef3c7;color:#b45309' : 'background:#fee2e2;color:#b91c1c') }}">{{ $__pay }}</span>@endif
-            @if($outstanding>0)<span style="text-transform:none;color:#e11d48;font-weight:800">({{ number_format($outstanding,2) }} remaining)</span>@endif</div>
+            @if($outstanding>0)<span style="text-transform:none;color:#e11d48;font-weight:800">({{ cmoney($outstanding) }} remaining)</span>@endif</div>
         @if((float) $dr->cash_in_hand_used > 0.009)
         <div style="display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;padding:.6rem .9rem;margin-bottom:.85rem;border-radius:11px;border:1px solid #bbf7d0;background:#ecfdf3;font-size:.78rem">
             <i class="fas fa-wallet" style="color:#159447"></i>
             <span style="font-weight:800;color:#475569">Adjusted from Cash in Hand:</span>
-            <strong style="color:#159447;font-size:.95rem">{{ number_format((float) $dr->cash_in_hand_used, 2) }}</strong>
+            <strong style="color:#159447;font-size:.95rem">{{ cmoney((float) $dr->cash_in_hand_used) }}</strong>
             @if($dr->cash_in_hand_note)<span style="color:#8290a3">— {{ $dr->cash_in_hand_note }}</span>@endif
             <span style="color:#8290a3">· record the remaining amount below.</span>
         </div>
@@ -212,7 +212,7 @@
                     @php($__anyOpen = true)
                     <tr>
                         @php($__pbPlan = ($it->pay_by ?? 'Company')==='Account' ? 'Account' : 'Company')
-                        <td><div style="font-weight:700;color:#27364b">{{ $loop->iteration }}. {{ \Illuminate\Support\Str::limit($it->description ?: $it->category, 24) }}</div><div style="font-size:.67rem;color:#e11d48">{{ number_format($__rem,2) }} left</div><div style="font-size:.62rem;color:#94a3b8">Plan: <span style="font-weight:800;color:{{ $__pbPlan==='Company' ? '#15803d' : '#0369a1' }}">{{ $__pbPlan }}</span></div><input type="hidden" name="rows[{{ $i }}][item_id]" value="{{ $it->id }}"></td>
+                        <td><div style="font-weight:700;color:#27364b">{{ $loop->iteration }}. {{ \Illuminate\Support\Str::limit($it->description ?: $it->category, 24) }}</div><div style="font-size:.67rem;color:#e11d48">{{ cmoney($__rem) }} left</div><div style="font-size:.62rem;color:#94a3b8">Plan: <span style="font-weight:800;color:{{ $__pbPlan==='Company' ? '#15803d' : '#0369a1' }}">{{ $__pbPlan }}</span></div><input type="hidden" name="rows[{{ $i }}][item_id]" value="{{ $it->id }}"></td>
                         <td><input class="dr-control" type="number" step="any" min="0" name="rows[{{ $i }}][amount]" placeholder="0.00"></td>
                         <td><select class="dr-control" name="rows[{{ $i }}][pay_type]"><option value="Account" {{ $__pbPlan==='Account' ? 'selected' : '' }}>By Accountant</option><option value="Direct" {{ $__pbPlan==='Company' ? 'selected' : '' }}>Direct Company</option></select></td>
                         <td><input class="dr-control" list="drPayers" name="rows[{{ $i }}][method]" placeholder="Cash / Bank"></td>
@@ -311,7 +311,7 @@
                 @if($pmt instanceof \App\DemandRequestSettlement)
                 <tr style="background:#f5f3ff">
                     <td>{{ optional($pmt->paid_at)->format('d M Y') }}</td>
-                    <td class="dr-num"><strong style="color:#6d28d9">{{ number_format($pmt->amount,2) }}</strong></td>
+                    <td class="dr-num"><strong style="color:#6d28d9">{{ cmoney($pmt->amount) }}</strong></td>
                     <td><span style="background:#ede9fe;color:#6d28d9;padding:.1rem .45rem;border-radius:7px;font-size:.64rem;font-weight:800">{{ $dr->account_funding_tracked ? 'TRANSFER' : 'SETTLEMENT' }} · Paid to Account</span>{{ $pmt->method ? ' · '.$pmt->method : '' }}</td>
                     <td><span class="dr-tag" style="background:#ede9fe;color:#6d28d9">{{ $dr->account_funding_tracked ? 'Accountant funding' : 'Account balance' }}</span></td>
                     <td>Account{{ $pmt->creator ? ' (by '.$pmt->creator->name.')' : '' }}</td>
@@ -331,7 +331,7 @@
                 @endif
                 <tr>
                     <td>{{ optional($pmt->paid_at)->format('d M Y') }}</td>
-                    <td class="dr-num"><strong style="color:#159447">{{ number_format($pmt->amount,2) }}</strong></td>
+                    <td class="dr-num"><strong style="color:#159447">{{ cmoney($pmt->amount) }}</strong></td>
                     <td>@if($pmt->adjust_from)<span style="background:#fef3c7;color:#b45309;padding:.1rem .45rem;border-radius:7px;font-size:.64rem;font-weight:800">ADJUST · from {{ $pmt->adjust_from }}</span>@elseif(($pmt->pay_type ?? 'Account')==='Direct')<span style="background:#dcfce7;color:#15803d;padding:.1rem .45rem;border-radius:7px;font-size:.64rem;font-weight:800">DIRECT</span>@else<span style="background:#e0f2fe;color:#0369a1;padding:.1rem .45rem;border-radius:7px;font-size:.64rem;font-weight:800">ACCOUNT</span>@endif{{ ($pmt->method && !$pmt->adjust_from) ? ' · '.$pmt->method : '' }}</td>
                     <td>
                         @if($pmt->category)<span class="dr-tag" style="background:#eef2ff;color:#4338ca">{{ $pmt->category }}</span> @endif
@@ -358,16 +358,16 @@
         @if(count($payerSummary) || $__settled > 0.009)
         <div style="margin-top:.9rem;display:flex;flex-wrap:wrap;gap:.5rem">
             @foreach($payerSummary as $src => $amt)
-                <span class="dr-tag" style="padding:.4rem .7rem;font-size:.74rem"><i class="fas fa-wallet"></i> {{ $src }}: <strong>{{ number_format($amt,2) }}</strong></span>
+                <span class="dr-tag" style="padding:.4rem .7rem;font-size:.74rem"><i class="fas fa-wallet"></i> {{ $src }}: <strong>{{ cmoney($amt) }}</strong></span>
             @endforeach
             @if($__settled > 0.009)
-                <span class="dr-tag" style="padding:.4rem .7rem;font-size:.74rem;background:#ede9fe;color:#6d28d9"><i class="fas fa-hand-holding-usd"></i> {{ $dr->account_funding_tracked ? 'Accountant Received' : 'Paid to Account' }}: <strong>{{ number_format($__settled,2) }}</strong></span>
+                <span class="dr-tag" style="padding:.4rem .7rem;font-size:.74rem;background:#ede9fe;color:#6d28d9"><i class="fas fa-hand-holding-usd"></i> {{ $dr->account_funding_tracked ? 'Accountant Received' : 'Paid to Account' }}: <strong>{{ cmoney($__settled) }}</strong></span>
             @endif
         </div>
         @endif
         <div style="display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1rem;padding-top:1rem;border-top:1px solid #eef2f7">
-            <div style="flex:1;min-width:180px;padding:.7rem .95rem;border-radius:12px;background:#e0f2fe"><div style="font-size:.62rem;font-weight:850;text-transform:uppercase;letter-spacing:.03em;color:#0369a1"><i class="fas fa-university"></i> Account — to reconcile</div><div style="font-size:1.25rem;font-weight:850;color:#0369a1;margin-top:.15rem">{{ number_format($dr->accountTotal(),2) }}</div></div>
-            <div style="flex:1;min-width:180px;padding:.7rem .95rem;border-radius:12px;background:#dcfce7"><div style="font-size:.62rem;font-weight:850;text-transform:uppercase;letter-spacing:.03em;color:#15803d"><i class="fas fa-building"></i> Company — direct paid</div><div style="font-size:1.25rem;font-weight:850;color:#15803d;margin-top:.15rem">{{ number_format($dr->directTotal(),2) }}</div></div>
+            <div style="flex:1;min-width:180px;padding:.7rem .95rem;border-radius:12px;background:#e0f2fe"><div style="font-size:.62rem;font-weight:850;text-transform:uppercase;letter-spacing:.03em;color:#0369a1"><i class="fas fa-university"></i> Account — to reconcile</div><div style="font-size:1.25rem;font-weight:850;color:#0369a1;margin-top:.15rem">{{ cmoney($dr->accountTotal()) }}</div></div>
+            <div style="flex:1;min-width:180px;padding:.7rem .95rem;border-radius:12px;background:#dcfce7"><div style="font-size:.62rem;font-weight:850;text-transform:uppercase;letter-spacing:.03em;color:#15803d"><i class="fas fa-building"></i> Company — direct paid</div><div style="font-size:1.25rem;font-weight:850;color:#15803d;margin-top:.15rem">{{ cmoney($dr->directTotal()) }}</div></div>
         </div>
     </div>
 
@@ -416,7 +416,7 @@
                     <tr style="border-top:1px solid #eef1f6">
                         <td style="padding:.6rem .8rem"><a href="{{ $att->url }}" target="_blank" style="color:var(--primary-purple);font-weight:700"><i class="fas {{ $att->is_image ? 'fa-image' : 'fa-file-alt' }}"></i> {{ \Illuminate\Support\Str::limit($att->name ?: 'file', 34) }}</a></td>
                         <td style="padding:.6rem .8rem;color:#334155">{{ $att->note ?: '—' }}</td>
-                        <td style="padding:.6rem .8rem;text-align:right;font-weight:800;color:{{ $att->amount !== null ? '#159447' : '#cbd5e1' }}">{{ $att->amount !== null ? number_format((float)$att->amount,2) : '—' }}</td>
+                        <td style="padding:.6rem .8rem;text-align:right;font-weight:800;color:{{ $att->amount !== null ? '#159447' : '#cbd5e1' }}">{{ $att->amount !== null ? cmoney((float)$att->amount) : '—' }}</td>
                         <td style="padding:.6rem .8rem;text-align:right">
                             @if($__canManageFiles)
                             <form method="POST" action="{{ route('crm.demand_requests.delete_attachment',[$dr->id,$att->id]) }}" onsubmit="return confirm('Remove attachment?');" style="display:inline;margin:0">{{ csrf_field() }}{{ method_field('DELETE') }}<button class="dr-att-x" type="submit" title="Remove"><i class="fas fa-times"></i></button></form>
@@ -461,9 +461,9 @@
                 <input type="hidden" name="_settle" value="1">
                 <div style="font-size:.78rem;font-weight:800;color:#6d28d9;margin-bottom:.7rem"><i class="fas fa-info-circle"></i>
                     @if($dr->account_funding_tracked)
-                        Record only money actually handed to the accountant. Approval alone does not count as received. Available to transfer: {{ number_format($__accLimit,2) }}.
+                        Record only money actually handed to the accountant. Approval alone does not count as received. Available to transfer: {{ cmoney($__accLimit) }}.
                     @else
-                        Account balance is &minus; {{ number_format($__accLimit,2) }} — record the money given back to the accountant.
+                        Account balance is &minus; {{ cmoney($__accLimit) }} — record the money given back to the accountant.
                     @endif
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:.7rem;align-items:flex-end">

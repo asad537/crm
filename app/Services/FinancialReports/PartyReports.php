@@ -56,13 +56,13 @@ trait PartyReports
                 'detail' => trim(($r->method ?: '') . ($r->reference ? ' · ' . $r->reference : '')), 'debit' => 0.0, 'credit' => (float) $r->amount, 'order' => 1]);
         }
         $before = $events->filter(fn ($e) => $e['date']->lt($start));
-        $opening = round((float) $before->sum('debit') - (float) $before->sum('credit'), 2);
+        $opening = round((float) $before->sum('debit') - (float) $before->sum('credit'), 8);
         $period = $events->filter(fn ($e) => $e['date']->gte($start))->sortBy(fn ($e) => [$e['date']->timestamp, $e['order']])->values();
 
         $rows = [['_style' => 'total', 'cells' => [$start->format('d M Y'), 'Opening balance', null, 'brought forward', null, null, $opening]]];
         $running = $opening;
         foreach ($period as $e) {
-            $running = round($running + $e['debit'] - $e['credit'], 2);
+            $running = round($running + $e['debit'] - $e['credit'], 8);
             $rows[] = [$e['date']->format('d M Y'), $e['type'], $e['ref'], $e['detail'], $e['debit'] ?: null, $e['credit'] ?: null, $running];
         }
         $invoiced = (float) $period->sum('debit');
@@ -72,7 +72,7 @@ trait PartyReports
         $buckets = [0, 0, 0, 0];
         $openRows = [];
         foreach ($mine->sortBy('date') as $l) {
-            $due = round($l->gross - $this->paidAsOf($l, $end), 2);
+            $due = round($l->gross - $this->paidAsOf($l, $end), 8);
             if ($due <= 0.009) continue;
             $days = (int) $l->date->copy()->startOfDay()->diffInDays($end->copy()->startOfDay());
             $buckets[$days <= 30 ? 0 : ($days <= 60 ? 1 : ($days <= 90 ? 2 : 3))] += $due;
@@ -155,7 +155,7 @@ trait PartyReports
                 ['label' => 'Top Salesperson', 'value' => (float) optional($people->first())[2], 'tone' => 'green', 'icon' => 'fa-user-tie', 'note' => optional($people->first())[0] ?? '—'],
             ],
             'chart' => $top->isNotEmpty() ? ['type' => 'bar', 'labels' => $top->map(fn ($r) => mb_strimwidth($r[0], 0, 28, '…'))->all(), 'datasets' => [
-                ['label' => 'Sales', 'data' => $top->map(fn ($r) => round($r[3], 2))->all(), 'color' => '#f45a24'],
+                ['label' => 'Sales', 'data' => $top->map(fn ($r) => round($r[3], 8))->all(), 'color' => '#f45a24'],
             ]] : null,
             'tables' => [
                 ['title' => 'By Product', 'columns' => [['Product', 'text'], ['Quantity', 'number'], ['Invoices', 'number'], ['Sales', 'money'], ['Share', 'share']],

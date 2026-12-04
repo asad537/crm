@@ -2,7 +2,7 @@
 @section('title', 'Employees')
 @section('content')
 @php
-    $fmt = function ($value) { return number_format((float) $value, 2); };
+    $fmt = function ($value) { return cmoney((float) $value); };
     $isFiltered = $filters['search'] !== '' || $filters['department'] || $filters['status'] !== 'active';
 @endphp
 

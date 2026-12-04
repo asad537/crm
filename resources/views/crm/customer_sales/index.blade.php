@@ -37,7 +37,7 @@
     <div class="cs-directory-stats">
         <div class="cs-directory-stat"><span class="cs-directory-stat-icon" style="color:var(--cs-main);background:var(--cs-soft)"><i class="fas fa-users"></i></span><div class="cs-directory-stat-copy"><span>Total Customers</span><strong>{{ number_format($directorySummary['customers']) }}</strong><small>Customer profiles</small></div></div>
         <div class="cs-directory-stat"><span class="cs-directory-stat-icon" style="color:#059669;background:#e1f8ef"><i class="fas fa-shopping-bag"></i></span><div class="cs-directory-stat-copy"><span>Total Orders</span><strong>{{ number_format($directorySummary['orders']) }}</strong><small>Recorded customer sales</small></div></div>
-        <div class="cs-directory-stat"><span class="cs-directory-stat-icon" style="color:#2563eb;background:#e8f1ff"><i class="fas fa-chart-line"></i></span><div class="cs-directory-stat-copy"><span>Avg. Order Value</span><strong>{{ number_format($directorySummary['average_order'],2) }}</strong><small>Per recorded order</small></div></div>
+        <div class="cs-directory-stat"><span class="cs-directory-stat-icon" style="color:#2563eb;background:#e8f1ff"><i class="fas fa-chart-line"></i></span><div class="cs-directory-stat-copy"><span>Avg. Order Value</span><strong>{{ cmoney($directorySummary['average_order']) }}</strong><small>Per recorded order</small></div></div>
     </div>
     <div class="cs-table-wrap">
         <table class="cs-table" id="customersTable">
@@ -49,10 +49,10 @@
                     <td>{{ $customer->country ?: '-' }}</td><td>{{ $customer->phone ?: '-' }}</td><td>{{ $customer->email ?: '-' }}</td>
                     @if($customer->isIncomeCustomer())
                         @php($__ibal = $customer->incomeEntries->sum(fn($e) => $e->balance))
-                        <td colspan="3"><span class="cs-status" style="background:#ede9fe;color:#6d28d9"><i class="fas fa-home"></i> {{ $customer->income_head ?: 'Other income' }}</span> <span class="cs-muted">@if($customer->recurring_active){{ $customer->currency }} {{ number_format((float)$customer->recurring_amount,2) }}/month · day {{ $customer->recurring_day }}@else One-off / historical income @endif</span>
-                            @if($__ibal > 0.009)<div style="margin-top:.25rem;font-weight:800;color:#b91c1c">Due: {{ $customer->currency }} {{ number_format($__ibal,2) }}</div>@else<div style="margin-top:.25rem;font-weight:800;color:#15803d">All paid</div>@endif</td>
+                        <td colspan="3"><span class="cs-status" style="background:#ede9fe;color:#6d28d9"><i class="fas fa-home"></i> {{ $customer->income_head ?: 'Other income' }}</span> <span class="cs-muted">@if($customer->recurring_active){{ $customer->currency }} {{ cmoney((float)$customer->recurring_amount) }}/month · day {{ $customer->recurring_day }}@else One-off / historical income @endif</span>
+                            @if($__ibal > 0.009)<div style="margin-top:.25rem;font-weight:800;color:#b91c1c">Due: {{ $customer->currency }} {{ cmoney($__ibal) }}</div>@else<div style="margin-top:.25rem;font-weight:800;color:#15803d">All paid</div>@endif</td>
                     @else
-                    <td>{{ $customer->sales_count }} @if($canSeeIncome && $customer->incomeEntries->isNotEmpty())<div class="cs-muted">Rent entry</div>@endif</td><td>{{ $customer->currency }} {{ number_format($customer->sales->sum('total_amount'),2) }}</td><td>{{ $customer->currency }} {{ number_format($customer->sales->sum('balance_amount'),2) }}</td>
+                    <td>{{ $customer->sales_count }} @if($canSeeIncome && $customer->incomeEntries->isNotEmpty())<div class="cs-muted">Rent entry</div>@endif</td><td>{{ $customer->currency }} {{ cmoney($customer->sales->sum('total_amount')) }}</td><td>{{ $customer->currency }} {{ cmoney($customer->sales->sum('balance_amount')) }}</td>
                     @endif
                     <td><div class="cs-row-actions">
                         <a class="cs-link" href="{{ route('crm.customer_sales.index',['customer_id'=>$customer->id]) }}">{{ $customer->isIncomeCustomer() ? 'View Income' : 'View Sales' }} <i class="fas fa-arrow-right"></i></a>
@@ -74,12 +74,12 @@
 @elseif($showIncome)
     <a class="cs-back" href="{{ route('crm.customer_sales.index') }}"><i class="fas fa-arrow-left"></i> All Customers</a>
     @if($hasBoth)<a class="cs-link" style="margin:0 0 .8rem .6rem" href="{{ route('crm.customer_sales.index',['customer_id'=>$selectedCustomer->id]) }}">View sales</a>@endif
-    <div class="cs-hero"><div><h2>{{ $selectedCustomer->name }} <span class="cs-status" style="background:#ede9fe;color:#6d28d9;font-size:.7rem;vertical-align:middle"><i class="fas fa-home"></i> {{ $selectedCustomer->income_head ?: 'Other income' }}</span></h2><div class="cs-muted">{{ $selectedCustomer->company_name }} · {{ $selectedCustomer->country }} · {{ $selectedCustomer->email }} @if($selectedCustomer->recurring_active)· {{ $selectedCustomer->currency }} {{ number_format((float)$selectedCustomer->recurring_amount,2) }} every month, due on day {{ $selectedCustomer->recurring_day }} @else · One-off / historical income; no automatic monthly charge @endif</div></div>
+    <div class="cs-hero"><div><h2>{{ $selectedCustomer->name }} <span class="cs-status" style="background:#ede9fe;color:#6d28d9;font-size:.7rem;vertical-align:middle"><i class="fas fa-home"></i> {{ $selectedCustomer->income_head ?: 'Other income' }}</span></h2><div class="cs-muted">{{ $selectedCustomer->company_name }} · {{ $selectedCustomer->country }} · {{ $selectedCustomer->email }} @if($selectedCustomer->recurring_active)· {{ $selectedCustomer->currency }} {{ cmoney((float)$selectedCustomer->recurring_amount) }} every month, due on day {{ $selectedCustomer->recurring_day }} @else · One-off / historical income; no automatic monthly charge @endif</div></div>
         @if($canEditIncome && $selectedCustomer->isIncomeCustomer())<button class="cs-btn cs-btn-soft" type="button" onclick="document.getElementById('incomeScheduleModal').style.display='flex'"><i class="fas fa-cog"></i> Schedule</button>@endif</div>
     <div class="cs-stats">
-        <div class="cs-stat"><span>Total Due (all months)</span><strong>{{ $selectedCustomer->currency }} {{ number_format($incomeSummary['due'],2) }}</strong></div>
-        <div class="cs-stat"><span>Received</span><strong>{{ $selectedCustomer->currency }} {{ number_format($incomeSummary['paid'],2) }}</strong></div>
-        <div class="cs-stat"><span>Outstanding</span><strong style="color:{{ $incomeSummary['balance'] > 0.009 ? '#b91c1c' : '#15803d' }}">{{ $selectedCustomer->currency }} {{ number_format($incomeSummary['balance'],2) }}</strong></div>
+        <div class="cs-stat"><span>Total Due (all months)</span><strong>{{ $selectedCustomer->currency }} {{ cmoney($incomeSummary['due']) }}</strong></div>
+        <div class="cs-stat"><span>Received</span><strong>{{ $selectedCustomer->currency }} {{ cmoney($incomeSummary['paid']) }}</strong></div>
+        <div class="cs-stat"><span>Outstanding</span><strong style="color:{{ $incomeSummary['balance'] > 0.009 ? '#b91c1c' : '#15803d' }}">{{ $selectedCustomer->currency }} {{ cmoney($incomeSummary['balance']) }}</strong></div>
         <div class="cs-stat"><span>Overdue months</span><strong>{{ $incomeSummary['overdue'] }}</strong></div>
     </div>
     @if($canEditIncome)
@@ -98,9 +98,9 @@
             <td><strong>{{ $e->period_label }}</strong></td>
             <td>{{ $e->income_head }}</td>
             <td>{{ $e->due_date->format('d M Y') }}</td>
-            <td style="text-align:right;white-space:nowrap">{{ number_format($e->amount_due,2) }} @if($canEditIncome)<button class="cs-due-edit" type="button" title="Change this month's due" onclick="openDueModal({{ $e->id }})"><i class="fas fa-pen"></i></button>@endif</td>
-            <td style="text-align:right">{{ number_format($e->amount_paid,2) }}</td>
-            <td style="text-align:right;font-weight:800;color:{{ $e->balance > 0.009 ? '#b91c1c' : '#15803d' }}">{{ number_format($e->balance,2) }}</td>
+            <td style="text-align:right;white-space:nowrap">{{ cmoney($e->amount_due) }} @if($canEditIncome)<button class="cs-due-edit" type="button" title="Change this month's due" onclick="openDueModal({{ $e->id }})"><i class="fas fa-pen"></i></button>@endif</td>
+            <td style="text-align:right">{{ cmoney($e->amount_paid) }}</td>
+            <td style="text-align:right;font-weight:800;color:{{ $e->balance > 0.009 ? '#b91c1c' : '#15803d' }}">{{ cmoney($e->balance) }}</td>
             <td><span class="cs-status" style="{{ $__st==='paid' ? 'background:#dcfce7;color:#15803d' : ($__st==='partial' ? 'background:#fef3c7;color:#b45309' : ($__st==='overdue' ? 'background:#fee2e2;color:#b91c1c' : 'background:#e0f2fe;color:#0369a1')) }}">{{ ucfirst($__st) }}</span></td>
             <td class="cs-muted" style="font-size:.74rem">@if($e->paid_at){{ $e->paid_at->format('d M Y') }}@if($e->payment_method) · {{ $e->payment_method }}@endif @if($e->reference)· {{ $e->reference }}@endif @if($e->note)<div>{{ $e->note }}</div>@endif @else — @endif</td>
             <td>@if($e->proof_path)<a class="cs-link" href="{{ route('crm.income.proof', $e->id) }}" target="_blank"><i class="fas fa-paperclip"></i> View</a>@else<span class="cs-muted">—</span>@endif</td>
@@ -143,16 +143,16 @@
     @if($canSeeIncome && $incomeEntries->isNotEmpty())<a class="cs-link" style="margin:0 0 .8rem .6rem" href="{{ route('crm.customer_sales.index',['customer_id'=>$selectedCustomer->id,'view'=>'income']) }}">View rent / other income</a>@endif
     <div class="cs-hero"><div><h2>{{ $selectedCustomer->name }}</h2><div class="cs-muted">{{ $selectedCustomer->company_name }} · {{ $selectedCustomer->country }} · {{ $selectedCustomer->email }}</div></div><span class="cs-status">{{ $selectedCustomer->currency }}</span></div>
     <div class="cs-stats">
-        <div class="cs-stat"><span>Total Sales</span><strong>{{ $selectedCustomer->currency }} {{ number_format($summary['total'],2) }}</strong></div>
-        <div class="cs-stat"><span>Amount Received</span><strong>{{ $selectedCustomer->currency }} {{ number_format($summary['paid'],2) }}</strong></div>
-        <div class="cs-stat"><span>Outstanding</span><strong>{{ $selectedCustomer->currency }} {{ number_format($summary['balance'],2) }}</strong></div>
+        <div class="cs-stat"><span>Total Sales</span><strong>{{ $selectedCustomer->currency }} {{ cmoney($summary['total']) }}</strong></div>
+        <div class="cs-stat"><span>Amount Received</span><strong>{{ $selectedCustomer->currency }} {{ cmoney($summary['paid']) }}</strong></div>
+        <div class="cs-stat"><span>Outstanding</span><strong>{{ $selectedCustomer->currency }} {{ cmoney($summary['balance']) }}</strong></div>
         <div class="cs-stat"><span>Open Orders</span><strong>{{ $summary['open_count'] }}</strong></div>
     </div>
-    @if($summary['credit'] > 0.009)<div class="cs-hero" style="padding:.8rem 1rem"><strong>Customer credit: {{ $selectedCustomer->currency }} {{ number_format($summary['credit'],2) }}</strong><span class="cs-muted">Received above invoice totals; preserved separately from outstanding.</span></div>@endif
+    @if($summary['credit'] > 0.009)<div class="cs-hero" style="padding:.8rem 1rem"><strong>Customer credit: {{ $selectedCustomer->currency }} {{ cmoney($summary['credit']) }}</strong><span class="cs-muted">Received above invoice totals; preserved separately from outstanding.</span></div>@endif
     <div class="cs-toolbar"><form method="GET"><input type="hidden" name="customer_id" value="{{ $selectedCustomer->id }}"><input class="cs-control" name="search" value="{{ request('search') }}" placeholder="Search order or item..."><select class="cs-control" name="payment_status" onchange="this.form.submit()"><option value="">All payments</option>@foreach(['Unpaid','Partial','Paid'] as $status)<option {{ request('payment_status')===$status?'selected':'' }}>{{ $status }}</option>@endforeach</select><button class="cs-btn cs-btn-soft">Search</button></form></div>
     <div class="cs-table-wrap"><table class="cs-table"><thead><tr><th>Date</th><th>Order</th><th>Item</th><th>Qty</th><th>Total</th><th>Paid / Balance</th><th>Order Status</th><th>Payment</th><th>Files</th><th>Action</th></tr></thead><tbody>
     @forelse($sales as $sale)
-        <tr><td>{{ $sale->order_date->format('d M Y') }}</td><td><strong>{{ $sale->order_number }}</strong></td><td>{{ $sale->item_name }}</td><td>{{ $sale->quantity === null ? '—' : number_format($sale->quantity,2).' '.$sale->unit }}</td><td>{{ $sale->currency }} {{ number_format($sale->total_amount,2) }}</td><td>{{ number_format($sale->paid_amount,2) }} / {{ number_format($sale->balance_amount,2) }} @if($sale->paid_amount > $sale->total_amount)<div class="cs-muted">Credit {{ number_format($sale->paid_amount-$sale->total_amount,2) }}</div>@endif</td><td><span class="cs-status">{{ $sale->order_status }}</span></td><td>
+        <tr><td>{{ $sale->order_date->format('d M Y') }}</td><td><strong>{{ $sale->order_number }}</strong></td><td>{{ $sale->item_name }}</td><td>{{ $sale->quantity === null ? '—' : cmoney($sale->quantity).' '.$sale->unit }}</td><td>{{ $sale->currency }} {{ cmoney($sale->total_amount) }}</td><td>{{ cmoney($sale->paid_amount) }} / {{ cmoney($sale->balance_amount) }} @if($sale->paid_amount > $sale->total_amount)<div class="cs-muted">Credit {{ cmoney($sale->paid_amount-$sale->total_amount) }}</div>@endif</td><td><span class="cs-status">{{ $sale->order_status }}</span></td><td>
             @if($sale->crm_email_id)
                 <span class="cs-status">{{ $sale->payment_status }}</span>
             @else

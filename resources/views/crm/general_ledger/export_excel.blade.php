@@ -2,9 +2,9 @@
     <tr><td colspan="12" style="font-weight:bold;font-size:14px">{{ $meta['workspaceName'] }} — General Ledger ({{ $meta['tabLabel'] }})</td></tr>
     <tr><td colspan="12">{{ $meta['rangeLabel'] }} · Generated {{ $meta['generatedAt'] }} · {{ $entries->count() }} entries</td></tr>
     <tr>
-        <td colspan="4" style="font-weight:bold">Total: {{ number_format($meta['totals']['amount'], 2) }}</td>
-        <td colspan="4" style="font-weight:bold;color:#15803d">Paid / Received: {{ number_format($meta['totals']['paid'], 2) }}</td>
-        <td colspan="4" style="font-weight:bold;color:#b91c1c">Balance: {{ number_format($meta['totals']['balance'], 2) }}</td>
+        <td colspan="4" style="font-weight:bold">Total: {{ cmoney($meta['totals']['amount']) }}</td>
+        <td colspan="4" style="font-weight:bold;color:#15803d">Paid / Received: {{ cmoney($meta['totals']['paid']) }}</td>
+        <td colspan="4" style="font-weight:bold;color:#b91c1c">Balance: {{ cmoney($meta['totals']['balance']) }}</td>
     </tr>
     <tr style="font-weight:bold;background:#eef2f7">
         <td>Date</td><td>Type</td><td>Party</td><td>Ref #</td><td>Detail</td><td>Term</td>

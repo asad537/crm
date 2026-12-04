@@ -368,11 +368,11 @@
                             <input type="hidden" name="cost_sections[]" value="variable">
                         </td>
                         <td>@if($canEditEstimate)<input class="ame-in ame-desc" name="cost_details[]" value="{{ $line['detail'] }}" placeholder="—">@else<span style="color:var(--muted)">{{ $line['detail'] ?: '—' }}</span>@endif</td>
-                        <td class="ame-r">@if($canEditEstimate)<input class="ame-in ame-num ame-unit" type="number" min="0" step=".0001" name="cost_unit_prices[]" value="{{ $line['unit_price'] !== '' && (float)$line['unit_price'] > 0 ? $line['unit_price'] : '' }}" placeholder="0.00">@else{{ (float)$line['unit_price'] > 0 ? number_format((float)$line['unit_price'], 2) : '—' }}@endif</td>
-                        <td class="ame-r">@if($canEditEstimate)<input class="ame-in ame-num ame-qty" type="number" min="0" step="any" name="cost_quantities[]" value="{{ $line['quantity'] }}" placeholder="0">@else{{ $line['quantity'] !== '' && $line['quantity'] !== null ? number_format((float)$line['quantity'], 2) : '—' }}@endif</td>
+                        <td class="ame-r">@if($canEditEstimate)<input class="ame-in ame-num ame-unit" type="number" min="0" step=".0001" name="cost_unit_prices[]" value="{{ $line['unit_price'] !== '' && (float)$line['unit_price'] > 0 ? $line['unit_price'] : '' }}" placeholder="0.00">@else{{ (float)$line['unit_price'] > 0 ? cmoney((float)$line['unit_price']) : '—' }}@endif</td>
+                        <td class="ame-r">@if($canEditEstimate)<input class="ame-in ame-num ame-qty" type="number" min="0" step="any" name="cost_quantities[]" value="{{ $line['quantity'] }}" placeholder="0">@else{{ $line['quantity'] !== '' && $line['quantity'] !== null ? cmoney((float)$line['quantity']) : '—' }}@endif</td>
                         <td class="ame-total-cell">
                             @if($canEditEstimate)<input class="ame-in ame-num ame-line-total" type="number" name="cost_prices[]" value="{{ $line['price'] !== '' && (float)$line['price'] > 0 ? $line['price'] : '' }}" readonly tabindex="-1" placeholder="0.00">
-                            @else<span style="font-weight:700;color:var(--ink)">{{ number_format((float)$line['price'], 2) }}</span>@endif
+                            @else<span style="font-weight:700;color:var(--ink)">{{ cmoney((float)$line['price']) }}</span>@endif
                         </td>
                         @if($canEditEstimate)<td class="ame-c"><button type="button" class="ame-x" onclick="ameRemoveRow(this)" aria-label="Remove line">&times;</button></td>@endif
                     </tr>
@@ -382,7 +382,7 @@
             </div>
             <div class="ame-table-foot">
                 @if($canEditEstimate)<button type="button" class="ame-add" onclick="ameAddRow()">+ Add cost line</button>@else<span></span>@endif
-                <div class="ame-lines-total">Cost lines total<strong id="ameLinesTotal">{{ number_format($savedTotalCost, 2) }}</strong> <span style="font-size:.7rem;color:var(--faint);font-weight:600">AED</span></div>
+                <div class="ame-lines-total">Cost lines total<strong id="ameLinesTotal">{{ cmoney($savedTotalCost) }}</strong> <span style="font-size:.7rem;color:var(--faint);font-weight:600">AED</span></div>
             </div>
         </div>
 
@@ -405,25 +405,25 @@
                     <div><div class="ame-card-title">Pricing</div></div>
                 </div>
                 <div class="ame-card-body">
-                    <div class="ame-sumrow"><span class="ame-k">Total Cost</span><span class="ame-v"><span id="ameTotalCost">{{ number_format($savedTotalCost, 2) }}</span><small>AED</small></span></div>
+                    <div class="ame-sumrow"><span class="ame-k">Total Cost</span><span class="ame-v"><span id="ameTotalCost">{{ cmoney($savedTotalCost) }}</span><small>AED</small></span></div>
                     <div class="ame-sumrow">
                         <span class="ame-k">Profit Margin %</span>
                         @if($canEditEstimate)
                             <input class="ame-margin-in" type="number" min="0" max="1000" step="any" name="profit_margin_percentage" id="ameMargin" value="{{ old('profit_margin_percentage', $savedMargin) }}" placeholder="e.g. 20">
-                        @else<span class="ame-v">{{ $savedMargin !== '' ? number_format((float)$savedMargin, 2) : '0.00' }}%</span>@endif
+                        @else<span class="ame-v">{{ $savedMargin !== '' ? cmoney((float)$savedMargin) : '0.00' }}%</span>@endif
                     </div>
-                    <div class="ame-sumrow"><span class="ame-k">Margin Amount</span><span class="ame-v"><span id="ameMarginAmount">{{ number_format($initMarginAmount, 2) }}</span><small>AED</small></span></div>
+                    <div class="ame-sumrow"><span class="ame-k">Margin Amount</span><span class="ame-v"><span id="ameMarginAmount">{{ cmoney($initMarginAmount) }}</span><small>AED</small></span></div>
                     <div class="ame-sumrow">
                         <span class="ame-k">VAT %</span>
                         @if($canEditEstimate)
                             <input class="ame-margin-in" type="number" min="0" max="100" step="any" name="vat_percentage" id="ameVat" value="{{ old('vat_percentage', $savedVat) }}" placeholder="e.g. 5">
-                        @else<span class="ame-v">{{ number_format($savedVat, 2) }}%</span>@endif
+                        @else<span class="ame-v">{{ cmoney($savedVat) }}%</span>@endif
                     </div>
-                    <div class="ame-sumrow"><span class="ame-k">VAT Amount</span><span class="ame-v"><span id="ameVatAmount">{{ number_format($initVatAmount, 2) }}</span><small>AED</small></span></div>
-                    <div class="ame-sumrow ame-final"><span class="ame-k">Final Price (Incl. VAT)</span><span class="ame-v"><span id="ameFinalPrice">{{ number_format($initFinal, 2) }}</span><small>AED</small></span></div>
+                    <div class="ame-sumrow"><span class="ame-k">VAT Amount</span><span class="ame-v"><span id="ameVatAmount">{{ cmoney($initVatAmount) }}</span><small>AED</small></span></div>
+                    <div class="ame-sumrow ame-final"><span class="ame-k">Final Price (Incl. VAT)</span><span class="ame-v"><span id="ameFinalPrice">{{ cmoney($initFinal) }}</span><small>AED</small></span></div>
                     <div class="ame-unitline">
                         <span class="ame-k">Unit Price</span>
-                        <span class="ame-uv"><span id="ameUnitPrice">{{ $initUnit !== null ? number_format($initUnit, 2) : '—' }}</span> <small>AED/pc <span id="ameUnitQty">@if($firstOption)· qty {{ number_format($firstOption->quantity) }}@endif</span></small></span>
+                        <span class="ame-uv"><span id="ameUnitPrice">{{ $initUnit !== null ? cmoney($initUnit) : '—' }}</span> <small>AED/pc <span id="ameUnitQty">@if($firstOption)· qty {{ number_format($firstOption->quantity) }}@endif</span></small></span>
                     </div>
 
                     @if($canEditEstimate)
@@ -454,7 +454,7 @@
                             @foreach($ticket->options as $option)
                                 <div class="ame-sumrow">
                                     <span class="ame-k">Qty {{ number_format($option->quantity) }}</span>
-                                    <span class="ame-v" style="font-weight:600;font-size:.85rem">{{ $option->total_price !== null ? number_format((float)$option->total_price, 2) : '—' }} AED cost @if($option->offer_price !== null) &nbsp;·&nbsp; offer {{ number_format((float)$option->offer_price, 2) }} AED @endif</span>
+                                    <span class="ame-v" style="font-weight:600;font-size:.85rem">{{ $option->total_price !== null ? cmoney((float)$option->total_price) : '—' }} AED cost @if($option->offer_price !== null) &nbsp;·&nbsp; offer {{ cmoney((float)$option->offer_price) }} AED @endif</span>
                                 </div>
                             @endforeach
                         </div>
@@ -477,7 +477,7 @@
         @if($firstOffer)
             <div class="ame-action-box" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
                 <span class="ame-box-title">{{ $ticket->status === 'owner_review' ? 'Quoted Offer (awaiting approval)' : 'Final Offer' }}</span>
-                <strong style="color:var(--ink)">{{ $ticket->options->map(function ($o) { return number_format($o->quantity).' pcs → '.number_format((float)$o->offer_price, 2).' AED'; })->implode(' · ') }}</strong>
+                <strong style="color:var(--ink)">{{ $ticket->options->map(function ($o) { return number_format($o->quantity).' pcs → '.cmoney((float)$o->offer_price).' AED'; })->implode(' · ') }}</strong>
             </div>
         @endif
     @endif

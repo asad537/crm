@@ -2,7 +2,7 @@
 @section('title', 'Payment ' . $expense->number)
 @section('content')
 @php
-    $fmt = function ($value) { return number_format((float) $value, 2); };
+    $fmt = function ($value) { return cmoney((float) $value); };
     $isImage = $expense->proof_name && preg_match('/\.(jpe?g|png|webp)$/i', $expense->proof_name);
     $payeeTone = ['supplier' => 't-pay', 'customer' => 't-rec', 'other' => 'part'];
     $words = $expense->amountInWords();

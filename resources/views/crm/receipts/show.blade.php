@@ -2,7 +2,7 @@
 @section('title', 'Receipt ' . $receipt->number)
 @section('content')
 @php
-    $fmt = function ($value) { return number_format((float) $value, 2); };
+    $fmt = function ($value) { return cmoney((float) $value); };
     $isImage = $receipt->proof_name && preg_match('/\.(jpe?g|png|webp)$/i', $receipt->proof_name);
     $words = $receipt->amountInWords();
     $openInvoices = collect();   // editing a receipt never needs the invoice list

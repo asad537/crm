@@ -99,7 +99,7 @@
                             <select id="piAssetPick" onchange="piAddAsset(this.value); this.value='';">
                                 <option value="">Add Fixed Asset (from Fixed Assets tab)…</option>
                                 @foreach($assetOptions as $a)
-                                    <option value="{{ $a['id'] }}">{{ $a['number'] }} — {{ $a['name'] }} · {{ $a['rate'] }}%/yr{{ $a['unit_price'] !== null ? ' · ' . rtrim(rtrim(number_format($a['quantity'], 3, '.', ''), '0'), '.') . ' × ' . number_format($a['unit_price'], 2) . ' ' . $a['currency'] : '' }}</option>
+                                    <option value="{{ $a['id'] }}">{{ $a['number'] }} — {{ $a['name'] }} · {{ $a['rate'] }}%/yr{{ $a['unit_price'] !== null ? ' · ' . rtrim(rtrim(number_format($a['quantity'], 3, '.', ''), '0'), '.') . ' × ' . cmoney($a['unit_price']) . ' ' . $a['currency'] : '' }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -111,7 +111,7 @@
                             <select id="piStockPick" onchange="piAddStock(this.value); this.value='';">
                                 <option value="">Add Stock Item (Inventory)…</option>
                                 @foreach($stockMap as $s)
-                                    <option value="{{ $s['id'] }}">{{ $s['name'] }} · {{ $qtyText($s['quantity']) }} {{ $s['unit'] }} on hand{{ $s['unit_cost'] !== null ? ' · avg ' . number_format($s['unit_cost'], 2) : '' }}</option>
+                                    <option value="{{ $s['id'] }}">{{ $s['name'] }} · {{ $qtyText($s['quantity']) }} {{ $s['unit'] }} on hand{{ $s['unit_cost'] !== null ? ' · avg ' . cmoney($s['unit_cost']) : '' }}</option>
                                 @endforeach
                             </select>
                         </div>

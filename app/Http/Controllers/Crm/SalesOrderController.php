@@ -85,7 +85,7 @@ class SalesOrderController extends Controller
         }
 
         $teamLeadFloor = (float) ($selectedOption['team_lead_price'] ?? $selectedOption['price'] ?? $crmEmail->estimated_price ?? 0);
-        $salesOffer = round((float) $request->sales_offer_price, 2);
+        $salesOffer = round((float) $request->sales_offer_price, 8);
         if ($salesOffer + 0.00001 < $teamLeadFloor) {
             return back()->withErrors([
                 'sales_offer_price' => 'Sales offer cannot be lower than the Team Lead approved price of '

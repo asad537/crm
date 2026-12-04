@@ -153,12 +153,12 @@ trait OperationsReports
             $daily = $e->salary_type === 'daily' ? (float) $e->basic_salary : $monthly * 12 / 365;
             // 21 days' basic wage per year for the first five years, 30 days per year after; at most two years' wage.
             $days = min($years, 5) * 21 + max(0, $years - 5) * 30;
-            $amount = round(min($days * $daily, $monthly * 24), 2);
+            $amount = round(min($days * $daily, $monthly * 24), 8);
             $eligible = $years >= 1;
             $total += $amount;
             if ($eligible) $eligibleTotal += $amount;
             $rows[] = [$this->link($e->name, route('crm.employees.index', ['search' => $e->name])), $e->designation ?: '—', $e->joining_date->format('d M Y'),
-                round($years, 2), $monthly, round($daily, 2), round($days, 1), $amount, $eligible ? 'Yes' : 'Not yet (under 1 year)'];
+                round($years, 8), $monthly, round($daily, 8), round($days, 1), $amount, $eligible ? 'Yes' : 'Not yet (under 1 year)'];
         }
 
         return [

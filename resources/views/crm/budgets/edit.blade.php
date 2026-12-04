@@ -41,7 +41,7 @@
                     @forelse($g['rows'] as $row)
                         <tr>
                             <td>{{ $row['category'] }}</td>
-                            <td class="r">{{ number_format($row['last_year'], 2) }} @if($row['last_year'] > 0)<button type="button" class="bd-copy" data-value="{{ round($row['last_year'], 2) }}" onclick="bdCopy(this)">use</button>@endif</td>
+                            <td class="r">{{ cmoney($row['last_year']) }} @if($row['last_year'] > 0)<button type="button" class="bd-copy" data-value="{{ round($row['last_year'], 2) }}" onclick="bdCopy(this)">use</button>@endif</td>
                             <td class="r"><input type="number" step="any" min="0" name="budget[{{ $group }}][{{ $row['category'] }}]" value="{{ $row['budget'] }}" data-group="{{ $group }}" data-last="{{ round($row['last_year'], 2) }}" oninput="bdRecalc()" placeholder="0.00"></td>
                             <td class="r bd-month"></td>
                         </tr>

@@ -2,7 +2,7 @@
     $companyName = $meta['isAlMassa'] ? 'AL MASSA AL MALAKIYA BOXES AND PACKING IND. LLC' : 'MY BOX PRINTING';
     $documentTitle = 'PAYSLIP';
     $brand = $meta['isAlMassa'] ? '#f45a24' : '#6c5ce7';
-    $fmt = fn ($v) => number_format((float) $v, 2);
+    $fmt = fn ($v) => cmoney((float) $v);
     $num = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, '.', ''), '0'), '.') ?: '0';
     $employee = $line->employee;
     $name = ucwords($line->employee_name);

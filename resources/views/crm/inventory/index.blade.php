@@ -86,7 +86,7 @@
         <a class="inv-card c-blue" href="{{ route('crm.inventory.index') }}"><span class="ic"><i class="fas fa-cube"></i></span><div class="t"><div class="k">Total Items</div><div class="v">{{ number_format($summary['items']) }}</div><div class="s">Unique inventory items</div></div><span class="go"><i class="fas fa-chevron-right"></i></span></a>
         <a class="inv-card c-green" href="{{ route('crm.inventory.index', ['status' => 'in']) }}"><span class="ic"><i class="fas fa-boxes"></i></span><div class="t"><div class="k">Total In Stock</div><div class="v">{{ rtrim(rtrim(number_format($summary['in_stock'],3,'.',''),'0'),'.') }}</div><div class="s">Units available</div></div><span class="go"><i class="fas fa-chevron-right"></i></span></a>
         <a class="inv-card c-amber {{ $summary['low'] ? 'alert' : '' }}" href="{{ route('crm.inventory.index', ['status' => 'low']) }}"><span class="ic"><i class="fas fa-exclamation-triangle"></i></span><div class="t"><div class="k">Low Stock</div><div class="v">{{ number_format($summary['low']) }}</div><div class="s">Items below threshold</div></div><span class="go"><i class="fas fa-chevron-right"></i></span></a>
-        <a class="inv-card c-purple" href="{{ route('crm.inventory.index', ['sort' => 'unit_cost', 'dir' => 'desc']) }}"><span class="ic"><i class="fas fa-money-bill-wave"></i></span><div class="t"><div class="k">Stock Value</div><div class="v"><small>{{ $__cur }}</small> {{ number_format($summary['value'],2) }}</div><div class="s">In the books (Balance Sheet)</div></div><span class="go"><i class="fas fa-chevron-right"></i></span></a>
+        <a class="inv-card c-purple" href="{{ route('crm.inventory.index', ['sort' => 'unit_cost', 'dir' => 'desc']) }}"><span class="ic"><i class="fas fa-money-bill-wave"></i></span><div class="t"><div class="k">Stock Value</div><div class="v"><small>{{ $__cur }}</small> {{ cmoney($summary['value']) }}</div><div class="s">In the books (Balance Sheet)</div></div><span class="go"><i class="fas fa-chevron-right"></i></span></a>
     </div>
 
     <form class="inv-toolbar" method="GET" id="invFilterForm">
@@ -121,7 +121,7 @@
                     <td>{{ $it->stock_type ?: '—' }}</td>
                     <td><span class="inv-qty {{ $__st }}">{{ rtrim(rtrim(number_format($it->quantity,3,'.',''),'0'),'.') }}</span><span class="inv-unit">{{ $it->unit }}</span></td>
                     <td>{{ $it->reorder_level > 0 ? rtrim(rtrim(number_format($it->reorder_level,3,'.',''),'0'),'.') : '—' }}</td>
-                    <td>{{ $it->unit_cost !== null ? ($it->currency ?: $__cur).' '.number_format($it->unit_cost,2) : '—' }}</td>
+                    <td>{{ $it->unit_cost !== null ? ($it->currency ?: $__cur).' '.cmoney($it->unit_cost) : '—' }}</td>
                     <td><span class="inv-status {{ $__st }}"><i class="fas fa-circle"></i> {{ $__st === 'in' ? 'In Stock' : ($__st === 'low' ? 'Low Stock' : 'Out of Stock') }}</span></td>
                     <td><div class="inv-act">
                         @if($__canEdit)<button class="inv-mini edit" type="button" title="Edit item" data-item="{{ json_encode($it->only(['id','name','category','paper_size','gsm','stock_type','unit','quantity','reorder_level','unit_cost','currency','notes'])) }}" onclick="invEdit(JSON.parse(this.dataset.item))"><i class="fas fa-pen"></i></button>@endif

@@ -117,10 +117,10 @@
                                             {{ number_format($order->order_quantity ?? 0) }}
                                         </td>
                                         <td align="right" style="padding: 15px 10px; border-bottom: 1px solid #f1f5f9; font-size: 12px; color: #475569; vertical-align: top;">
-                                            ${{ number_format($order->order_price ?? 0, 2) }}
+                                            ${{ cmoney($order->order_price ?? 0) }}
                                         </td>
                                         <td align="right" style="padding: 15px 10px; border-bottom: 1px solid #f1f5f9; font-size: 13px; font-weight: 800; color: #0f172a; vertical-align: top;">
-                                            ${{ number_format(($order->order_price ?? 0) * ($order->order_quantity ?? 0), 2) }}
+                                            ${{ cmoney(($order->order_price ?? 0) * ($order->order_quantity ?? 0)) }}
                                         </td>
                                     </tr>
                                 </tbody>
@@ -147,7 +147,7 @@
                                         <table width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size: 12px; color: #64748b;">
                                             <tr>
                                                 <td style="padding: 4px 0; text-align: left;">Subtotal</td>
-                                                <td style="padding: 4px 0; text-align: right; font-weight: 700; color: #334155;">${{ number_format(($order->order_price ?? 0) * ($order->order_quantity ?? 0), 2) }}</td>
+                                                <td style="padding: 4px 0; text-align: right; font-weight: 700; color: #334155;">${{ cmoney(($order->order_price ?? 0) * ($order->order_quantity ?? 0)) }}</td>
                                             </tr>
                                             <tr>
                                                 <td style="padding: 4px 0; text-align: left; border-bottom: 1px solid #f1f5f9;">Tax / VAT</td>
@@ -155,7 +155,7 @@
                                             </tr>
                                             <tr>
                                                 <td style="padding: 10px 0; text-align: left; font-size: 14px; font-weight: 800; color: #0f172a;">Total Due</td>
-                                                <td style="padding:10px 0;text-align:right;font-size:15px;font-weight:800;color:{{ $__mailPrimary }};">${{ number_format(($order->order_price ?? 0) * ($order->order_quantity ?? 0), 2) }}</td>
+                                                <td style="padding:10px 0;text-align:right;font-size:15px;font-weight:800;color:{{ $__mailPrimary }};">${{ cmoney(($order->order_price ?? 0) * ($order->order_quantity ?? 0)) }}</td>
                                             </tr>
                                         </table>
                                     </td>

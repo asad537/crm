@@ -15,7 +15,7 @@
 <table class="letterhead"><tr><td class="logo-cell">@if($logoData)<img class="logo" src="{{ $logoData }}">@endif</td><td class="company-cell"><div class="company-name">{{ $companyName }}</div>@if($isAlMassa)<div class="company-line">All Cosmetics &amp; Perfumes Hard, Soft Boxes and Paper Bags</div><div class="company-line">Al Diyar Building 33, 4th Industrial Street, Industrial Area 12,<br>Sharjah, United Arab Emirates</div><div class="company-line">+971 6 579 6994 &nbsp;|&nbsp; +971 56 997 0652 &nbsp;|&nbsp; +971 54 793 4286</div><div class="company-line">info@almassapackaging.com</div>@else<div class="company-line">Premium Custom Packaging Solutions</div><div class="company-line">www.myboxprinting.com &nbsp;|&nbsp; support@myboxprinting.com</div>@endif</td><td class="document-cell">VENDOR REPORT</td></tr></table>
 <div class="letter-rule"></div>
 <div class="report-head"><div class="report-head-copy"><strong>Vendor Purchases Report</strong><span>Complete supplier purchase and payment overview</span></div><div class="report-head-meta">Generated {{ now()->format('d M Y, h:i A') }}<br>{{ $purchases->count() }} purchase record(s)</div></div>
-<table class="summary"><tr><td><span class="label">Purchase Records</span><span class="value">{{ number_format($purchases->count()) }}</span></td><td><span class="label">Total Purchases</span><span class="value">{{ $reportCurrency }} {{ number_format($reportTotal,2) }}</span></td><td><span class="label">Total Paid</span><span class="value">{{ $reportCurrency }} {{ number_format($reportPaid,2) }}</span></td><td class="balance"><span class="label">Pending Balance</span><span class="value">{{ $reportCurrency }} {{ number_format($reportBalance,2) }}</span></td></tr></table>
+<table class="summary"><tr><td><span class="label">Purchase Records</span><span class="value">{{ number_format($purchases->count()) }}</span></td><td><span class="label">Total Purchases</span><span class="value">{{ $reportCurrency }} {{ cmoney($reportTotal) }}</span></td><td><span class="label">Total Paid</span><span class="value">{{ $reportCurrency }} {{ cmoney($reportPaid) }}</span></td><td class="balance"><span class="label">Pending Balance</span><span class="value">{{ $reportCurrency }} {{ cmoney($reportBalance) }}</span></td></tr></table>
 <table class="data">
 <colgroup><col style="width:8%"><col style="width:8%"><col style="width:12%"><col style="width:25%"><col style="width:9%"><col style="width:9%"><col style="width:10%"><col style="width:11%"><col style="width:8%"></colgroup>
 <thead><tr><th>Date</th><th>Invoice</th><th>Vendor</th><th>Product / Specification</th><th class="num">Qty</th><th class="num">Unit Price</th><th class="num">VAT</th><th class="num">Total Price</th><th>Status</th></tr></thead>
@@ -32,8 +32,8 @@
         <td class="num">{{ $p->currency }} {{ number_format($item->unit_price,4) }}</td>
         @php($itemTotal = isset($item->line_total) ? (float) $item->line_total : (float) $item->subtotal)
         @php($itemVat = (float) $p->subtotal > 0 ? round((float) $p->tax_amount * $itemTotal / (float) $p->subtotal, 2) : 0)
-        <td class="num">{{ number_format((float) ($p->vat_percentage ?? 0),2) }}%<br><span style="color:#6f7d90">{{ $p->currency }} {{ number_format($itemVat,2) }}</span></td>
-        <td class="num">{{ $p->currency }} {{ number_format($itemTotal + $itemVat,2) }}</td>
+        <td class="num">{{ cmoney((float) ($p->vat_percentage ?? 0)) }}%<br><span style="color:#6f7d90">{{ $p->currency }} {{ cmoney($itemVat) }}</span></td>
+        <td class="num">{{ $p->currency }} {{ cmoney($itemTotal + $itemVat) }}</td>
         <td class="status status-{{ strtolower($p->payment_status) }}">{{ $p->payment_status }}</td>
     </tr>
     @endforeach

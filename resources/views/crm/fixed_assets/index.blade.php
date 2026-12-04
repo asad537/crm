@@ -2,7 +2,7 @@
 @section('title', 'Fixed Assets')
 @section('content')
 @php
-    $fmt = function ($value) { return number_format((float) $value, 2); };
+    $fmt = function ($value) { return cmoney((float) $value); };
     $isFiltered = $filters['search'] !== '';
     $canDelete = Auth::guard('crm')->user()->isAdmin() || Auth::guard('crm')->user()->isAccounts();
 @endphp

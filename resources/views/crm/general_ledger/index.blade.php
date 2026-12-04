@@ -4,7 +4,7 @@
 @php
     $isPayable = $tab === 'payable';
     $isAll = $tab === 'all';
-    $fmt = function ($value) { return number_format((float) $value, 2); };
+    $fmt = function ($value) { return cmoney((float) $value); };
     if ($isPayable) {
         $paidRatio = $payableTotals['total'] > 0 ? min(100, $payableTotals['paid'] / $payableTotals['total'] * 100) : 0;
     } else {

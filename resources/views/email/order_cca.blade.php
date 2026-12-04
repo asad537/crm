@@ -1,6 +1,6 @@
 @php
     $b = $order->billing ?? [];
-    $amount = strtoupper($order->currency ?: 'USD') . ' ' . number_format((float) $order->total, 2);
+    $amount = strtoupper($order->currency ?: 'USD') . ' ' . cmoney((float) $order->total);
     $name = trim((string) ($b['name'] ?? '')) ?: 'Customer';
     $logo = public_path($brand['logo']);
 @endphp

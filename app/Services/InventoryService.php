@@ -34,11 +34,11 @@ class InventoryService
             if ($type === 'in' && $hasCost) {
                 $newCost = (float) $extra['unit_cost'];
                 $locked->unit_cost = ($oldQty > 0 && $oldCost > 0)
-                    ? round(($oldQty * $oldCost + $qty * $newCost) / ($oldQty + $qty), 4)
+                    ? round(($oldQty * $oldCost + $qty * $newCost) / ($oldQty + $qty), 8)
                     : $newCost;
             }
             if ($type === 'out' && $hasCost && !empty($extra['_revalue']) && $balance > 0.0005) {
-                $locked->unit_cost = max(0, round(($oldQty * $oldCost - $qty * (float) $extra['unit_cost']) / $balance, 4));
+                $locked->unit_cost = max(0, round(($oldQty * $oldCost - $qty * (float) $extra['unit_cost']) / $balance, 8));
             }
             $locked->save();
             $item->quantity = $balance;

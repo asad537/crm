@@ -1,7 +1,7 @@
 @extends('invoice_portal.layout')
 @php
     $cur = strtoupper($order->currency ?: 'USD');
-    $money = fn ($v) => $cur . ' ' . number_format((float) $v, 2);
+    $money = fn ($v) => $cur . ' ' . cmoney((float) $v);
     $b = $order->billing ?? []; $s = $order->shipping ?? [];
     $label = $order->invoice_number ? 'TCB-' . $order->invoice_number : '#' . $order->id;
     $due = $order->balanceDue(); $paidAmt = $order->paidAmount();
@@ -100,7 +100,7 @@ table.totals td.v{text-align:right;white-space:nowrap}
                     <td><b>{{ $it['box_style'] ?? 'Custom Packaging' }}</b>@if(!empty($it['additional_info']))<div style="color:#64748b;font-size:.76rem">{{ $it['additional_info'] }}</div>@endif</td>
                     <td>{{ ($it['length'] ?? '') !== '' ? ($it['length'].' x '.($it['width'] ?? '').' x '.($it['height'] ?? '').' '.($it['unit'] ?? '')) : '—' }}</td>
                     <td>{{ implode(', ', array_filter([$it['stock'] ?? null, $it['color'] ?? null, $it['finishing'] ?? null])) ?: '—' }}</td>
-                    <td class="ctr">{{ rtrim(rtrim(number_format((float)($it['qty'] ?? 0), 2, '.', ','), '0'), '.') }}</td>
+                    <td class="ctr">{{ rtrim(rtrim(cmoney((float)($it['qty'] ?? 0)), '0'), '.') }}</td>
                     <td class="num">{{ $money($it['unit_price'] ?? 0) }}</td>
                     <td class="num">{{ $money($it['line_total'] ?? 0) }}</td>
                 </tr>

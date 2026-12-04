@@ -12,9 +12,9 @@
     <div class="report-head-meta">Generated {{ $meta['generatedAt'] }}<br>{{ $rows->count() }} {{ strtolower($meta['partyLabel']) }}(s) · {{ $rows->sum('count') }} entries</div>
 </div>
 <table class="summary"><tr>
-    <td><span class="label">Total</span><span class="value">AED {{ number_format($meta['totals']['amount'], 2) }}</span></td>
-    <td class="paid"><span class="label">{{ $meta['paidLabel'] }}</span><span class="value">AED {{ number_format($meta['totals']['paid'], 2) }}</span></td>
-    <td class="balance"><span class="label">Balance</span><span class="value">AED {{ number_format($meta['totals']['balance'], 2) }}</span></td>
+    <td><span class="label">Total</span><span class="value">AED {{ cmoney($meta['totals']['amount']) }}</span></td>
+    <td class="paid"><span class="label">{{ $meta['paidLabel'] }}</span><span class="value">AED {{ cmoney($meta['totals']['paid']) }}</span></td>
+    <td class="balance"><span class="label">Balance</span><span class="value">AED {{ cmoney($meta['totals']['balance']) }}</span></td>
 </tr></table>
 <table class="data">
     {{-- dompdf ignores <colgroup> widths, so widths sit on the header cells. --}}
@@ -31,16 +31,16 @@
             @if($showType)<td class="center"><span class="badge {{ $row->type }}">{{ $row->type }}</span></td>@endif
             <td class="center">{{ $row->count }}</td>
             <td class="center" style="white-space:nowrap">{{ $row->last_date->format('d M Y') }}</td>
-            <td class="num">{{ number_format($row->total, 2) }}</td>
-            <td class="num credit">{{ number_format($row->paid, 2) }}</td>
-            <td class="num {{ $row->balance > 0.009 ? 'due' : '' }}">{{ number_format($row->balance, 2) }}</td>
+            <td class="num">{{ cmoney($row->total) }}</td>
+            <td class="num credit">{{ cmoney($row->paid) }}</td>
+            <td class="num {{ $row->balance > 0.009 ? 'due' : '' }}">{{ cmoney($row->balance) }}</td>
         </tr>
     @endforeach
     <tr class="tot">
         <td colspan="{{ $showType ? 3 : 2 }}">GRAND TOTAL</td><td class="center">{{ $rows->sum('count') }}</td><td></td>
-        <td class="num">{{ number_format($meta['totals']['amount'], 2) }}</td>
-        <td class="num">{{ number_format($meta['totals']['paid'], 2) }}</td>
-        <td class="num">{{ number_format($meta['totals']['balance'], 2) }}</td>
+        <td class="num">{{ cmoney($meta['totals']['amount']) }}</td>
+        <td class="num">{{ cmoney($meta['totals']['paid']) }}</td>
+        <td class="num">{{ cmoney($meta['totals']['balance']) }}</td>
     </tr>
     </tbody>
 </table>

@@ -5,7 +5,7 @@
         if ($value === null || $value === '') return '';
         if (is_array($value)) return e($value['text']);
         if ($type === 'share') return '<span class="' . ($value < 0 ? 'due' : '') . '">' . number_format($value, 1) . '%</span>';
-        if ($type === 'money') return $value < -0.004 ? '<span class="due">(' . number_format(abs($value), 2) . ')</span>' : number_format($value, 2);
+        if ($type === 'money') return $value < -0.004 ? '<span class="due">(' . cmoney(abs($value)) . ')</span>' : cmoney($value);
         if ($type === 'percent') return '<span class="' . ($value < 0 ? 'due' : 'credit') . '">' . ($value > 0 ? '+' : '') . number_format($value, 1) . '%</span>';
         if ($type === 'number') return number_format((float) $value, fmod((float) $value, 1) ? 2 : 0);
         return e($value);
@@ -39,7 +39,7 @@
         @php $isMoney = ($card['format'] ?? 'money') === 'money'; @endphp
         <td class="{{ $card['tone'] === 'green' ? 'paid' : ($card['tone'] === 'red' ? 'balance' : '') }}">
             <span class="label">{{ $card['label'] }}</span>
-            <span class="value {{ $isMoney && $card['value'] < -0.004 ? 'neg' : '' }}">@if($isMoney)AED {{ $card['value'] < -0.004 ? '(' . number_format(abs($card['value']), 2) . ')' : number_format($card['value'], 2) }}@else{{ number_format($card['value']) }}@endif</span>
+            <span class="value {{ $isMoney && $card['value'] < -0.004 ? 'neg' : '' }}">@if($isMoney)AED {{ $card['value'] < -0.004 ? '(' . cmoney(abs($card['value'])) . ')' : cmoney($card['value']) }}@else{{ number_format($card['value']) }}@endif</span>
             @if(!empty($card['note']))<span style="color:#7b899c;font-size:7px">{{ $card['note'] }}</span>@endif
         </td>
     @endforeach

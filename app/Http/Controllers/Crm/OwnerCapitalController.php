@@ -31,7 +31,7 @@ class OwnerCapitalController extends Controller
         $running = [];
         foreach ($all as $entry) {
             $running[$entry->owner_id] = ($running[$entry->owner_id] ?? 0) + ($entry->type === 'drawing' ? -1 : 1) * (float) $entry->amount;
-            $entry->owner_balance = round($running[$entry->owner_id], 2);
+            $entry->owner_balance = round($running[$entry->owner_id], 8);
         }
         $entries = $all->reverse()->values();
 
@@ -135,7 +135,7 @@ class OwnerCapitalController extends Controller
             'reference' => 'nullable|string|max:120',
             'note' => 'nullable|string|max:500',
         ], ['owner_id.in' => 'Pick an owner from the list.']);
-        $data['amount'] = round((float) $data['amount'], 2);
+        $data['amount'] = round((float) $data['amount'], 8);
         $data = array_merge($data, CrmBankAccount::fromRequest($request));
         // Opening / non-cash capital does not go through any bank or cash account.
         if ($data['method'] === CrmCapitalEntry::NON_CASH) $data['bank_account_id'] = null;

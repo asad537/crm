@@ -472,7 +472,7 @@ class EstimateTicketController extends Controller
                     'name' => $name,
                     'detail' => $data['cost_details'][$index] ?? '',
                     'quantity' => $hasQty ? (float) $rawQty : null, // Die/Block = qty, Shipping = weight (kg)
-                    'price' => round((float) ($data['cost_prices'][$index] ?? 0), 2),
+                    'price' => round((float) ($data['cost_prices'][$index] ?? 0), 8),
                     'section' => 'fixed',
                 ]; // no 'unit_price' key -> read-only view derives price/qty (per die / per kg)
             } else {
@@ -484,8 +484,8 @@ class EstimateTicketController extends Controller
                     'name' => $name,
                     'detail' => $data['cost_details'][$index] ?? '',
                     'quantity' => $hasQty ? $quantity : null, // store null when blank so the field stays empty on reload
-                    'unit_price' => round($unitPrice, 4),
-                    'price' => round($quantity * $unitPrice, 2),
+                    'unit_price' => round($unitPrice, 8),
+                    'price' => round($quantity * $unitPrice, 8),
                     'section' => 'variable',
                 ];
             }
@@ -502,8 +502,8 @@ class EstimateTicketController extends Controller
                 'name' => trim($name),
                 'detail' => $data['extra_details'][$index] ?? '',
                 'quantity' => $quantity,
-                'unit_price' => round($unitPrice, 4),
-                'price' => round($quantity * $unitPrice, 2),
+                'unit_price' => round($unitPrice, 8),
+                'price' => round($quantity * $unitPrice, 8),
             ];
         }
         foreach (($data['fixed_extra_names'] ?? []) as $index => $name) {
@@ -511,7 +511,7 @@ class EstimateTicketController extends Controller
             $breakdown[] = [
                 'name' => trim($name),
                 'detail' => $data['fixed_extra_details'][$index] ?? '',
-                'price' => round((float)($data['fixed_extra_prices'][$index] ?? 0), 2),
+                'price' => round((float)($data['fixed_extra_prices'][$index] ?? 0), 8),
                 'section' => 'fixed',
             ];
         }
@@ -520,9 +520,9 @@ class EstimateTicketController extends Controller
         })->sum('price');
         $fixedCost = collect($breakdown)->where('section', 'fixed')->sum('price');
         $wastePercentage = (float)($data['waste_material_percentage'] ?? 0);
-        $wasteAmount = round(($variableCost + $fixedCost) * ($wastePercentage / 100), 2);
+        $wasteAmount = round(($variableCost + $fixedCost) * ($wastePercentage / 100), 8);
         $productionPercentage = (float)($data['production_cost_percentage'] ?? 0);
-        $productionAmount = round(($variableCost + $fixedCost + $wasteAmount) * ($productionPercentage / 100), 2);
+        $productionAmount = round(($variableCost + $fixedCost + $wasteAmount) * ($productionPercentage / 100), 8);
         $breakdown[] = [
             'name' => 'Production Cost',
             'detail' => rtrim(rtrim(number_format($productionPercentage, 2, '.', ''), '0'), '.').'% of base cost and wastage',
@@ -563,7 +563,7 @@ class EstimateTicketController extends Controller
                     'total_price' => $price,
                     'unit_price' => $option->quantity > 0 ? $price / $option->quantity : 0,
                     'discount_percentage' => $discount,
-                    'discounted_price' => round($price * (1 - ($discount / 100)), 2),
+                    'discounted_price' => round($price * (1 - ($discount / 100)), 8),
                     'estimator_notes' => null,
                 ]);
             }
@@ -579,7 +579,7 @@ class EstimateTicketController extends Controller
                     'total_price' => $price,
                     'unit_price' => $quantity > 0 ? $price / $quantity : 0,
                     'discount_percentage' => $discount,
-                    'discounted_price' => round($price * (1 - ($discount / 100)), 2),
+                    'discounted_price' => round($price * (1 - ($discount / 100)), 8),
                 ]);
             }
             $margin = (float) ($data['profit_margin_percentage'] ?? 0);
@@ -592,7 +592,7 @@ class EstimateTicketController extends Controller
                         ? (float) $option->discounted_price
                         : (float) $option->total_price;
                     // Offer is VAT-inclusive — the customer PDF prints VAT as "(included)".
-                    $offer = round($estimatorPrice * (1 + ($margin / 100)) * (1 + ($vat / 100)), 2);
+                    $offer = round($estimatorPrice * (1 + ($margin / 100)) * (1 + ($vat / 100)), 8);
                     $unitOffer = $option->quantity > 0 ? $offer / $option->quantity : 0;
                     $option->update([
                         'profit_margin_percentage' => $margin,
@@ -601,10 +601,10 @@ class EstimateTicketController extends Controller
                     ]);
                     $offerOptions[] = [
                         'quantity' => $option->quantity,
-                        'price' => round($offer, 2),
-                        'team_lead_price' => round($offer, 2),
-                        'unit_price' => round($unitOffer, 4),
-                        'profit_margin_percentage' => round($margin, 2),
+                        'price' => round($offer, 8),
+                        'team_lead_price' => round($offer, 8),
+                        'unit_price' => round($unitOffer, 8),
+                        'profit_margin_percentage' => round($margin, 8),
                     ];
                 }
             }
@@ -666,10 +666,10 @@ class EstimateTicketController extends Controller
                 if ($option->offer_price === null) continue;
                 $offerOptions[] = [
                     'quantity' => $option->quantity,
-                    'price' => round((float) $option->offer_price, 2),
-                    'team_lead_price' => round((float) $option->offer_price, 2),
-                    'unit_price' => round((float) $option->offer_unit_price, 4),
-                    'profit_margin_percentage' => round((float) $option->profit_margin_percentage, 2),
+                    'price' => round((float) $option->offer_price, 8),
+                    'team_lead_price' => round((float) $option->offer_price, 8),
+                    'unit_price' => round((float) $option->offer_unit_price, 8),
+                    'profit_margin_percentage' => round((float) $option->profit_margin_percentage, 8),
                 ];
             }
             $ticket->update(['status' => 'estimated']);
@@ -709,7 +709,7 @@ class EstimateTicketController extends Controller
             $estimatorPrice = $option->discounted_price !== null
                 ? (float)$option->discounted_price
                 : (float)$option->total_price;
-            $offer = round($estimatorPrice * (1 + ($margin / 100)), 2);
+            $offer = round($estimatorPrice * (1 + ($margin / 100)), 8);
             $unitOffer = $option->quantity > 0 ? $offer / $option->quantity : 0;
             $option->update([
                 'profit_margin_percentage' => $margin,
@@ -718,10 +718,10 @@ class EstimateTicketController extends Controller
             ]);
             $offerOptions[] = [
                 'quantity' => $option->quantity,
-                'price' => round($offer, 2),
-                'team_lead_price' => round($offer, 2),
-                'unit_price' => round($unitOffer, 4),
-                'profit_margin_percentage' => round($margin, 2),
+                'price' => round($offer, 8),
+                'team_lead_price' => round($offer, 8),
+                'unit_price' => round($unitOffer, 8),
+                'profit_margin_percentage' => round($margin, 8),
             ];
         }
         $ticket->update([
@@ -951,7 +951,7 @@ class EstimateTicketController extends Controller
             $breakdown->push([
                 'name' => 'Production Cost',
                 'detail' => rtrim(rtrim(number_format($requestProductionPercentage, 2, '.', ''), '0'), '.').'% of base cost and wastage',
-                'price' => round($requestProductionAmount, 2),
+                'price' => round($requestProductionAmount, 8),
                 'percentage' => $requestProductionPercentage,
                 'section' => 'production',
             ]);
@@ -964,7 +964,7 @@ class EstimateTicketController extends Controller
                 $copy->total_price = $price;
                 $copy->unit_price = $copy->quantity > 0 ? (float)$price / $copy->quantity : 0;
                 $copy->discount_percentage = (float)$discount;
-                $copy->discounted_price = round((float)$price * (1 - ((float)$discount / 100)), 2);
+                $copy->discounted_price = round((float)$price * (1 - ((float)$discount / 100)), 8);
                 $exportOptions->push($copy);
             }
             foreach ((array) $request->input('new_quantities', []) as $index => $quantity) {
@@ -976,7 +976,7 @@ class EstimateTicketController extends Controller
                     'total_price' => $price,
                     'unit_price' => $quantity > 0 ? $price / $quantity : 0,
                     'discount_percentage' => $discount,
-                    'discounted_price' => round($price * (1 - ($discount / 100)), 2),
+                    'discounted_price' => round($price * (1 - ($discount / 100)), 8),
                 ]);
                 $exportOptions->push($copy);
             }

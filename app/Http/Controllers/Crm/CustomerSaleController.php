@@ -81,7 +81,7 @@ class CustomerSaleController extends Controller
                 'paid' => (clone $base)->sum('paid_amount'),
                 'balance' => (clone $base)->sum('balance_amount'),
                 'credit' => (clone $base)->get(['total_amount', 'paid_amount'])
-                    ->sum(fn ($sale) => max(0, round((float) $sale->paid_amount - (float) $sale->total_amount, 2))),
+                    ->sum(fn ($sale) => max(0, round((float) $sale->paid_amount - (float) $sale->total_amount, 8))),
                 'open_count' => (clone $base)->whereNotIn('order_status', ['Completed', 'Cancelled'])->count(),
             ];
         }
@@ -294,8 +294,8 @@ class CustomerSaleController extends Controller
                 ->with('error', 'This sale is linked to an order. Record payments on its invoice.');
         }
         $data = $request->validate(['paid_amount' => 'required|numeric|min:0']);
-        $paid = round((float) $data['paid_amount'], 2);
-        $balance = max(0, round((float) $sale->total_amount - $paid, 2));
+        $paid = round((float) $data['paid_amount'], 8);
+        $balance = max(0, round((float) $sale->total_amount - $paid, 8));
         $sale->update([
             'paid_amount' => $paid,
             'balance_amount' => $balance,
@@ -330,13 +330,13 @@ class CustomerSaleController extends Controller
 
     private function calculateSale(&$data)
     {
-        $subtotal = round((float) ($data['quantity'] ?? 0) * (float) $data['unit_price'], 2);
-        $discount = round((float) ($data['discount_amount'] ?? 0), 2);
-        $tax = round((float) ($data['tax_amount'] ?? 0), 2);
-        $shipping = round((float) ($data['shipping_cost'] ?? 0), 2);
-        $total = max(0, round($subtotal - $discount + $tax + $shipping, 2));
-        $paid = round((float) ($data['paid_amount'] ?? 0), 2);
-        $balance = max(0, round($total - $paid, 2));
+        $subtotal = round((float) ($data['quantity'] ?? 0) * (float) $data['unit_price'], 8);
+        $discount = round((float) ($data['discount_amount'] ?? 0), 8);
+        $tax = round((float) ($data['tax_amount'] ?? 0), 8);
+        $shipping = round((float) ($data['shipping_cost'] ?? 0), 8);
+        $total = max(0, round($subtotal - $discount + $tax + $shipping, 8));
+        $paid = round((float) ($data['paid_amount'] ?? 0), 8);
+        $balance = max(0, round($total - $paid, 8));
         $data['subtotal'] = $subtotal;
         $data['discount_amount'] = $discount;
         $data['tax_amount'] = $tax;

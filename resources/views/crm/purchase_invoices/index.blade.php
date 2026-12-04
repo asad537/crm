@@ -2,7 +2,7 @@
 @section('title', 'Purchase Invoices')
 @section('content')
 @php
-    $fmt = function ($value) { return number_format((float) $value, 2); };
+    $fmt = function ($value) { return cmoney((float) $value); };
     $isFiltered = $filters['search'] !== '' || $filters['date_from'] || $filters['date_to'] || $filters['status'] || $filters['vendor'] || $filters['type'];
 @endphp
 

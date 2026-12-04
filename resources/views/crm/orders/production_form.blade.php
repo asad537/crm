@@ -63,7 +63,7 @@
         <a href="{{ $brief ? route('crm.orders.manual.production.show', $order->id) : route('crm.orders.manual.index') }}" class="pb-back"><i class="fas fa-arrow-left"></i> {{ $brief ? 'Back to production job' : 'Back to Orders' }}</a>
         <div style="display:flex;gap:.4rem;flex-wrap:wrap">
             <span class="pb-chip"><i class="fas fa-check-circle"></i> {{ strtoupper($order->invoice_status) }}</span>
-            <span class="pb-chip amt"><i class="fas fa-file-invoice"></i> {{ $label }} · {{ $cur }} {{ number_format((float) $order->total, 2) }}</span>
+            <span class="pb-chip amt"><i class="fas fa-file-invoice"></i> {{ $label }} · {{ $cur }} {{ cmoney((float) $order->total) }}</span>
         </div>
     </div>
     @if($errors->any())<div class="pb-err">{{ $errors->first() }}</div>@endif

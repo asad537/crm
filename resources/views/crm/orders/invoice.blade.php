@@ -18,14 +18,14 @@
     $__paid = strtolower($order->payment_status ?: 'Unpaid') === 'paid';
     $__invoiceDate = $order->order_marked_at ? \Carbon\Carbon::parse($order->order_marked_at) : $order->created_at;
     $__money = function ($amount) use ($__invoiceCurrency) {
-        return $__invoiceCurrency . ' ' . number_format((float) $amount, 2);
+        return $__invoiceCurrency . ' ' . cmoney((float) $amount);
     };
     $__unitMoney = function ($amount) {
         $s = number_format((float) $amount, 4, '.', ',');
         if (strpos($s, '.') !== false) {
             $s = rtrim($s, '0');
             $decimals = strlen(substr($s, strrpos($s, '.') + 1));
-            if ($decimals < 2) { $s = number_format((float) $amount, 2, '.', ','); }
+            if ($decimals < 2) { $s = cmoney((float) $amount); }
         }
         return $s;
     };
@@ -261,7 +261,7 @@
                         <tr><td class="k">Sub Total</td><td class="v">{{ $__money($__subtotal) }}</td></tr>
                         <tr><td class="k">Discount</td><td class="v">{{ $__money($__discount) }}</td></tr>
                         @if($__vatAmount > 0.009)
-                        <tr><td class="k">VAT {{ number_format($__vatPercentage, 2) }}%</td><td class="v">{{ $__money($__vatAmount) }}</td></tr>
+                        <tr><td class="k">VAT {{ cmoney($__vatPercentage) }}%</td><td class="v">{{ $__money($__vatAmount) }}</td></tr>
                         @endif
                         <tr><td class="k">Rush Charges</td><td class="v">{{ $__money(0) }}</td></tr>
                         <tr class="grand"><td>Total</td><td class="v" style="text-align:right;">{{ $__money($__grandTotal) }}</td></tr>

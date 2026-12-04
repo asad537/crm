@@ -16,7 +16,7 @@ table.rows { width: 100%; border-collapse: collapse; }
     <div>Invoice / Orders Export</div>
 </header>
 <div class="meta">Generated {{ $meta['generatedAt'] }} &nbsp;·&nbsp; {{ $meta['count'] }} invoice(s)</div>
-<table class="totals"><tr><td>Total: {{ number_format($meta['total'], 2) }}</td></tr></table>
+<table class="totals"><tr><td>Total: {{ cmoney($meta['total']) }}</td></tr></table>
 <br>
 <table class="rows"><thead><tr>
     <th>Invoice #</th><th>Client</th><th>Email</th><th>Product</th>
@@ -30,11 +30,11 @@ table.rows { width: 100%; border-collapse: collapse; }
         <td>{{ $o->client_name }}</td>
         <td>{{ $o->client_email }}</td>
         <td>{{ $o->product_name }}</td>
-        <td class="num">{{ number_format($o->order_price ?? 0, 2) }}</td>
+        <td class="num">{{ cmoney($o->order_price ?? 0) }}</td>
         <td class="num">{{ number_format($o->order_quantity ?? 0) }}</td>
-        <td class="num">{{ number_format($__total, 2) }}</td>
-        <td class="num">{{ $meta['isAlMassa'] ? number_format($o->orderReceivedTotal(), 2) : '—' }}</td>
-        <td class="num">{{ $meta['isAlMassa'] ? number_format($o->orderBalanceDue(), 2) : '—' }}</td>
+        <td class="num">{{ cmoney($__total) }}</td>
+        <td class="num">{{ $meta['isAlMassa'] ? cmoney($o->orderReceivedTotal()) : '—' }}</td>
+        <td class="num">{{ $meta['isAlMassa'] ? cmoney($o->orderBalanceDue()) : '—' }}</td>
         <td>{{ $o->order_marked_by ?: '—' }}</td>
         <td>{{ optional($o->order_marked_at ?: $o->created_at)->format('d/m/Y') }}</td>
         <td>{{ $meta['isAlMassa'] ? $o->orderPaymentLabel() : ($o->payment_status ?: '—') }}</td>

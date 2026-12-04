@@ -209,7 +209,7 @@ class PaymentController extends Controller
         // 4) Purchase invoice payments: one row per payment (part payments too), with what is due on the invoice now.
         $invoices = CrmPurchaseInvoice::with(['items', 'payments'])->get();
         foreach ($invoices as $invoice) {
-            $dueNow = round((float) $invoice->total - (float) $invoice->payments->sum('amount'), 2);
+            $dueNow = round((float) $invoice->total - (float) $invoice->payments->sum('amount'), 8);
             foreach ($invoice->payments as $payment) {
                 $rows->push($this->row([
                     'date' => $payment->paid_at,
@@ -294,7 +294,7 @@ class PaymentController extends Controller
             'date' => Carbon::parse($data['date'])->startOfDay(),
             'source_label' => self::SOURCES[$data['source']],
             'party' => $data['party'] ?: '—',
-            'amount' => round((float) $data['amount'], 2),
+            'amount' => round((float) $data['amount'], 8),
             'currency' => ($data['currency'] ?? null) ?: 'AED',
         ]);
     }

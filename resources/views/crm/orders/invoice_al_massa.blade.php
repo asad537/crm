@@ -24,7 +24,7 @@
     $balanceDue = $order->orderBalanceDue();
     $invoiceDate = $order->order_marked_at ?: $order->created_at;
     $formatMoney = function ($amount) {
-        return number_format($amount, 2, '.', ',');
+        return cmoney($amount);
     };
     // Unit price may carry fine precision (e.g. 0.019). Show up to 4 decimals, min 2, no trailing zeros beyond that.
     $formatUnit = function ($amount) {
@@ -33,7 +33,7 @@
             $s = rtrim($s, '0');
             $decimals = strlen(substr($s, strrpos($s, '.') + 1));
             if ($decimals < 2) {
-                $s = number_format((float) $amount, 2, '.', ',');
+                $s = cmoney((float) $amount);
             }
         }
         return $s;
@@ -188,7 +188,7 @@
 
         <section class="totals">
             <div class="total-row"><span>Sub Total :</span><span>{{ $formatMoney($subtotal) }}</span></div>
-            <div class="total-row"><span>VAT {{ number_format($vatPercentage, 2) }}% :</span><span>{{ $formatMoney($vatAmount) }}</span></div>
+            <div class="total-row"><span>VAT {{ cmoney($vatPercentage) }}% :</span><span>{{ $formatMoney($vatAmount) }}</span></div>
         </section>
         <div class="grand-total"><span>GRAND TOTAL :</span><span>{{ $formatMoney($grandTotal) }} {{ $currency }}</span></div>
         <div class="total-row" style="width:70mm;margin-left:auto;margin-top:8px"><span>Received ({{ $order->orderPaymentLabel() }}):</span><span>{{ $formatMoney($receivedTotal) }} {{ $currency }}</span></div>

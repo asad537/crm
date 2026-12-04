@@ -1,7 +1,7 @@
 @php
     $b = $order->billing ?? [];
     $cur = strtoupper($order->currency ?: 'USD');
-    $money = fn ($v) => $cur . ' ' . number_format((float) $v, 2);
+    $money = fn ($v) => $cur . ' ' . cmoney((float) $v);
     $name = trim((string) ($b['name'] ?? '')) ?: 'Customer';
     $logo = public_path($brand['logo']);
     $paid = strtolower($order->invoice_status ?: '') === 'paid';
@@ -50,7 +50,7 @@
                         @php $meta = array_filter([$it['stock'] ?? null, isset($it['length']) && ($it['length'] !== '') ? ($it['length'].' x '.($it['width'] ?? '').' x '.($it['height'] ?? '').' '.($it['unit'] ?? '')) : null, $it['color'] ?? null]); @endphp
                         @if($meta)<div style="font-size:11px;color:#94a3b8;">{{ implode(' · ', $meta) }}</div>@endif
                     </td>
-                    <td align="center" style="padding:9px 12px;border-top:1px solid #f1f5f9;">{{ rtrim(rtrim(number_format((float)($it['qty'] ?? 0), 2, '.', ','), '0'), '.') }}</td>
+                    <td align="center" style="padding:9px 12px;border-top:1px solid #f1f5f9;">{{ rtrim(rtrim(cmoney((float)($it['qty'] ?? 0)), '0'), '.') }}</td>
                     <td align="right" style="padding:9px 12px;border-top:1px solid #f1f5f9;">{{ $money($it['line_total'] ?? 0) }}</td>
                 </tr>
             @empty

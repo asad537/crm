@@ -162,7 +162,7 @@
                 <div style="margin-bottom: 1.5rem; background: #f0fdf4; padding: 10px; border-radius: 8px; border: 1px solid #dcfce7;">
                     <div style="font-size: 0.8rem; color: #166534; font-weight: 600;">Total Bill (Qty x Rate + Fee)</div>
                     <div style="font-size: 1.25rem; font-weight: 800; color: #16a34a;">
-                        ${{ number_format($sample->unit_price * $sample->quantity + $sample->delivery_fee, 2) }}
+                        ${{ cmoney($sample->unit_price * $sample->quantity + $sample->delivery_fee) }}
                     </div>
                     <div style="font-size: 0.7rem; color: #15803d; margin-top: 5px;">
                         <i class="fas fa-check-circle"></i> Activated in User's App

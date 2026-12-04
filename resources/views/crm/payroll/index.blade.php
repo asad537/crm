@@ -1,7 +1,7 @@
 @extends('crm.layout')
 @section('title', 'Salaries')
 @section('content')
-@php $fmt = function ($value) { return number_format((float) $value, 2); }; @endphp
+@php $fmt = function ($value) { return cmoney((float) $value); }; @endphp
 
 @include('crm.general_ledger._styles')
 @include('crm.expenses._styles')

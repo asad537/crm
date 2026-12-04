@@ -1,7 +1,7 @@
 @php
     $b = $order->billing ?? [];
     $name = trim((string) ($account->name ?: ($b['name'] ?? ''))) ?: 'Customer';
-    $amount = strtoupper($order->currency ?: 'USD') . ' ' . number_format((float) $order->total, 2);
+    $amount = strtoupper($order->currency ?: 'USD') . ' ' . cmoney((float) $order->total);
     $logo = public_path($brand['logo']);
 @endphp
 <!DOCTYPE html>

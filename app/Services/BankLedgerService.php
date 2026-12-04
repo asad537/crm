@@ -81,8 +81,8 @@ class BankLedgerService
                 $explicit = $explicit && in_array((int) $explicit, $accountIds, true) ? (int) $explicit : null;
                 $rows->push((object) [
                     // Stable across requests (bank reconciliation stores it); rows without a source record get a content hash.
-                    'key' => $linkType ? $linkType . ':' . $linkId : 'h:' . substr(md5($dir . '|' . $type . '|' . $ref . '|' . Carbon::parse($date)->toDateString() . '|' . round($amount, 2) . '|' . $party), 0, 20),
-                    'dir' => $dir, 'date' => Carbon::parse($date)->startOfDay(), 'amount' => round($amount, 2),
+                    'key' => $linkType ? $linkType . ':' . $linkId : 'h:' . substr(md5($dir . '|' . $type . '|' . $ref . '|' . Carbon::parse($date)->toDateString() . '|' . round($amount, 8) . '|' . $party), 0, 20),
+                    'dir' => $dir, 'date' => Carbon::parse($date)->startOfDay(), 'amount' => round($amount, 8),
                     'party' => $party ?: '—', 'party_url' => $partyUrl, 'type' => $type, 'ref' => $ref, 'method' => $method, 'url' => $url,
                     'link_type' => $linkType, 'link_id' => $linkId,
                     'account_id' => $explicit ?: ($map[self::methodGroup($method)] ?? null),
@@ -143,14 +143,14 @@ class BankLedgerService
             $accounts[$account->id] = [
                 'account' => $account, 'opening' => (float) $account->opening_balance, 'in' => $in, 'out' => $out,
                 'transfers_in' => $tIn, 'transfers_out' => $tOut, 'entries' => $mine->count(),
-                'balance' => round((float) $account->opening_balance + $in - $out + $tIn - $tOut, 2),
+                'balance' => round((float) $account->opening_balance + $in - $out + $tIn - $tOut, 8),
             ];
         }
         $unassigned = $movements->whereNull('account_id');
 
         return [
             'accounts' => $accounts,
-            'total' => round(array_sum(array_column($accounts, 'balance')), 2),
+            'total' => round(array_sum(array_column($accounts, 'balance')), 8),
             'unassigned' => ['count' => $unassigned->count(), 'in' => (float) $unassigned->where('dir', 'in')->sum('amount'),
                 'out' => (float) $unassigned->where('dir', 'out')->sum('amount')],
         ];
@@ -180,7 +180,7 @@ class BankLedgerService
         $broughtForward = $running;
         $rows = [];
         foreach ($entries as $e) {
-            $running = round($running + $e->in - $e->out, 2);
+            $running = round($running + $e->in - $e->out, 8);
             $e->balance = $running;
             if ($from && $e->date->lt($from->copy()->startOfDay())) { $broughtForward = $running; continue; }
             if ($to && $e->date->gt($to->copy()->endOfDay())) continue;

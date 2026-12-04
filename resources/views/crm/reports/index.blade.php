@@ -553,8 +553,8 @@
         ['label' => 'Pending', 'value' => number_format($pendingOrders), 'icon' => 'fa-hourglass-half'],
         ['label' => 'Delivered', 'value' => number_format($deliveredOrders), 'icon' => 'fa-truck'],
         ['label' => 'Rejected', 'value' => number_format($rejectedOrders), 'icon' => 'fa-ban'],
-        ['label' => 'Sales Amount', 'value' => '$' . number_format($totalSales, 2), 'icon' => 'fa-dollar-sign'],
-        ['label' => 'Avg Order', 'value' => '$' . number_format($avgOrderValue, 2), 'icon' => 'fa-chart-line'],
+        ['label' => 'Sales Amount', 'value' => '$' . cmoney($totalSales), 'icon' => 'fa-dollar-sign'],
+        ['label' => 'Avg Order', 'value' => '$' . cmoney($avgOrderValue), 'icon' => 'fa-chart-line'],
     ];
 @endphp
 
@@ -729,9 +729,9 @@
 
                             <td data-label="Qty">{{ number_format($record->order_quantity ?? 0) }}</td>
 
-                            <td data-label="Unit">${{ number_format($record->order_price ?? 0, 2) }}</td>
+                            <td data-label="Unit">${{ cmoney($record->order_price ?? 0) }}</td>
 
-                            <td data-label="Total" class="ar-amount">${{ number_format($lineTotal, 2) }}</td>
+                            <td data-label="Total" class="ar-amount">${{ cmoney($lineTotal) }}</td>
 
                             <td data-label="Agent">{{ $record->order_marked_by ?: '-' }}</td>
 

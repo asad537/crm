@@ -65,7 +65,7 @@ class BudgetController extends Controller
                 }
                 CrmBudget::updateOrCreate(
                     ['workspace_id' => \App\Support\CrmWorkspaceContext::id(), 'year' => $year, 'group' => $group, 'category' => $category],
-                    ['amount' => round((float) $amount, 2), 'updated_by' => Auth::guard('crm')->id()]
+                    ['amount' => round((float) $amount, 8), 'updated_by' => Auth::guard('crm')->id()]
                 );
                 $saved++;
             }

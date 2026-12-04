@@ -2,7 +2,7 @@
 @section('title', $invoice->number . ' - ' . $invoice->vendor_name)
 @section('content')
 @php
-    $fmt = function ($value) { return number_format((float) $value, 2); };
+    $fmt = function ($value) { return cmoney((float) $value); };
     $paid = $invoice->paidTotal();
     $balance = $invoice->balanceDue();
     $isImage = $invoice->attachment_name && preg_match('/\.(jpe?g|png|webp)$/i', $invoice->attachment_name);

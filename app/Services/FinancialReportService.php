@@ -140,9 +140,9 @@ class FinancialReportService
             $m = $this->plTotals($start, $end);
             $costs = array_sum($m['cos']) + array_sum($m['opex']);
             $monthRows[] = [$label, array_sum($m['income']), array_sum($m['cos']), array_sum($m['opex']), $m['net']];
-            $chartIncome[] = round(array_sum($m['income']), 2);
-            $chartCost[] = round($costs, 2);
-            $chartNet[] = round($m['net'], 2);
+            $chartIncome[] = round(array_sum($m['income']), 8);
+            $chartCost[] = round($costs, 8);
+            $chartNet[] = round($m['net'], 8);
         }
 
         $income = array_sum($now['income']);
@@ -251,10 +251,10 @@ class FinancialReportService
                 ['label' => 'Cash & Bank at End', 'value' => $now['closing'], 'tone' => $now['closing'] < 0 ? 'red' : 'brand', 'icon' => 'fa-wallet', 'note' => $this->to->format('d M Y')],
             ],
             'chart' => ['type' => 'bar', 'labels' => array_column($monthRows, 0), 'datasets' => [
-                ['label' => 'Operating', 'data' => array_map(fn ($v) => round($v, 2), array_column($monthRows, 1)), 'color' => '#f45a24'],
-                ['label' => 'Investing', 'data' => array_map(fn ($v) => round($v, 2), array_column($monthRows, 2)), 'color' => '#9333ea'],
-                ['label' => 'Financing', 'data' => array_map(fn ($v) => round($v, 2), array_column($monthRows, 3)), 'color' => '#16a34a'],
-                ['label' => 'Cash & bank at month end', 'type' => 'line', 'data' => array_map(fn ($v) => round($v, 2), array_column($monthRows, 5)), 'color' => '#06265e'],
+                ['label' => 'Operating', 'data' => array_map(fn ($v) => round($v, 8), array_column($monthRows, 1)), 'color' => '#f45a24'],
+                ['label' => 'Investing', 'data' => array_map(fn ($v) => round($v, 8), array_column($monthRows, 2)), 'color' => '#9333ea'],
+                ['label' => 'Financing', 'data' => array_map(fn ($v) => round($v, 8), array_column($monthRows, 3)), 'color' => '#16a34a'],
+                ['label' => 'Cash & bank at month end', 'type' => 'line', 'data' => array_map(fn ($v) => round($v, 8), array_column($monthRows, 5)), 'color' => '#06265e'],
             ]],
             'tables' => [
                 ['title' => 'Cash Flow Statement', 'columns' => [['', 'text'], ['This Period', 'money'], ['Previous Period', 'money'], ['Change', 'money']], 'rows' => $rows],
@@ -276,18 +276,18 @@ class FinancialReportService
         $start = $from->copy()->startOfDay();
         $end = $to->copy()->endOfDay();
         $moves = $this->cashMoves()->filter(fn ($m) => $m->date->between($start, $end));
-        $lines = $moves->groupBy('line')->map(fn ($g) => round((float) $g->sum('amount'), 2))->all();
-        $section = fn ($s) => round((float) $moves->where('section', $s)->sum('amount'), 2);
+        $lines = $moves->groupBy('line')->map(fn ($g) => round((float) $g->sum('amount'), 8))->all();
+        $section = fn ($s) => round((float) $moves->where('section', $s)->sum('amount'), 8);
         $result = ['lines' => $lines, 'operating' => $section('operating'), 'investing' => $section('investing'), 'financing' => $section('financing')];
-        $result['net'] = round($result['operating'] + $result['investing'] + $result['financing'], 2);
+        $result['net'] = round($result['operating'] + $result['investing'] + $result['financing'], 8);
         if ($withCash) {
             $ledger = $ledger ?: new BankLedgerService();
             // Cash at the start of the first day: an account opened that very day starts with its opening balance.
             $result['opening'] = round($this->cashAt($start->copy()->subDay(), $ledger)
-                + (float) $ledger->accounts()->filter(fn ($a) => $a->opening_date->isSameDay($start))->sum('opening_balance'), 2);
+                + (float) $ledger->accounts()->filter(fn ($a) => $a->opening_date->isSameDay($start))->sum('opening_balance'), 8);
             $result['closing'] = $this->cashAt($end, $ledger);
             // Whatever the movements don't explain: opening balances typed on accounts, entries before an account's opening date.
-            $result['other'] = round($result['closing'] - $result['opening'] - $result['net'], 2);
+            $result['other'] = round($result['closing'] - $result['opening'] - $result['net'], 8);
         }
 
         return $result;
@@ -297,11 +297,11 @@ class FinancialReportService
     protected function cashAt(Carbon $date, BankLedgerService $ledger): float
     {
         if ($ledger->accounts()->isEmpty()) {
-            return round((float) $this->cashMoves()->filter(fn ($m) => $m->date->lte($date->copy()->endOfDay()))->sum('amount'), 2);
+            return round((float) $this->cashMoves()->filter(fn ($m) => $m->date->lte($date->copy()->endOfDay()))->sum('amount'), 8);
         }
         $b = $ledger->balances($date);
 
-        return round((float) $b['total'] + $b['unassigned']['in'] - $b['unassigned']['out'], 2);
+        return round((float) $b['total'] + $b['unassigned']['in'] - $b['unassigned']['out'], 8);
     }
 
     /** Every cash movement with its statement section and line: amount + for money in, − for money out. */
@@ -311,7 +311,7 @@ class FinancialReportService
             $moves = collect();
             $push = function ($date, float $amount, string $section, string $line, $method) use (&$moves) {
                 if (abs($amount) < 0.005) return;
-                $moves->push((object) ['date' => Carbon::parse($date)->startOfDay(), 'amount' => round($amount, 2), 'section' => $section, 'line' => $line, 'method' => $method]);
+                $moves->push((object) ['date' => Carbon::parse($date)->startOfDay(), 'amount' => round($amount, 8), 'section' => $section, 'line' => $line, 'method' => $method]);
             };
             foreach ($this->receipts() as $r) {
                 $push($r->date, (float) $r->amount, 'operating', in_array($r->source, ['income', 'direct'], true) ? 'Rent & other income received' : 'Cash received from customers', $r->method);
@@ -371,7 +371,7 @@ class FinancialReportService
             ],
             'chart' => $byCategory->isNotEmpty() ? ['type' => 'doughnut',
                 'labels' => $top->pluck(0)->concat($otherSum > 0 ? ['Other categories'] : [])->all(),
-                'datasets' => [['label' => 'Spend', 'data' => $top->map(fn ($r) => round($r[1], 2))->concat($otherSum > 0 ? [round($otherSum, 2)] : [])->all()]]] : null,
+                'datasets' => [['label' => 'Spend', 'data' => $top->map(fn ($r) => round($r[1], 8))->concat($otherSum > 0 ? [round($otherSum, 8)] : [])->all()]]] : null,
             'tables' => [
                 ['title' => 'By Category', 'columns' => [['Category', 'text'], ['Amount', 'money'], ['Share', 'share'], ['Entries', 'number']],
                     'rows' => $byCategory->map(fn ($r) => [$this->link($r[0], $this->drill('costs', $r[0])), $r[1], $r[2], $r[3]])->all(),
@@ -390,7 +390,7 @@ class FinancialReportService
         $credits = $this->customerCredits($this->to);
         // What a customer paid beyond a sale by then (an advance) is taken off their other open sales too.
         foreach ($this->allIncome()->filter(fn ($l) => $l->date->lte($this->to)) as $l) {
-            $extra = round($this->paidAsOf($l, $this->to) - $l->gross, 2);
+            $extra = round($this->paidAsOf($l, $this->to) - $l->gross, 8);
             if ($extra > 0.009) $credits[trim((string) $l->party) ?: '—'] = ($credits[trim((string) $l->party) ?: '—'] ?? 0) + $extra;
         }
 
@@ -414,7 +414,7 @@ class FinancialReportService
         foreach (CrmPurchaseInvoice::with('payments')->get() as $inv) {
             $issued = $inv->issue_date->lte($this->to);
             $paid = $inv->paidAsOf($this->to);
-            $balance = round(($issued ? (float) $inv->total : 0) - $paid, 2);
+            $balance = round(($issued ? (float) $inv->total : 0) - $paid, 8);
             if ($balance < -0.009) $advances[$inv->vendor_name] = ($advances[$inv->vendor_name] ?? 0) - $balance;
             if (!$issued || $balance <= 0.009) continue;
             $items->push((object) ['party' => $inv->vendor_name, 'party_url' => PartyLinks::vendor($inv->vendor_id), 'date' => $inv->issue_date, 'due' => $inv->due_date, 'ref' => $inv->number . ($inv->reference ? ' · ' . $inv->reference : ''),
@@ -458,8 +458,8 @@ class FinancialReportService
                 ['label' => 'Customers', 'value' => $customerRows->count(), 'format' => 'number', 'tone' => 'brand', 'icon' => 'fa-users'],
             ],
             'chart' => count($monthRows) > 1 ? ['type' => 'bar', 'labels' => array_column($monthRows, 0), 'datasets' => [
-                ['label' => 'Invoiced', 'data' => array_map(fn ($v) => round($v, 2), array_column($monthRows, 4)), 'color' => '#f45a24'],
-                ['label' => 'Collected', 'data' => array_map(fn ($v) => round($v, 2), array_column($monthRows, 5)), 'color' => '#16a34a'],
+                ['label' => 'Invoiced', 'data' => array_map(fn ($v) => round($v, 8), array_column($monthRows, 4)), 'color' => '#f45a24'],
+                ['label' => 'Collected', 'data' => array_map(fn ($v) => round($v, 8), array_column($monthRows, 5)), 'color' => '#16a34a'],
             ]] : null,
             'tables' => [
                 ['title' => 'Month by Month', 'columns' => [['Month', 'text'], ['Invoices', 'number'], ['Sales (without VAT)', 'money'], ['VAT', 'money'], ['Invoiced (with VAT)', 'money'], ['Collected', 'money']],
@@ -496,7 +496,7 @@ class FinancialReportService
                 ['label' => 'Open Advances', 'value' => (float) $advanceRows->sum(fn ($r) => $r[3]), 'tone' => 'red', 'icon' => 'fa-hand-holding-usd'],
             ],
             'chart' => count($monthRows) > 1 ? ['type' => 'bar', 'labels' => array_column($monthRows, 0), 'datasets' => [
-                ['label' => 'Net Salaries', 'data' => array_map(fn ($v) => round($v, 2), array_column($monthRows, 4)), 'color' => '#06265e']]] : null,
+                ['label' => 'Net Salaries', 'data' => array_map(fn ($v) => round($v, 8), array_column($monthRows, 4)), 'color' => '#06265e']]] : null,
             'tables' => [
                 ['title' => 'Month by Month', 'columns' => [['Month', 'text'], ['Employees', 'number'], ['Gross', 'money'], ['Deductions', 'money'], ['Net', 'money'], ['Paid', 'money'], ['Unpaid', 'money']],
                     'rows' => $monthRows, 'footer' => ['Total', null, (float) $lines->sum('gross'), (float) $lines->sum(fn ($l) => $l->totalDeductions()), (float) $lines->sum('net'),
@@ -770,12 +770,12 @@ class FinancialReportService
     {
         $chart = ['labels' => [], 'in' => [], 'out' => [], 'net' => []];
         foreach ($this->months() as [$label, $start, $end]) {
-            $in = round((float) $receipts->filter(fn ($r) => $r->date->between($start, $end))->sum('amount'), 2);
-            $out = round((float) $payments->filter(fn ($p) => $p->date->between($start, $end))->sum('amount'), 2);
+            $in = round((float) $receipts->filter(fn ($r) => $r->date->between($start, $end))->sum('amount'), 8);
+            $out = round((float) $payments->filter(fn ($p) => $p->date->between($start, $end))->sum('amount'), 8);
             $chart['labels'][] = $start->format('M');
             $chart['in'][] = $in;
             $chart['out'][] = $out;
-            $chart['net'][] = round($in - $out, 2);
+            $chart['net'][] = round($in - $out, 8);
         }
 
         return $chart;
@@ -791,7 +791,7 @@ class FinancialReportService
         $other = array_sum(array_slice($costs, 6));
         if ($other > 0.004) $top['Other categories'] = $other;
 
-        return ['labels' => array_keys($top), 'values' => array_map(fn ($v) => round($v, 2), array_values($top)), 'total' => array_sum($costs)];
+        return ['labels' => array_keys($top), 'values' => array_map(fn ($v) => round($v, 8), array_values($top)), 'total' => array_sum($costs)];
     }
 
     /** This year's Profit & Loss by category for the dashboard, each line linking to its entries. */
@@ -843,7 +843,7 @@ class FinancialReportService
             foreach (SalesOrder::with('lead')->whereHas('lead')->get() as $order) {
                 $lead = $order->lead;
                 $net = (float) $lead->order_price * (float) $lead->order_quantity;
-                $vat = round($net * (float) ($lead->vat_percentage ?? 0) / 100, 2);
+                $vat = round($net * (float) ($lead->vat_percentage ?? 0) / 100, 8);
                 $received = in_array($order->payment_status, ['received', 'paid']) || $order->final_payment_received_at ? $net + $vat : 0;
                 $line = $this->line('order', $order->created_at, 'Sales Invoices', $lead->client_name, $lead->workflow_number ?? '#' . $lead->id, $net, $vat, $received,
                     route('crm.orders.invoice', $lead->id));
@@ -858,7 +858,7 @@ class FinancialReportService
                     // Only imported sales have the historical invoice page; a sale added by hand opens under its customer.
                     $sale->import_source_key ? route('crm.orders.historical_invoice', $sale->id) : route('crm.customer_sales.index', ['customer_id' => $sale->customer_id]));
                 // Payments from "Make Receipt" on their own date; the rest of paid_amount was paid on the sale date.
-                $onSaleDate = round((float) $sale->paid_amount - (float) $sale->payments->sum('amount'), 2);
+                $onSaleDate = round((float) $sale->paid_amount - (float) $sale->payments->sum('amount'), 8);
                 if ($onSaleDate > 0.009) {
                     $line->events[] = [Carbon::parse($sale->order_date), $onSaleDate, 'Payment' . ($sale->payment_method ? ' · ' . $sale->payment_method : '')];
                 }
@@ -963,7 +963,7 @@ class FinancialReportService
             ->filter(fn ($pair) => $pair[0]->gross - $pair[1] > 0.009)
             ->map(fn ($pair) => (object) ['party' => $pair[0]->party ?: '—', 'party_url' => PartyLinks::customer($pair[0]->party, $this->from, $this->to), 'date' => $pair[0]->date, 'due' => null, 'ref' => $pair[0]->ref, 'url' => $pair[0]->url,
                 'type' => ['invoice' => 'Invoice', 'order' => 'Sales Order', 'sale' => 'Customer Sale', 'income' => 'Other Income'][$pair[0]->source],
-                'total' => $pair[0]->gross, 'paid' => $pair[1], 'balance' => round($pair[0]->gross - $pair[1], 2)])
+                'total' => $pair[0]->gross, 'paid' => $pair[1], 'balance' => round($pair[0]->gross - $pair[1], 8)])
             ->values();
     }
 
@@ -1021,7 +1021,7 @@ class FinancialReportService
                 ['label' => 'Over 90 days', 'value' => $bucketTotals[3], 'tone' => 'red', 'icon' => 'fa-exclamation-triangle'],
             ],
             'chart' => array_sum($bucketTotals) > 0 ? ['type' => 'bar', 'labels' => self::AGING_BUCKETS, 'datasets' => [
-                ['label' => 'Outstanding', 'data' => array_map(fn ($v) => round($v, 2), $bucketTotals), 'color' => '#f45a24']]] : null,
+                ['label' => 'Outstanding', 'data' => array_map(fn ($v) => round($v, 8), $bucketTotals), 'color' => '#f45a24']]] : null,
             'tables' => [
                 ['title' => 'By ' . $partyLabel, 'columns' => $columns, 'rows' => $partyRows, 'footer' => $footer],
                 ['title' => 'Open Items', 'columns' => [['Date', 'text'], [$partyLabel, 'text'], ['Type', 'text'], ['Ref', 'text'], ['Total', 'money'], ['Paid', 'money'], ['Balance', 'money'], ['Days', 'number'], ['Due Date', 'text']],
@@ -1070,7 +1070,7 @@ class FinancialReportService
     protected function line(string $source, $date, string $category, $party, $ref, float $net, float $vat, float $paid, ?string $url = null)
     {
         return (object) ['source' => $source, 'date' => Carbon::parse($date), 'category' => $category, 'party' => $party ?: '—', 'ref' => $ref,
-            'net' => round($net, 2), 'vat' => round($vat, 2), 'gross' => round($net + $vat, 2), 'paid' => round($paid, 2), 'url' => $url, 'events' => []];
+            'net' => round($net, 8), 'vat' => round($vat, 8), 'gross' => round($net + $vat, 8), 'paid' => round($paid, 8), 'url' => $url, 'events' => []];
     }
 
     /** Customer payments received "on account" (no invoice picked), up to $asOf: customer name => amount. */
@@ -1081,7 +1081,7 @@ class FinancialReportService
         return ($this->memo['credits'] ??= \App\CrmDirectReceipt::where('kind', 'on_account')->get())
             ->filter(fn ($r) => !$end || $r->receipt_date->lte($end))
             ->groupBy(fn ($r) => trim((string) $r->payer_name))
-            ->map(fn ($g) => round((float) $g->sum('amount'), 2));
+            ->map(fn ($g) => round((float) $g->sum('amount'), 8));
     }
 
     /** What had been received on an income line by the end of $asOf. */
@@ -1089,7 +1089,7 @@ class FinancialReportService
     {
         $end = $asOf->copy()->endOfDay();
 
-        return round(collect($line->events)->filter(fn ($e) => $e[0]->lte($end))->sum(fn ($e) => $e[1]), 2);
+        return round(collect($line->events)->filter(fn ($e) => $e[0]->lte($end))->sum(fn ($e) => $e[1]), 8);
     }
 
     /** Stock in the books (perpetual inventory), shared by every report built from this instance. */
@@ -1103,7 +1103,7 @@ class FinancialReportService
         $category = $this->category($category);
 
         return (object) ['date' => Carbon::parse($date), 'category' => $category, 'group' => in_array($category, self::COST_OF_SALES, true) ? 'cos' : 'opex',
-            'party' => $party ?: '—', 'party_url' => $partyUrl, 'net' => round($net, 2), 'type' => $type, 'ref' => $ref, 'url' => $url, 'job' => $job];
+            'party' => $party ?: '—', 'party_url' => $partyUrl, 'net' => round($net, 8), 'type' => $type, 'ref' => $ref, 'url' => $url, 'job' => $job];
     }
 
     /** A table cell that opens a page: rendered as a link on screen, plain text in Excel / PDF. */

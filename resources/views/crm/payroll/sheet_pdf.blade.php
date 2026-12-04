@@ -1,7 +1,7 @@
 @php
     $companyName = $meta['isAlMassa'] ? 'AL MASSA AL MALAKIYA BOXES AND PACKING IND. LLC' : 'MY BOX PRINTING';
     $documentTitle = 'SALARY SHEET';
-    $fmt = fn ($v) => number_format((float) $v, 2);
+    $fmt = fn ($v) => cmoney((float) $v);
     $num = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, '.', ''), '0'), '.');
     $lines = $run->lines;
 @endphp

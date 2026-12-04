@@ -105,10 +105,10 @@ class DemandRequestController extends Controller
             'total' => $all->count(),
             'estimated' => (float) $all->sum('estimated_total'),
             'paid' => (float) $all->sum(fn($d) => $d->paidTotal()),
-            'outstanding' => round((float) $all->sum(fn($d) => $d->outstandingTotal()), 2),
-            'balance' => round((float) $all->sum(fn($d) => $d->paidTotal() + $d->writeOffTotal() - (float) $d->estimated_total), 2),
-            'account_out' => round((float) $all->sum(fn($d) => $d->accountOutstanding()) - (float) $all->sum('cash_in_hand_used'), 2),
-            'company_out' => round((float) $completed->sum(fn($d) => $d->companyOutstanding()), 2),
+            'outstanding' => round((float) $all->sum(fn($d) => $d->outstandingTotal()), 8),
+            'balance' => round((float) $all->sum(fn($d) => $d->paidTotal() + $d->writeOffTotal() - (float) $d->estimated_total), 8),
+            'account_out' => round((float) $all->sum(fn($d) => $d->accountOutstanding()) - (float) $all->sum('cash_in_hand_used'), 8),
+            'company_out' => round((float) $completed->sum(fn($d) => $d->companyOutstanding()), 8),
             'cash_in_hand' => $this->cashInHand(),
         ];
 
@@ -134,13 +134,13 @@ class DemandRequestController extends Controller
             ->sum(fn($d) => $d->accountOutstanding());
         $used = (float) $demands->sum(fn($d) => (float) $d->cash_in_hand_used);
 
-        return round($net - $used, 2);
+        return round($net - $used, 8);
     }
 
     /** Cash in Hand a given demand may draw = current pool + whatever it already holds (never below 0). */
     private function cashInHandAvailableFor(?DemandRequest $demand = null): float
     {
-        return round(max(0, $this->cashInHand() + ($demand ? (float) $demand->cash_in_hand_used : 0)), 2);
+        return round(max(0, $this->cashInHand() + ($demand ? (float) $demand->cash_in_hand_used : 0)), 8);
     }
 
     public function create()
@@ -205,7 +205,7 @@ class DemandRequestController extends Controller
             'notes' => $validated['notes'] ?? null,
             'estimated_total' => collect($items)->sum('estimated_total'),
             'vat_percentage' => $validated['vat_percentage'] ?? 0,
-            'cash_in_hand_used' => round($cashUsed, 2),
+            'cash_in_hand_used' => round($cashUsed, 8),
             'cash_in_hand_note' => trim((string) $request->input('cash_in_hand_note')) ?: null,
             'account_funding_tracked' => true,
             'created_by' => \Auth::guard('crm')->id(),
@@ -304,7 +304,7 @@ class DemandRequestController extends Controller
             'notes' => $validated['notes'] ?? null,
             'estimated_total' => collect($items)->sum('estimated_total'),
             'vat_percentage' => $validated['vat_percentage'] ?? 0,
-            'cash_in_hand_used' => round($cashUsed, 2),
+            'cash_in_hand_used' => round($cashUsed, 8),
             'cash_in_hand_note' => trim((string) $request->input('cash_in_hand_note')) ?: null,
         ]);
         // Reconcile items in place (by position order) so existing per-item files survive edits.
@@ -442,7 +442,7 @@ class DemandRequestController extends Controller
         $dr->payments()->create(array_merge([
             'item_id' => $itemId,
             'pay_type' => $data['pay_type'] ?? 'Account',
-            'amount' => round((float) $data['amount'], 2),
+            'amount' => round((float) $data['amount'], 8),
             'method' => $data['method'] ?? null,
             'paid_to' => $data['paid_to'] ?? null,
             'note' => $data['note'] ?? null,
@@ -485,7 +485,7 @@ class DemandRequestController extends Controller
         // (including cross-category adjustments).
         $missing = [];
         foreach ($rows as $i => $row) {
-            if (round((float) ($row['amount'] ?? 0), 2) > 0 && empty($filesFor($i))) {
+            if (round((float) ($row['amount'] ?? 0), 8) > 0 && empty($filesFor($i))) {
                 $missing[] = trim(($row['note'] ?? '') !== '' ? $row['note'] : 'row #' . ((int) $i + 1));
             }
         }
@@ -505,7 +505,7 @@ class DemandRequestController extends Controller
         $dir = public_path('uploads/demand-requests');
         $count = 0;
         foreach ($rows as $i => $row) {
-            $amount = round((float) ($row['amount'] ?? 0), 2);
+            $amount = round((float) ($row['amount'] ?? 0), 8);
             if ($amount <= 0) {
                 continue;
             }
@@ -591,7 +591,7 @@ class DemandRequestController extends Controller
             \DB::transaction(function () use ($request, $id, $data, &$movedProof) {
                 $locked = DemandRequest::whereKey($id)->lockForUpdate()->firstOrFail();
                 $locked->load(['items', 'payments', 'settlements']);
-                if (round((float) $data['amount'], 2) > $locked->accountTransferLimit()) {
+                if (round((float) $data['amount'], 8) > $locked->accountTransferLimit()) {
                     throw \Illuminate\Validation\ValidationException::withMessages([
                         'settlement' => 'The account transfer balance has changed. Please review the amount and try again.',
                     ]);
@@ -611,7 +611,7 @@ class DemandRequestController extends Controller
                     $movedProof = $dir . '/' . $fname;
                 }
                 $locked->settlements()->create(array_merge([
-                    'amount' => round((float) $data['amount'], 2),
+                    'amount' => round((float) $data['amount'], 8),
                     'method' => $data['method'] ?? null,
                     'note' => $data['note'] ?? null,
                     'paid_at' => $data['paid_at'] ?? now()->toDateString(),
@@ -709,12 +709,12 @@ class DemandRequestController extends Controller
         $newFiles = $data['files'] ?? [];
         $removeFiles = $data['remove_files'] ?? [];
         unset($data['files'], $data['remove_files']);
-        $price = isset($data['estimated_price']) && $data['estimated_price'] !== '' ? round((float) $data['estimated_price'], 2) : null;
-        $vat = isset($data['vat_percentage']) && $data['vat_percentage'] !== '' ? round((float) $data['vat_percentage'], 2) : 0;
+        $price = isset($data['estimated_price']) && $data['estimated_price'] !== '' ? round((float) $data['estimated_price'], 8) : null;
+        $vat = isset($data['vat_percentage']) && $data['vat_percentage'] !== '' ? round((float) $data['vat_percentage'], 8) : 0;
         $total = 0;
         if ($price !== null && is_numeric(trim((string) ($data['qty'] ?? '')))) {
             $base = (float) $data['qty'] * $price;
-            $total = round($base + $base * $vat / 100, 2);
+            $total = round($base + $base * $vat / 100, 8);
         }
         $item->update(array_merge($data, ['estimated_price' => $price, 'vat_percentage' => $vat, 'estimated_total' => $total, 'pay_by' => ($data['pay_by'] ?? 'Company') === 'Account' ? 'Account' : 'Company']));
         // Proforma invoice files: remove the ones ticked, add the ones uploaded.
@@ -904,7 +904,7 @@ class DemandRequestController extends Controller
                 'path' => 'uploads/demand-requests/' . $fname,
                 'name' => $file->getClientOriginalName(),
                 'note' => trim((string) ($entry['note'] ?? '')) ?: null,
-                'amount' => isset($entry['amount']) && $entry['amount'] !== '' ? round((float) $entry['amount'], 2) : null,
+                'amount' => isset($entry['amount']) && $entry['amount'] !== '' ? round((float) $entry['amount'], 8) : null,
                 'mime' => $file->getClientMimeType(),
                 'size' => $file->getSize(),
                 'created_by' => \Auth::guard('crm')->id(),
@@ -1002,13 +1002,13 @@ class DemandRequestController extends Controller
             if (!$hasContent) {
                 continue;
             }
-            $price = $item['estimated_price'] !== null && $item['estimated_price'] !== '' ? round((float) $item['estimated_price'], 2) : null;
-            $vat = $item['vat_percentage'] !== null && $item['vat_percentage'] !== '' ? round((float) $item['vat_percentage'], 2) : 0;
-            $total = $item['estimated_total'] !== null && $item['estimated_total'] !== '' ? round((float) $item['estimated_total'], 2) : 0;
+            $price = $item['estimated_price'] !== null && $item['estimated_price'] !== '' ? round((float) $item['estimated_price'], 8) : null;
+            $vat = $item['vat_percentage'] !== null && $item['vat_percentage'] !== '' ? round((float) $item['vat_percentage'], 8) : 0;
+            $total = $item['estimated_total'] !== null && $item['estimated_total'] !== '' ? round((float) $item['estimated_total'], 8) : 0;
             // auto: if total not given but qty is a plain number and price present (VAT included)
             if ($total == 0 && $price !== null && is_numeric(trim((string) ($item['qty'] ?? '')))) {
                 $base = (float) $item['qty'] * $price;
-                $total = round($base + $base * $vat / 100, 2);
+                $total = round($base + $base * $vat / 100, 8);
             }
             $out[] = [
                 '__key' => $__key,

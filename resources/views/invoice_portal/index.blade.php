@@ -33,8 +33,8 @@
 </div>
 <div class="stats">
     <div class="card stat"><div class="ic"><i class="fas fa-file-invoice"></i></div><div><div class="k">Invoices</div><div class="v">{{ $orders->count() }}</div></div></div>
-    <div class="card stat paid"><div class="ic"><i class="fas fa-check"></i></div><div><div class="k">Paid</div><div class="v">{{ $cur }} {{ number_format($totalPaid, 2) }}</div></div></div>
-    <div class="card stat due"><div class="ic"><i class="fas fa-hourglass-half"></i></div><div><div class="k">Balance due</div><div class="v">{{ $cur }} {{ number_format($totalDue, 2) }}</div></div></div>
+    <div class="card stat paid"><div class="ic"><i class="fas fa-check"></i></div><div><div class="k">Paid</div><div class="v">{{ $cur }} {{ cmoney($totalPaid) }}</div></div></div>
+    <div class="card stat due"><div class="ic"><i class="fas fa-hourglass-half"></i></div><div><div class="k">Balance due</div><div class="v">{{ $cur }} {{ cmoney($totalDue) }}</div></div></div>
 </div>
 <div class="card" style="overflow:auto">
     <table class="tbl">
@@ -52,7 +52,7 @@
                 <td>{{ optional($o->invoice_date)->format('d M Y') ?: $o->created_at->format('d M Y') }}</td>
                 <td><span class="badge {{ $paid ? 'paid' : ($partial ? 'partial' : 'unpaid') }}">{{ $paid ? 'Paid' : ($partial ? 'Partially paid' : 'Unpaid') }}</span></td>
                 <td>{{ $o->sales_person ?: ($o->user_name ?: '—') }}</td>
-                <td class="amt" style="text-align:right">{{ $o->currency }} {{ number_format($o->total, 2) }}@if($partial)<div style="font-size:.72rem;color:#b91c1c;font-weight:600">Due {{ number_format($due, 2) }}</div>@endif</td>
+                <td class="amt" style="text-align:right">{{ $o->currency }} {{ cmoney($o->total) }}@if($partial)<div style="font-size:.72rem;color:#b91c1c;font-weight:600">Due {{ cmoney($due) }}</div>@endif</td>
                 <td><div class="acts">
                     @if($paid)
                         <a class="btn g sm" href="{{ route('invoice_portal.show', $o->id) }}"><i class="fas fa-check"></i> Paid</a>

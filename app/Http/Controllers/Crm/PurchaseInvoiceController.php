@@ -140,7 +140,7 @@ class PurchaseInvoiceController extends Controller
     {
         $total = (float) $purchase->total_amount;
         $paid = (float) $purchase->paid_amount;
-        $balance = round($total - $paid - (float) $purchase->deduction, 2);
+        $balance = round($total - $paid - (float) $purchase->deduction, 8);
         $due = $purchase->due_date;
         if ($balance < -0.009) {
             $status = 'overpaid';
@@ -286,7 +286,7 @@ class PurchaseInvoiceController extends Controller
             'note' => 'nullable|string|max:500',
         ]);
         $invoice->payments()->create(array_merge($data, \App\CrmBankAccount::fromRequest($request), [
-            'amount' => round((float) $data['amount'], 2),
+            'amount' => round((float) $data['amount'], 8),
             'workspace_id' => $invoice->workspace_id,
             'created_by' => Auth::guard('crm')->id(),
         ]));
@@ -393,7 +393,7 @@ class PurchaseInvoiceController extends Controller
         $items = [];
         foreach (array_values($data['items']) as $i => $item) {
             $quantity = round((float) $item['quantity'], 3);
-            $unitPrice = round((float) $item['unit_price'], 2);
+            $unitPrice = round((float) $item['unit_price'], 8);
             $asset = !empty($item['fixed_asset_id']) ? $assets[(int) $item['fixed_asset_id']] : null;
             $stock = !$asset && !empty($item['inventory_item_id']) ? $stockItems[(int) $item['inventory_item_id']] : null;
             $items[] = [
@@ -403,7 +403,7 @@ class PurchaseInvoiceController extends Controller
                 'category' => $asset ? \App\CrmPurchaseInvoiceItem::ASSET_CATEGORY : ($stock ? \App\CrmPurchaseInvoiceItem::STOCK_CATEGORY : trim($item['category'])),
                 'quantity' => $quantity,
                 'unit_price' => $unitPrice,
-                'line_total' => round($quantity * $unitPrice, 2),
+                'line_total' => round($quantity * $unitPrice, 8),
                 'position' => $i,
             ];
         }
@@ -414,7 +414,7 @@ class PurchaseInvoiceController extends Controller
 
         unset($data['items'], $data['attachment']);
         $data['vendor_name'] = $vendor->name;
-        $data['total'] = round(array_sum(array_column($items, 'line_total')), 2);
+        $data['total'] = round(array_sum(array_column($items, 'line_total')), 8);
 
         return [$data, $items];
     }
@@ -459,7 +459,7 @@ class PurchaseInvoiceController extends Controller
     {
         return \App\CrmInventoryItem::orderBy('name')->get()->map(fn ($item) => [
             'id' => $item->id, 'name' => InventoryAccounting::itemLabel($item), 'category' => $item->category, 'unit' => $item->unit,
-            'quantity' => (float) $item->quantity, 'unit_cost' => $item->unit_cost !== null ? round((float) $item->unit_cost, 2) : null,
+            'quantity' => (float) $item->quantity, 'unit_cost' => $item->unit_cost !== null ? round((float) $item->unit_cost, 8) : null,
         ])->keyBy('id');
     }
 

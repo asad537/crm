@@ -14,7 +14,7 @@
         }
         switch ($type) {
             case 'share': return '<span class="' . ($value < 0 ? 'fr-neg' : '') . '">' . number_format($value, 1) . '%</span>';
-            case 'money': return '<span class="' . ($value < -0.004 ? 'fr-neg' : '') . '">' . ($value < -0.004 ? '(' . number_format(abs($value), 2) . ')' : number_format($value, 2)) . '</span>';
+            case 'money': return '<span class="' . ($value < -0.004 ? 'fr-neg' : '') . '">' . ($value < -0.004 ? '(' . cmoney(abs($value)) . ')' : cmoney($value)) . '</span>';
             case 'percent': return '<span class="' . ($value < 0 ? 'fr-neg' : 'fr-pos') . '">' . ($value > 0 ? '+' : '') . number_format($value, 1) . '%</span>';
             case 'number': return number_format((float) $value, fmod((float) $value, 1) ? 2 : 0);
             default: return e($value);
@@ -115,7 +115,7 @@
             <div class="gl-stat {{ $card['tone'] === 'green' ? 'green' : ($card['tone'] === 'red' ? 'red' : '') }}">
                 <div class="gl-stat-top"><span class="gl-ico {{ $toneIcon[$card['tone']] ?? 'brand' }}"><i class="fas {{ $card['icon'] ?? 'fa-chart-bar' }}"></i></span><span class="gl-k">{{ $card['label'] }}</span></div>
                 <div class="gl-v {{ $isMoney && $card['value'] < -0.004 ? 'fr-neg' : '' }}">
-                    @if($isMoney){{ $card['value'] < -0.004 ? '(' . number_format(abs($card['value']), 2) . ')' : number_format($card['value'], 2) }} <small>AED</small>@else{{ number_format($card['value']) }}@endif
+                    @if($isMoney){{ $card['value'] < -0.004 ? '(' . cmoney(abs($card['value'])) . ')' : cmoney($card['value']) }} <small>AED</small>@else{{ number_format($card['value']) }}@endif
                 </div>
                 @if(!empty($card['note']))<div class="gl-note">{{ $card['note'] }}</div>@endif
             </div>

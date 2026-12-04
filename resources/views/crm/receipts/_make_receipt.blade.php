@@ -32,7 +32,7 @@
                 @endif
                 <div class="ex-f full"><label>Customer <span class="req">*</span></label>
                     <select id="mrCustomer" onchange="mrFillInvoices()">
-                        @foreach($receiptCustomers as $c)<option value="{{ $c['name'] }}">{{ $c['name'] }}{{ $c['due'] > 0 ? ' · due ' . number_format($c['due'], 2) : '' }}</option>@endforeach
+                        @foreach($receiptCustomers as $c)<option value="{{ $c['name'] }}">{{ $c['name'] }}{{ $c['due'] > 0 ? ' · due ' . cmoney($c['due']) : '' }}</option>@endforeach
                     </select>
                 </div>
                 <div class="ex-f full"><label>Invoice <span class="req">*</span></label>

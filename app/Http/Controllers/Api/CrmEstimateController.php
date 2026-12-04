@@ -41,28 +41,28 @@ class CrmEstimateController extends Controller
         $qty  = (int) $data['quantity'];
         $cb   = $breakdown['cost_breakdown'] ?? [];
         $area = (float) ($breakdown['surface_area_sqin'] ?? 0);
-        $prod = round((float) ($breakdown['total_production_cost'] ?? 0), 2);
+        $prod = round((float) ($breakdown['total_production_cost'] ?? 0), 8);
 
         // Optional insert surcharge (per box).
         $insert = strtolower(trim((string) ($data['inserts'] ?? '')));
         $insertRate = 0.0;
         if (str_contains($insert, 'foam')) $insertRate = 0.35;
         elseif ($insert !== '' && $insert !== 'none' && $insert !== 'no' && $insert !== 'nil') $insertRate = 0.20;
-        $insertCost = round($insertRate * $qty, 2);
+        $insertCost = round($insertRate * $qty, 8);
 
         // Flat company-profit margin (owner wants 50%).
         $marginPct = (float) (env('ALEX_ESTIMATE_MARGIN', 50));
         if ($marginPct <= 0) $marginPct = 50;
-        $base      = round($prod + $insertCost, 2);
-        $marginAmt = round($base * $marginPct / 100, 2);
-        $total     = round($base + $marginAmt, 2);
-        $unit      = round($qty > 0 ? $total / $qty : 0, 2);
+        $base      = round($prod + $insertCost, 8);
+        $marginAmt = round($base * $marginPct / 100, 8);
+        $total     = round($base + $marginAmt, 8);
+        $unit      = round($qty > 0 ? $total / $qty : 0, 8);
 
         // Bargain floor: the lowest price Alex may settle at (default 40% profit) - NEVER revealed as a margin to the client.
         $floorPct  = (float) (env('ALEX_ESTIMATE_FLOOR_MARGIN', 40));
         if ($floorPct <= 0 || $floorPct > $marginPct) $floorPct = min(40.0, $marginPct);
-        $bestTotal = round($base * (1 + $floorPct / 100), 2);
-        $bestUnit  = round($qty > 0 ? $bestTotal / $qty : 0, 2);
+        $bestTotal = round($base * (1 + $floorPct / 100), 8);
+        $bestUnit  = round($qty > 0 ? $bestTotal / $qty : 0, 8);
 
         $L = (float) $data['length'];
         $W = (float) $data['width'];
@@ -75,9 +75,9 @@ class CrmEstimateController extends Controller
 
         $items = [];
         $add = function ($name, $price, $detail, $section = null, $perUnit = false, $extra = []) use (&$items, $qty) {
-            $price = round((float) $price, 2);
+            $price = round((float) $price, 8);
             $it = array_merge(['name' => $name, 'price' => $price, 'detail' => $detail], $extra);
-            if ($perUnit) { $it['quantity'] = $qty; $it['unit_price'] = round($qty > 0 ? $price / $qty : 0, 4); }
+            if ($perUnit) { $it['quantity'] = $qty; $it['unit_price'] = round($qty > 0 ? $price / $qty : 0, 8); }
             if ($section) $it['section'] = $section;
             $items[] = $it;
         };

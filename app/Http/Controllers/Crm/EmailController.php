@@ -819,8 +819,8 @@ class EmailController extends Controller
 
             $quantityOptions[] = [
                 'quantity' => $tierQuantity,
-                'price' => round($tierPrice, 2),
-                'unit_price' => $tierQuantity > 0 ? round($tierPrice / $tierQuantity, 4) : 0,
+                'price' => round($tierPrice, 8),
+                'unit_price' => $tierQuantity > 0 ? round($tierPrice / $tierQuantity, 8) : 0,
             ];
         }
 
@@ -1619,7 +1619,7 @@ class EmailController extends Controller
         $updatedOptions = [];
         foreach ($options as $index => $option) {
             $floor = (float) ($option['team_lead_price'] ?? $option['price'] ?? 0);
-            $offer = round((float) ($data['offer_prices'][$index] ?? -1), 2);
+            $offer = round((float) ($data['offer_prices'][$index] ?? -1), 8);
             if ($offer + 0.00001 < $floor) {
                 return back()->withErrors([
                     'offer_prices.'.$index => 'Offer for '.number_format((int) ($option['quantity'] ?? 0))
@@ -1628,9 +1628,9 @@ class EmailController extends Controller
                 ])->withInput();
             }
             $quantity = (int) ($option['quantity'] ?? 0);
-            $option['team_lead_price'] = round($floor, 2);
+            $option['team_lead_price'] = round($floor, 8);
             $option['price'] = $offer;
-            $option['unit_price'] = $quantity > 0 ? round($offer / $quantity, 4) : 0;
+            $option['unit_price'] = $quantity > 0 ? round($offer / $quantity, 8) : 0;
             $updatedOptions[] = $option;
         }
 

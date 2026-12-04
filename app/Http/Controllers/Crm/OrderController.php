@@ -452,7 +452,7 @@ class OrderController extends Controller
             'note' => 'nullable|string|max:2000',
         ]);
 
-        $amount = round((float) $data['amount'], 2);
+        $amount = round((float) $data['amount'], 8);
         $balance = $order->balanceDue();
         if ($amount > $balance + 0.009) {
             return redirect()->route('crm.orders.manual.index')
@@ -506,7 +506,7 @@ class OrderController extends Controller
 
         $label = $order->invoice_number ? 'TCB-' . $order->invoice_number : '#' . $order->id;
         $cur = strtoupper($order->currency ?: 'USD');
-        $amount = round((float) $data['amount'], 2);
+        $amount = round((float) $data['amount'], 8);
 
         try {
             $result = app(ManualOrderCardCharge::class)->charge($order, $amount, [
@@ -639,7 +639,7 @@ class OrderController extends Controller
                 'qty' => $qty,
                 'unit_price' => $unitPrice,
                 'other_charges' => $otherCharges,
-                'line_total' => round($lineTotal, 2),
+                'line_total' => round($lineTotal, 8),
             ];
             $subTotal += $lineTotal;
         }
@@ -669,11 +669,11 @@ class OrderController extends Controller
             'billing' => $request->input('billing', []),
             'shipping' => $request->input('shipping', []),
             'line_items' => $items,
-            'sub_total' => round($subTotal, 2),
-            'package_price' => round($packagePrice, 2),
-            'rush_charges' => round($rushCharges, 2),
-            'discount' => round($discount, 2),
-            'total' => round($total, 2),
+            'sub_total' => round($subTotal, 8),
+            'package_price' => round($packagePrice, 8),
+            'rush_charges' => round($rushCharges, 8),
+            'discount' => round($discount, 8),
+            'total' => round($total, 8),
         ]);
     }
 }

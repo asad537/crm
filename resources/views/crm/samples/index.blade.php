@@ -95,7 +95,7 @@
                     </td>
                     <td>
                         @if($sample->is_price_provided)
-                            <span style="color: #16a34a; font-weight: 600;">${{ number_format($sample->unit_price * $sample->quantity + $sample->delivery_fee, 2) }}</span>
+                            <span style="color: #16a34a; font-weight: 600;">${{ cmoney($sample->unit_price * $sample->quantity + $sample->delivery_fee) }}</span>
                         @else
                             <span style="color: #94a3b8;">Pending Price</span>
                         @endif

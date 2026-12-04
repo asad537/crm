@@ -1,7 +1,7 @@
 @extends('crm.layout')
 @section('title', 'Job Expenses')
 @section('content')
-@php $fmt = function ($v) { return number_format((float) $v, 2); }; @endphp
+@php $fmt = function ($v) { return cmoney((float) $v); }; @endphp
 
 <style>
     .jb-page { --ink:#0f172a; --body:#334155; --muted:#64748b; --faint:#94a3b8; --line:#e2e8f0; --line-soft:#f1f5f9; --well:#f8fafc;
@@ -132,7 +132,7 @@
                         <td class="jb-muted">{{ $m->created_at->format('d M Y') }}</td>
                         <td><strong>{{ optional($m->item)->name ?: '—' }}</strong>@if(optional($m->item)->paper_size || optional($m->item)->gsm)<div class="jb-muted">{{ trim(optional($m->item)->paper_size.' '.(optional($m->item)->gsm ? optional($m->item)->gsm.'gsm' : '')) }}</div>@endif</td>
                         <td class="r jb-num">{{ $m->type === 'in' ? '−' : '' }}{{ rtrim(rtrim(number_format($m->quantity,3,'.',''),'0'),'.') }} <span class="jb-muted">{{ optional($m->item)->unit }}</span></td>
-                        <td class="r jb-num">{{ $m->unit_cost !== null ? number_format($m->unit_cost,2) : '—' }}</td>
+                        <td class="r jb-num">{{ $m->unit_cost !== null ? cmoney($m->unit_cost) : '—' }}</td>
                         <td class="r jb-num {{ $m->type === 'in' ? 'green' : '' }}">{{ $m->type === 'in' ? '−' : '' }}{{ $fmt((float)$m->quantity * (float)($m->unit_cost ?? 0)) }}</td>
                         <td class="jb-muted">{{ $m->reference ?: '—' }}</td>
                         <td class="jb-muted">{{ optional($m->creator)->name ?: '—' }}</td>

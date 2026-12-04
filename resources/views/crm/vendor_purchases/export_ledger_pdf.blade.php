@@ -18,7 +18,7 @@ table.data{width:100%;table-layout:fixed;border-collapse:collapse}table.data th{
 <table class="letterhead"><tr><td class="logo-cell">@if($logoData)<img class="logo" src="{{ $logoData }}">@endif</td><td class="company-cell"><div class="company-name">{{ $companyName }}</div>@if($isAlMassa)<div class="company-line">All Cosmetics &amp; Perfumes Hard, Soft Boxes and Paper Bags</div><div class="company-line">Al Diyar Building 33, 4th Industrial Street, Industrial Area 12,<br>Sharjah, United Arab Emirates</div><div class="company-line">+971 6 579 6994 &nbsp;|&nbsp; +971 56 997 0652</div><div class="company-line">info@almassapackaging.com</div>@else<div class="company-line">Premium Custom Packaging Solutions</div><div class="company-line">www.myboxprinting.com &nbsp;|&nbsp; support@myboxprinting.com</div>@endif</td><td class="document-cell">LEDGER</td></tr></table>
 <div class="letter-rule"></div>
 <div class="report-head"><div class="report-head-copy"><strong>Vendor Ledger — {{ optional($vendor)->name }}</strong><span>Purchases &amp; payments with running balance</span></div><div class="report-head-meta">Generated {{ now()->format('d M Y, h:i A') }}<br>{{ $ledger->count() }} entries</div></div>
-<table class="summary"><tr><td><span class="label">Total Purchases</span><span class="value">{{ $currency }} {{ number_format($totalDebit,2) }}</span></td><td><span class="label">Total Paid</span><span class="value">{{ $currency }} {{ number_format($totalCredit,2) }}</span></td><td class="balance"><span class="label">Closing Balance</span><span class="value">{{ $currency }} {{ number_format($ledgerBalance,2) }}</span></td></tr></table>
+<table class="summary"><tr><td><span class="label">Total Purchases</span><span class="value">{{ $currency }} {{ cmoney($totalDebit) }}</span></td><td><span class="label">Total Paid</span><span class="value">{{ $currency }} {{ cmoney($totalCredit) }}</span></td><td class="balance"><span class="label">Closing Balance</span><span class="value">{{ $currency }} {{ cmoney($ledgerBalance) }}</span></td></tr></table>
 <table class="data">
 <colgroup><col style="width:9%"><col style="width:15%"><col style="width:11%"><col style="width:8%"><col style="width:8%"><col style="width:19%"><col style="width:10%"><col style="width:10%"><col style="width:10%"></colgroup>
 <thead><tr><th>Date</th><th>Vendor</th><th>Invoice</th><th>Job No</th><th>Demand</th><th>Item / Description</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th></tr></thead>
@@ -32,12 +32,12 @@ table.data{width:100%;table-layout:fixed;border-collapse:collapse}table.data th{
     <td>{{ $p ? ($p->job_id ?: '-') : '' }}</td>
     <td>{{ $p ? ($p->demand_no ?: '-') : '' }}</td>
     <td>@if($p)<strong>{{ $p->items->pluck('item_name')->filter()->implode(', ') ?: $p->item_name }}</strong>@else {{ $e->desc }}@if(!empty($e->sub)) <span style="color:#6f7d90">— {{ $e->sub }}</span>@endif @endif</td>
-    <td class="num">{{ $e->debit > 0.009 ? number_format($e->debit,2) : '' }}</td>
-    <td class="num credit">{{ $e->credit > 0.009 ? number_format($e->credit,2) : '' }}</td>
-    <td class="num">{{ number_format($e->balance,2) }}</td>
+    <td class="num">{{ $e->debit > 0.009 ? cmoney($e->debit) : '' }}</td>
+    <td class="num credit">{{ $e->credit > 0.009 ? cmoney($e->credit) : '' }}</td>
+    <td class="num">{{ cmoney($e->balance) }}</td>
 </tr>
 @endforeach
-<tr class="tot"><td colspan="6">TOTAL</td><td class="num">{{ number_format($totalDebit,2) }}</td><td class="num">{{ number_format($totalCredit,2) }}</td><td class="num">{{ number_format($ledgerBalance,2) }}</td></tr>
+<tr class="tot"><td colspan="6">TOTAL</td><td class="num">{{ cmoney($totalDebit) }}</td><td class="num">{{ cmoney($totalCredit) }}</td><td class="num">{{ cmoney($ledgerBalance) }}</td></tr>
 </tbody></table>
 <div class="footer">Confidential vendor ledger - {{ $companyName }}</div>
 </body></html>

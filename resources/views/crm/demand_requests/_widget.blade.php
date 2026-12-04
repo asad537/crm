@@ -35,7 +35,7 @@
       <div style="font-size:.63rem;font-weight:800;text-transform:uppercase;color:#8a99ae">Open</div>
     </div>
     <div style="text-align:center;min-width:110px">
-      <div style="font-size:1.4rem;font-weight:850;color:{{ $__drOutstanding>0?'#e11d48':'#159447' }}">{{ number_format($__drOutstanding,2) }}</div>
+      <div style="font-size:1.4rem;font-weight:850;color:{{ $__drOutstanding>0?'#e11d48':'#159447' }}">{{ cmoney($__drOutstanding) }}</div>
       <div style="font-size:.63rem;font-weight:800;text-transform:uppercase;color:#8a99ae">Outstanding</div>
     </div>
     <span style="color:var(--primary-purple);font-weight:800;font-size:.8rem;white-space:nowrap">Open <i class="fas fa-arrow-right"></i></span>
