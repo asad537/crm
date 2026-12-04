@@ -37,7 +37,7 @@ class EstimateTicket extends Model
         'currency', 'team_lead_id', 'team_lead_notes', 'team_lead_reviewed_at',
         'returned_to', 'return_note', 'returned_by', 'returned_at',
         'requirements', 'attachments', 'estimator_id', 'requested_by', 'status',
-        'submitted_at', 'completed_at',
+        'submitted_at', 'completed_at', 'external_lead_id', 'quote_emailed_at',
     ];
 
     public function workspace()
@@ -54,6 +54,7 @@ class EstimateTicket extends Model
         'completed_at' => 'datetime',
         'team_lead_reviewed_at' => 'datetime',
         'returned_at' => 'datetime',
+        'quote_emailed_at' => 'datetime',
     ];
 
     public function options() { return $this->hasMany(EstimateTicketOption::class)->orderBy('id'); }

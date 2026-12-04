@@ -21,8 +21,10 @@
     .meta td { border: 1px solid #1a1a1a; padding: 3px 6px; font-size: 9px; }
     .meta .k { font-weight: bold; background: #fff; white-space: nowrap; }
     .meta .v { text-align: right; }
-    .prep { font-size: 9px; line-height: 1.6; }
-    .prep b { display: inline-block; min-width: 78px; }
+    /* label + value as table cells: Dompdf drops inline-block labels below the text baseline */
+    .prep { border-collapse: collapse; margin-top: 8px; }
+    .prep td { font-size: 9px; padding: 1px 0; vertical-align: baseline; line-height: 1.4; }
+    .prep td.k { font-weight: bold; padding-right: 6px; white-space: nowrap; }
     .cust { border-collapse: collapse; margin-top: 8px; }
     .cust .sec { background: {{ $primary }}; color: #fff; font-weight: bold; padding: 3px 7px; font-size: 9px; }
     .cust .lbl { font-weight: bold; padding: 3px 7px 3px 0; font-size: 9px; white-space: nowrap; }
@@ -55,10 +57,10 @@
                     @if(!empty($addressLine)){{ $addressLine }}<br>@endif
                     @if(!empty($website))<a href="{{ $website }}">{{ $website }}</a>@endif
                 </div>
-                <div class="prep" style="margin-top:8px;">
-                    <b>PREPARED BY:</b> {{ $preparedBy }}<br>
-                    @if(!empty($contactPhone))<b>CONTACT:</b> {{ $contactPhone }}@endif
-                </div>
+                <table class="prep">
+                    <tr><td class="k">PREPARED BY:</td><td>{{ $preparedBy }}</td></tr>
+                    @if(!empty($contactPhone))<tr><td class="k">CONTACT:</td><td>{{ $contactPhone }}</td></tr>@endif
+                </table>
             </td>
             <td style="width: 40%;">
                 <div class="quote-word">QUOTE</div>

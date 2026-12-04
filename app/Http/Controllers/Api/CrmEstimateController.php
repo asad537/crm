@@ -6,6 +6,7 @@ use App\CrmEmail;
 use App\EstimateTicket;
 use App\Http\Controllers\Controller;
 use App\Services\CostingEngine;
+use App\Services\EstimatePdfService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -96,6 +97,7 @@ class CrmEstimateController extends Controller
         $add('Production Cost', $marginAmt, $fmt($marginPct) . '% company profit', null, false, ['percentage' => $marginPct]);
 
         $ticketNumber = null;
+        $pdfUrl = null;
         try {
             $lead = null;
             if (!empty($data['external_lead_id']) && Schema::hasColumn('crm_emails', 'external_lead_id')) {
@@ -106,7 +108,7 @@ class CrmEstimateController extends Controller
             }
 
             $ticketNumber = 'EST-ALEX-' . now()->format('ymd') . '-' . strtoupper(substr(uniqid(), -5));
-            $ticket = EstimateTicket::create([
+            $ticketAttrs = [
                 'workspace_id'    => $workspace->id ?? ($lead->workspace_id ?? null),
                 'ticket_number'   => $ticketNumber,
                 'crm_email_id'    => $lead->id ?? null,
@@ -131,12 +133,27 @@ class CrmEstimateController extends Controller
                 'estimator_notes' => 'Auto-estimate by Alex (approximate). List price ' . $fmt($marginPct) . '% profit = $' . $total . '; bargain floor ' . $fmt($floorPct) . '% profit = $' . $bestTotal . '. From the shared CostingEngine; adjust with real rates if needed.',
                 'status'          => 'completed',
                 'completed_at'    => now(),
-            ]);
+            ];
+            // Remember the chat so the lead API can attach this ticket (and email its PDF) once the customer shares an email.
+            if (!empty($data['external_lead_id']) && Schema::hasColumn('estimate_tickets', 'external_lead_id')) {
+                $ticketAttrs['external_lead_id'] = $data['external_lead_id'];
+            }
+            $ticket = EstimateTicket::create($ticketAttrs);
             $ticket->options()->create([
                 'quantity'    => $qty,
                 'total_price' => $total,
                 'unit_price'  => $unit,
             ]);
+
+            // Quote PDF for the chat: a public copy (random token in the name) that Alex drops into the
+            // conversation as a downloadable file. A PDF problem must never block the price itself.
+            try {
+                $rel = 'alex-estimates/' . $ticketNumber . '-' . bin2hex(random_bytes(12)) . '.pdf';
+                app(EstimatePdfService::class)->writeQuotePdf($ticket->fresh(['options']), storage_path('app/public/' . $rel));
+                $pdfUrl = rtrim((string) config('app.url'), '/') . '/storage/' . $rel;
+            } catch (\Throwable $e) {
+                Log::warning('Alex estimate PDF failed: ' . $e->getMessage(), ['ticket' => $ticketNumber]);
+            }
         } catch (\Throwable $e) {
             Log::warning('Alex estimate ticket create failed: ' . $e->getMessage());
         }
@@ -153,6 +170,7 @@ class CrmEstimateController extends Controller
             'open_size_in'   => $flatSize . ' in',
             'open_size_sqin' => $area,
             'ticket_number'  => $ticketNumber,
+            'pdf_url'        => $pdfUrl,
         ]);
     }
 }

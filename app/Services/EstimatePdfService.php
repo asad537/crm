@@ -201,6 +201,10 @@ class EstimatePdfService
         }
 
         $csr = $ticket->requester ?: $ticket->estimator;
+        if (!$csr && $this->isLiveChatTicket($ticket)) {
+            // Alex (live-chat) quotes are presented by the sales agent who follows them up.
+            $csr = \App\CrmUser::where('email', 'sara@myboxprinting.com')->first();
+        }
         $inquiryNumber = optional($lead)->workflow_number ?: $ticket->ticket_number;
 
         $data = [
@@ -266,6 +270,11 @@ class EstimatePdfService
         $siteName = trim((string) optional($lead)->website);
         if ($siteName !== '') {
             $site = $this->siteByName($siteName);
+        }
+
+        // 1b) Live-chat (Alex) tickets belong to The Premium Boxes, even before a lead exists.
+        if (!$site && $this->isLiveChatTicket($ticket)) {
+            $site = $this->siteByName('The Premium Boxes');
         }
 
         // 2) Domain of the mailbox that received the inquiry.
@@ -429,7 +438,8 @@ class EstimatePdfService
     /**
      * Data URI for a brand logo: a curated local file when we have one, otherwise the
      * crm_websites logo_url fetched once and cached under storage/app/brand-logos
-     * (raster -> PNG via GD, SVG kept as-is for Dompdf's SVG renderer).
+     * (raster -> PNG via GD; an SVG is cached and rasterised to PNG by the host cron
+     * brand-logos-svg2png.mjs, because Dompdf draws CSS-styled / viewBox-only SVGs as nothing).
      */
     protected function brandLogoData($site, $localFile = null)
     {
@@ -450,13 +460,15 @@ class EstimatePdfService
         $svg = $dir.'/site-'.$site->id.'.svg';
         $stamp = $dir.'/site-'.$site->id.'.url';
 
-        // Serve the cached copy while the website's logo_url is unchanged.
+        // Serve the cached copy while the website's logo_url is unchanged. An SVG logo is used only
+        // once the host rasteriser has written its PNG; until then the brand name is shown instead
+        // of a blank image.
         if (is_file($stamp) && trim((string) @file_get_contents($stamp)) === $url) {
             if (is_file($png)) {
                 return 'data:image/png;base64,'.base64_encode(file_get_contents($png));
             }
             if (is_file($svg)) {
-                return 'data:image/svg+xml;base64,'.base64_encode(file_get_contents($svg));
+                return null;
             }
         }
 
@@ -471,7 +483,7 @@ class EstimatePdfService
         if (stripos($head, '<svg') !== false || stripos($head, '<?xml') === 0) {
             @file_put_contents($svg, $raw);
             @file_put_contents($stamp, $url);
-            return 'data:image/svg+xml;base64,'.base64_encode($raw);
+            return null; // the cron turns it into site-<id>.png within a minute; brand name until then
         }
 
         $img = @imagecreatefromstring($raw);
@@ -514,6 +526,35 @@ class EstimatePdfService
             return null;
         }
         return $body;
+    }
+
+    /** True for tickets priced by Alex in the live chat (chat id on the ticket, or a premiumboxes-chat lead). */
+    protected function isLiveChatTicket(EstimateTicket $ticket)
+    {
+        $ref = (string) ($ticket->external_lead_id ?? '');
+        if ($ref === '' && $ticket->lead) {
+            $ref = (string) $ticket->lead->external_lead_id;
+        }
+        return strpos($ref, 'livechat2-') === 0
+            || ($ticket->lead && (string) $ticket->lead->source === 'premiumboxes-chat');
+    }
+
+    /**
+     * Render the ticket's quote PDF to $absPath (creating the directory) and return the path.
+     * Used by the Alex live-chat flow: the public copy handed out in the chat and the attachment
+     * emailed once the customer has shared their address.
+     */
+    public function writeQuotePdf(EstimateTicket $ticket, $absPath)
+    {
+        $dir = dirname($absPath);
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0775, true);
+        }
+        $bytes = $this->generate($ticket);
+        if ($bytes === '' || file_put_contents($absPath, $bytes) === false) {
+            throw new \RuntimeException('Could not write quote PDF to '.$absPath);
+        }
+        return $absPath;
     }
 
     protected function finishingSummary(EstimateTicket $ticket)

@@ -29,11 +29,27 @@ class LeadWelcomeMail extends Mailable
     public $website;
     public $logoUrl;
     public $heroImage;
+    /** Alex's approximate quote from the chat (optional) — summarised in the body and attached as PDF. */
+    public $quoteTicket;
+    public $quotePdfPath;
+    public $quoteQty = 0;
+    public $quoteUnit = 0.0;
+    public $quoteTotal = 0.0;
 
-    public function __construct(CrmEmail $lead, ?CrmUser $agent = null)
+    public function __construct(CrmEmail $lead, ?CrmUser $agent = null, $quoteTicket = null, $quotePdfPath = null)
     {
         $this->lead        = $lead;
         $this->agent       = $agent;
+        $this->quoteTicket = $quoteTicket;
+        $this->quotePdfPath = $quotePdfPath;
+        if ($quoteTicket) {
+            $option = $quoteTicket->options()->orderBy('id')->first();
+            if ($option) {
+                $this->quoteQty   = (int) $option->quantity;
+                $this->quoteTotal = (float) $option->total_price;
+                $this->quoteUnit  = (float) ($option->unit_price ?: ($this->quoteQty > 0 ? $this->quoteTotal / $this->quoteQty : 0));
+            }
+        }
         $this->clientName  = trim((string) $lead->client_name) ?: 'there';
         $this->productName = trim((string) $lead->product_name) ?: 'custom packaging';
         $this->agentName   = $agent->name ?? 'Sara';
@@ -64,6 +80,7 @@ class LeadWelcomeMail extends Mailable
         // address or the provider rejects it; fall back to the brand support address otherwise.
         $fromAddress = $this->agentEmail ?: (config('mail.from.address') ?: 'support@myboxprinting.com');
 
+        // Welcome is a clean, professional greeting only — the quote PDF goes in a SEPARATE quote email.
         return $this
             ->from($fromAddress, $this->agentName . ' — ' . $this->brandName)
             ->replyTo($this->agentEmail ?: $fromAddress, $this->agentName)

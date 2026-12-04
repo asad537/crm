@@ -38,7 +38,7 @@
                     </tr></table>
                 </td>
                 <td align="right" style="vertical-align:middle; font-size:12px; color:#c9d4e6;">
-                    <span style="color:{{ $gold }};">✉</span> {{ $supportEmail }} &nbsp;&nbsp;|&nbsp;&nbsp; <span style="color:{{ $gold }};">✆</span> {{ $supportPhone }}
+                    <span style="color:{{ $gold }};">✉</span> {{ $agentEmail }} &nbsp;&nbsp;|&nbsp;&nbsp; <span style="color:{{ $gold }};">✆</span> {{ $supportPhone }}
                 </td>
             </tr></table>
         </td>
@@ -71,6 +71,11 @@
             <p style="margin:0 0 24px; font-size:14px; line-height:1.8; color:{{ $muted }};">
                 I'm <strong style="color:{{ $ink }};">{{ $agentName }}</strong> from {{ $brandName }}, and I'll be looking after your custom packaging request personally. We've received your inquiry and our team is already putting together the details for your quote.
             </p>
+            @if(!empty($quoteTicket))
+            <p style="margin:-10px 0 24px; font-size:14px; line-height:1.8; color:{{ $muted }};">
+                Your <strong style="color:{{ $ink }};">approximate quote</strong> (Quote # {{ $quoteTicket->ticket_number }}) is on its way in a separate email with the full PDF breakdown. Keep an eye on your inbox.
+            </p>
+            @endif
         </td>
     </tr>
 
